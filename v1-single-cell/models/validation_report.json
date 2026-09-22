@@ -1,0 +1,68 @@
+{
+  "checks": {
+    "1_sanity": {
+      "pass": true,
+      "target_columns": [
+        "dl_tput_mean_mbps",
+        "delay_mean_ms",
+        "loss_rate_mean"
+      ],
+      "loss_rate_rmse": 0.048231248995874394,
+      "meaning": "Model is predicting the right things (delay, loss), and loss error is possible (<=1)."
+    },
+    "2_beats_baseline": {
+      "pass": true,
+      "delay_rmse_model_ms": 85.42404663510779,
+      "delay_rmse_persistence_ms": 96.31503248191112,
+      "skill": 0.11307669806215104,
+      "meaning": "Model forecasts delay better than just assuming it won't change (needs >5% better)."
+    },
+    "3_not_lagging": {
+      "pass": true,
+      "best_lag_steps": 0,
+      "horizon_steps": 3,
+      "corr_by_lag": {
+        "0": 0.6018021235059764,
+        "1": 0.5901289481125458,
+        "2": 0.5714586957542598,
+        "3": 0.528106706785453,
+        "4": 0.4898181213453685,
+        "5": 0.421649666988274
+      },
+      "meaning": "Forecast matches the future (lag 0) rather than the past (lag 3)."
+    },
+    "4_spike_warnings": {
+      "pass": false,
+      "per_slo": {
+        "eMBB": {
+          "threshold_ms": 100.0,
+          "onsets_in_test": 6,
+          "recall_model": 1.0,
+          "recall_persistence": 0.3333333333333333,
+          "false_alarm_rate": 1.0,
+          "warning_lead_time_ms": 300,
+          "pass_": false
+        },
+        "URLLC": {
+          "threshold_ms": 1.0,
+          "onsets_in_test": 0,
+          "pass_": null,
+          "note": "No SLO-crossing events at this threshold in test data (either always above or always below) \u2014 cannot evaluate."
+        },
+        "mIoT": {
+          "threshold_ms": 300.0,
+          "onsets_in_test": 31,
+          "recall_model": 0.4838709677419355,
+          "recall_persistence": 0.25806451612903225,
+          "false_alarm_rate": 0.23178807947019867,
+          "warning_lead_time_ms": 300,
+          "pass_": false
+        }
+      },
+      "meaning": "Of the moments delay crossed the SLO, how many did the model warn about 300 ms early (>=50%, better than baseline, <=20% false alarms)."
+    }
+  },
+  "overall_pass": false,
+  "test_samples": 316,
+  "note": "Aggregate (all-slice) delay only: features.parquet has no per-slice delay, and URLLC's 1 ms SLO is below the 100 ms measurement window."
+}

@@ -1,0 +1,8 @@
+# keep Linux line endings everywhere: the scripts run in Ubuntu/WSL and the file
+# checksums in PRISM_v2/MANIFEST.sha256 are computed on LF files
+* text=auto eol=lf
+*.png binary
+*.pt binary
+*.pkl binary
+*.npy binary
+*.parquet binary

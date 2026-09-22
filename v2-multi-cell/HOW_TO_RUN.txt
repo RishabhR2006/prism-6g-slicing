@@ -1,0 +1,222 @@
+================================================================================
+ PRISM v2 - HOW TO RUN THE SIMULATION CAMPAIGN
+ (step-by-step, for the person running it on their own laptop - no AI help needed)
+================================================================================
+
+WHAT THIS IS
+  PRISM is an AI-driven network-slicing controller for 5G/6G. This folder runs it inside the
+  ns-3 network simulator (ns-3-mmwave-oran, the ns-O-RAN simulator) on a 3-cell network with
+  51 phones, compares it with 4 other ways of running the network, and packs the results into
+  ONE zip file that you send back. You do not need to understand the code. Every step below is
+  a copy-paste command, and every script checks itself and tells you clearly if something is
+  wrong.
+
+  Nothing here changes your existing ns-3 / ns-O-RAN installation: PRISM builds its own copy in
+  a separate folder (~/prism_v2 inside Ubuntu).
+
+WHAT YOU NEED
+  - Windows 10 or 11 with WSL2 and Ubuntu (you already have this if you use ns-O-RAN)
+  - 16 GB of memory or more, and about 40 GB of free disk space
+  - Internet for the first step only (to install build tools, if they are missing)
+  - The laptop plugged in and switched on for the whole campaign (1-3 days, see part G)
+
+TIME OVERVIEW
+  Part A-D  preparing Windows ............................... 10 minutes
+  Part E    setup (builds ns-3 and PRISM) .................. 30-60 minutes
+  Part F    self-test (incl. the crash pre-flight) .......... 1-3 hours
+  Part G    the campaign ................................... 1-3 days (printed by the self-test)
+  Part J    packing the results ............................ 1 minute
+
+--------------------------------------------------------------------------------
+PART A - PUT THE FOLDER IN PLACE (Windows)
+--------------------------------------------------------------------------------
+  1. Copy the whole folder "PRISM_OtherLaptop" into your Windows "Downloads" folder, so that
+     this file is at:   C:\Users\<your Windows name>\Downloads\PRISM_OtherLaptop\HOW_TO_RUN.txt
+  2. Do not rename, move or edit anything inside it.
+
+--------------------------------------------------------------------------------
+PART B - GIVE UBUNTU MORE MEMORY (Windows, one time, recommended)
+--------------------------------------------------------------------------------
+  By default Ubuntu (WSL) may use only half of the laptop's memory. More memory lets more
+  simulations run at the same time, which makes the campaign finish sooner.
+
+  1. Press Windows key + R, type   notepad %USERPROFILE%\.wslconfig   and press Enter.
+     (If Notepad asks to create a new file, click Yes.)
+  2. If the file is empty, type these two lines (16 GB laptop):
+         [wsl2]
+         memory=12GB
+     For a 32 GB laptop write  memory=24GB  instead.
+     If the file already has a [wsl2] section, only add or change the "memory=" line.
+  3. Save and close Notepad.
+  4. Open "Windows PowerShell" from the Start menu and type:    wsl --shutdown
+     (This only restarts Ubuntu; nothing is lost.)
+
+--------------------------------------------------------------------------------
+PART C - KEEP WINDOWS AWAKE DURING THE CAMPAIGN (Windows)
+--------------------------------------------------------------------------------
+  The simulation stops if the laptop sleeps or restarts. Before starting part G:
+  1. Settings > System > Power & battery > Screen and sleep:
+     "When plugged in, put my device to sleep after"  ->  Never
+  2. If you want to close the lid: Control Panel > Hardware and Sound > Power Options >
+     "Choose what closing the lid does" > When plugged in: Do nothing.
+  3. Settings > Windows Update > "Pause updates" for 1 week (prevents automatic restarts).
+  4. Keep the laptop plugged in, on a hard surface where air can flow. It will get warm and
+     the fan will be loud - that is normal.
+  5. Close heavy programs (games, many browser tabs) while the campaign runs.
+
+--------------------------------------------------------------------------------
+PART D - OPEN UBUNTU AND GO TO THE FOLDER
+--------------------------------------------------------------------------------
+  1. Open "Ubuntu" from the Start menu (the same terminal you use for ns-O-RAN).
+  2. Copy-paste this command and press Enter (it finds your Windows Downloads folder):
+
+        cd "$(wslpath "$(cmd.exe /c echo %USERPROFILE% 2>/dev/null | tr -d '\r')")/Downloads/PRISM_OtherLaptop/PRISM_v2/friend" && pwd
+
+     It should print a path ending in  .../PRISM_OtherLaptop/PRISM_v2/friend
+     If it prints an error instead, use this (replace YOURNAME by your Windows user name; the
+     command "ls /mnt/c/Users" shows the names):
+        cd /mnt/c/Users/YOURNAME/Downloads/PRISM_OtherLaptop/PRISM_v2/friend
+
+  All commands below are typed in this Ubuntu window, in this folder. If you close the window,
+  repeat part D to come back.
+
+--------------------------------------------------------------------------------
+PART E - SETUP (one time, 30-60 minutes)
+--------------------------------------------------------------------------------
+        bash setup.sh
+
+  - It may ask for your Linux (Ubuntu) password once, to install build tools. Typing a
+    password shows nothing on screen - type it and press Enter.
+  - It builds ns-3 (the longest part; you see percentages) and runs PRISM's own tests.
+  - It ends with:   SETUP COMPLETE.  Next:   bash selftest.sh
+  - If it stops with "SETUP STOPPED", read the reason it prints and see IF SOMETHING GOES
+    WRONG below. You can run  bash setup.sh  again at any time; finished steps are skipped.
+
+--------------------------------------------------------------------------------
+PART F - SELF-TEST (1-3 hours)
+--------------------------------------------------------------------------------
+        bash selftest.sh
+
+  Two parts, both automatic:
+  1. Every configuration runs for a few simulated seconds at full size; every output file is
+     checked; the laptop's speed and memory are measured.
+  2. "Pre-flight" (the longer part): the two heaviest configurations run through the WHOLE
+     storyline - flash crowd, sensor storm, URLLC breach, a tenant joining and leaving -
+     compressed into 10 simulated seconds. This is the safety check: if anything in the
+     simulator breaks under those events, you see it here in about an hour instead of after
+     days of campaign runs.
+
+  - It ends with "SELF-TEST PASSED", how many simulations to run at the same time, and a
+    rough duration for each plan. Write the duration down.
+  - If it does NOT pass: run  bash pack.sh  and send that zip. Do not start the campaign.
+
+--------------------------------------------------------------------------------
+PART G - START THE CAMPAIGN (1-3 days)
+--------------------------------------------------------------------------------
+  Choose ONE of these:
+
+  (a) one laptop does everything (22 runs):
+        bash run.sh full
+
+  (b) two laptops share the work (each about half the time). Do parts A-F on both, then:
+        on laptop 1:   bash run.sh laptopA
+        on laptop 2:   bash run.sh laptopB
+      Each laptop packs its own zip at the end (part J); send both zips.
+
+  (c) if time is short (10 runs, the most important ones):
+        bash run.sh quick
+
+  The command returns after a few seconds with "CAMPAIGN STARTED". The simulations keep
+  running in the background:
+  - Keep the Ubuntu window OPEN (you may minimise it). Closing it can stop Ubuntu.
+  - Keep the laptop plugged in and awake (part C).
+
+--------------------------------------------------------------------------------
+PART H - CHECK PROGRESS (any time)
+--------------------------------------------------------------------------------
+        bash progress.sh             (once)
+        bash progress.sh watch       (refreshes every minute; Ctrl+C stops watching only)
+
+  It shows every run as done / running (with a progress bar) / waiting, the overall
+  percentage and an estimate of the time left. "campaign process: RUNNING" means all is well.
+
+--------------------------------------------------------------------------------
+PART I - IF THE LAPTOP RESTARTS, OR YOU NEED TO STOP
+--------------------------------------------------------------------------------
+  - After a restart / power cut: open Ubuntu, do part D, and run the SAME command as in part G
+    again (for example  bash run.sh full). Finished runs are kept; runs that were in progress
+    start again from the beginning.
+  - To stop on purpose (for example to use the laptop for something heavy):
+        bash stop.sh
+    and later continue with the same part G command.
+
+--------------------------------------------------------------------------------
+PART J - WHEN IT IS FINISHED: PACK AND SEND THE RESULTS
+--------------------------------------------------------------------------------
+  When progress.sh says "ALL RUNS FINISHED":
+        bash pack.sh
+
+  It checks every run, prints a summary table, and writes ONE zip file into the folder
+        Downloads\PRISM_OtherLaptop\RESULTS\
+  named like  PRISM_v2_results_<laptop name>_<date>.zip   (typically 20-80 MB).
+  Send that zip back (Google Drive / WeTransfer / USB). Do not unzip or edit it.
+
+  You can also run  bash pack.sh  before everything is finished (for example if you must stop
+  early): it packs what is done so far and records what is missing.
+
+--------------------------------------------------------------------------------
+IF SOMETHING GOES WRONG
+--------------------------------------------------------------------------------
+  Message / symptom                              What to do
+  ---------------------------------------------  -------------------------------------------
+  "$'\r': command not found" or "syntax error    The files got Windows line endings while
+   near unexpected token"                        copying. In the friend folder run:
+                                                     sed -i 's/\r$//' *.sh
+                                                 then run the command again.
+  "No such file or directory" at part D          Check the folder is in Downloads and named
+                                                 exactly PRISM_OtherLaptop (part A).
+  "Permission denied"                            Always start scripts with  bash  (bash setup.sh),
+                                                 not ./setup.sh
+  apt / "could not install the build tools"      Check the internet connection, then run
+                                                 sudo apt-get update   and  bash setup.sh again.
+  "Killed signal terminated program cc1plus"     Out of memory while building: do part B (give
+  or the build stops without a clear reason      Ubuntu more memory), then  bash setup.sh  again.
+  "only .. GB free disk space"                   Free space on the C: drive, then run again.
+  "SETUP STOPPED" / "SELF-TEST FAILED" for any   Run  bash pack.sh  (it also packs the logs) and
+  other reason                                   send that zip - do not try to fix the code.
+  progress.sh says "campaign process:            Ubuntu or the laptop was restarted. Continue
+   NOT RUNNING" before everything is done        with the same part G command (part I).
+  A run shows FAILED in progress.sh              Leave it. The others continue. The zip records
+                                                 the failure and its log.
+  The laptop is very hot / fan very loud         Normal under full load; keep air flowing.
+
+--------------------------------------------------------------------------------
+WHAT NOT TO DO
+--------------------------------------------------------------------------------
+  - Do not edit, rename or move files in PRISM_OtherLaptop or in ~/prism_v2.
+  - Do not start the campaign twice at the same time (run.sh refuses if one is running).
+  - Do not run your own heavy ns-3 simulations on the same laptop during the campaign.
+  - Do not let the laptop sleep, hibernate or install updates during the campaign.
+
+--------------------------------------------------------------------------------
+WHAT THE SCRIPTS DO (for your information)
+--------------------------------------------------------------------------------
+  setup.sh     checks the laptop; installs missing build tools (apt); copies the code to
+               ~/prism_v2/PRISM_v2 and verifies every file against MANIFEST.sha256; unpacks the
+               exact ns-3 version PRISM uses (ns3_oran_sources.zip) into ~/prism_v2; reuses your
+               e2sim if installed (never replaces it); builds ns-3 and PRISM; runs the tests.
+  selftest.sh  runs every configuration for 3 simulated seconds and checks all outputs.
+  run.sh       starts the campaign in the background (resumable).
+  progress.sh  shows progress.          stop.sh   stops the campaign safely.
+  pack.sh      checks the results and packs them into one zip in RESULTS\.
+  Nothing is sent over the internet by these scripts. You send the zip yourself.
+
+  The runs of the campaign (120 simulated seconds each, 3 cells, 51 phones):
+    orch           PRISM v2 AI orchestrator
+    orch_v1        the previous PRISM version on the same network (for comparison)
+    orch_reactive  PRISM without its traffic forecasts
+    priority       a simple fixed-priority scheduler
+    shared         no slicing at all (the "without AI" baseline)
+    orch_6g        PRISM v2 with 6G-style short radio slots
+  each under normal traffic ("in_contract") and a stress scenario, with 2 random seeds.
+================================================================================

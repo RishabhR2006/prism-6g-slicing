@@ -1,0 +1,11 @@
+# build outputs and environments (rebuilt locally)
+.venv/
+slice-ml-env/
+__pycache__/
+*.pyc
+# hand-over archives: above GitHub's file size limit, rebuilt from this code
+*.zip
+# raw ns-3 trace files (hundreds of MB per run; only the small result files are kept)
+RlcAmBufferSize.txt
+X2Stats.txt
+UeFailures.txt

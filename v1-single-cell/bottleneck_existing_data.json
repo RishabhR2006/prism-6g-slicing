@@ -1,0 +1,169 @@
+{
+  "configuration": "3 gNBs x 17 UEs = 51 UEs total",
+  "seeds_analysed": 4,
+  "per_seed": [
+    {
+      "seed": "seed_123",
+      "sim_time_s": 123.6,
+      "active_ues": 51,
+      "n_gnb": 3,
+      "ues_per_gnb": 17,
+      "total_ues": 51,
+      "total_tput_mbps": 2521.75,
+      "mean_delay_ms": 4084.36,
+      "p95_delay_ms": 17688.32,
+      "mean_loss": 0.483,
+      "slice_stats": {
+        "eMBB": {
+          "ue_count": 21,
+          "tput_mean_mbps": 27.54586580784104,
+          "delay_mean_ms": 3402.5285170266875,
+          "delay_p95_ms": 13908.699999999995,
+          "loss_mean": 0.5289669988015379
+        },
+        "URLLC": {
+          "ue_count": 16,
+          "tput_mean_mbps": 22.371839382528403,
+          "delay_mean_ms": 4306.576508094657,
+          "delay_p95_ms": 20851.45999999999,
+          "loss_mean": 0.4468256099851193
+        },
+        "mIoT": {
+          "ue_count": 14,
+          "tput_mean_mbps": 16.172308701644745,
+          "delay_mean_ms": 5277.091999618579,
+          "delay_p95_ms": 22128.825,
+          "loss_mean": 0.44415218488551744
+        }
+      }
+    },
+    {
+      "seed": "seed_42",
+      "sim_time_s": 300.0,
+      "active_ues": 17,
+      "n_gnb": 3,
+      "ues_per_gnb": 17,
+      "total_ues": 17,
+      "total_tput_mbps": 1035.21,
+      "mean_delay_ms": 476.71,
+      "p95_delay_ms": 2226.84,
+      "mean_loss": 0.3165,
+      "slice_stats": {
+        "eMBB": {
+          "ue_count": 7,
+          "tput_mean_mbps": 27.75721652810071,
+          "delay_mean_ms": 499.8675153244451,
+          "delay_p95_ms": 2397.3380000000006,
+          "loss_mean": 0.3183740700502638
+        },
+        "URLLC": {
+          "ue_count": 5,
+          "tput_mean_mbps": 22.746940395370416,
+          "delay_mean_ms": 398.10716342199896,
+          "delay_p95_ms": 2286.3325,
+          "loss_mean": 0.31783866734522365
+        },
+        "mIoT": {
+          "ue_count": 5,
+          "tput_mean_mbps": 28.931836331337056,
+          "delay_mean_ms": 514.5190726326008,
+          "delay_p95_ms": 2029.717999999997,
+          "loss_mean": 0.3136698960621355
+        }
+      }
+    },
+    {
+      "seed": "seed_777",
+      "sim_time_s": 111.5,
+      "active_ues": 17,
+      "n_gnb": 3,
+      "ues_per_gnb": 17,
+      "total_ues": 17,
+      "total_tput_mbps": 941.94,
+      "mean_delay_ms": 443.97,
+      "p95_delay_ms": 1836.92,
+      "mean_loss": 0.2867,
+      "slice_stats": {
+        "eMBB": {
+          "ue_count": 8,
+          "tput_mean_mbps": 24.058432804649733,
+          "delay_mean_ms": 429.5303054506945,
+          "delay_p95_ms": 1606.3550000000005,
+          "loss_mean": 0.26193287080171007
+        },
+        "URLLC": {
+          "ue_count": 5,
+          "tput_mean_mbps": 0.050566025941553155,
+          "delay_mean_ms": 2.401756962025316,
+          "delay_p95_ms": 3.91718,
+          "loss_mean": 0.15041237118251446
+        },
+        "mIoT": {
+          "ue_count": 4,
+          "tput_mean_mbps": 39.01762449508995,
+          "delay_mean_ms": 732.9087602961831,
+          "delay_p95_ms": 2779.985500000001,
+          "loss_mean": 0.4142247763191535
+        }
+      }
+    },
+    {
+      "seed": "seed_999",
+      "sim_time_s": 299.9,
+      "active_ues": 17,
+      "n_gnb": 3,
+      "ues_per_gnb": 17,
+      "total_ues": 17,
+      "total_tput_mbps": 997.39,
+      "mean_delay_ms": 466.38,
+      "p95_delay_ms": 2140.89,
+      "mean_loss": 0.315,
+      "slice_stats": {
+        "eMBB": {
+          "ue_count": 7,
+          "tput_mean_mbps": 26.863507687087417,
+          "delay_mean_ms": 490.09088841575755,
+          "delay_p95_ms": 1987.7949999999998,
+          "loss_mean": 0.31417067896477346
+        },
+        "URLLC": {
+          "ue_count": 5,
+          "tput_mean_mbps": 33.018938190215756,
+          "delay_mean_ms": 611.41508424979,
+          "delay_p95_ms": 2660.427999999999,
+          "loss_mean": 0.38189023790421406
+        },
+        "mIoT": {
+          "ue_count": 5,
+          "tput_mean_mbps": 0.06628921056158743,
+          "delay_mean_ms": 2.395905589532234,
+          "delay_p95_ms": 3.923055499999999,
+          "loss_mean": 0.14784055459405573
+        }
+      }
+    }
+  ],
+  "per_slice_summary": {
+    "eMBB": {
+      "avg_tput_mbps": 26.5563,
+      "avg_delay_ms": 1205.5043,
+      "p95_delay_ms": 4975.047,
+      "avg_loss": 0.3559,
+      "avg_ues": 10.75
+    },
+    "URLLC": {
+      "avg_tput_mbps": 19.5471,
+      "avg_delay_ms": 1329.6251,
+      "p95_delay_ms": 6450.5344,
+      "avg_loss": 0.3242,
+      "avg_ues": 7.75
+    },
+    "mIoT": {
+      "avg_tput_mbps": 21.047,
+      "avg_delay_ms": 1631.7289,
+      "p95_delay_ms": 6735.6129,
+      "avg_loss": 0.33,
+      "avg_ues": 7.0
+    }
+  }
+}

@@ -1,0 +1,13 @@
+=== campaign started 2026-09-18T21:48:24+05:30
+binary -rwxr-xr-x 1 oran oran 7337624 2026-09-18 21:48:03.359341387 +0530 /home/oran/ns-3-mmwave-oran/build/scratch/prism-slice/ns3.38.rc1-prism-slice-5g-default
+binary sha256 7b90956e22c6931d
+options: DelayCriticalBeforeGuarantees=[true] DelayCriticalFirst=[true] ProtectDelayCritical=[true] UplinkFirstDelayCritical=[false] UplinkFirstSymbol=[true] 
+policies=[static priority orch_reactive orch] seeds=[1] workers=8 score_against=design lifecycle=lifecycle
+note: also UplinkFirstOnlyBacklogged=[true] UplinkFirstMinGapSlots=[0] (options line above predates these two); shared seed1 copied from prism_final_s1_ulall (no code on the shared path changed)
+policy runs finished 2026-09-19T02:09:17+05:30
+=== campaign started 2026-09-19T02:16:52+05:30
+binary -rwxr-xr-x 1 oran oran 7337624 2026-09-18 21:48:03.359341387 +0530 /home/oran/ns-3-mmwave-oran/build/scratch/prism-slice/ns3.38.rc1-prism-slice-5g-default
+binary sha256 7b90956e22c6931d
+options: DelayCriticalBeforeGuarantees=[true] DelayCriticalFirst=[true] ProtectDelayCritical=[true] UplinkFirstDelayCritical=[false] UplinkFirstMinGapSlots=[0] UplinkFirstOnlyBacklogged=[true] UplinkFirstSymbol=[true] 
+policies=[shared static priority orch_reactive orch] seeds=[2 3] workers=10 score_against=design lifecycle=no
+policy runs finished 2026-09-19T12:16:21+05:30

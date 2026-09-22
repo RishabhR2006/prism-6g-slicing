@@ -1,0 +1,22 @@
+PRISM v2 — START HERE
+=====================
+
+1. Open  HOW_TO_RUN.txt  (in this folder) and follow it from the top. Every command is copy-paste.
+
+2. Short version of what you will do:
+     - put this folder in your Windows Downloads folder (do not rename anything inside it)
+     - a few Windows settings (more memory for Ubuntu; stop the laptop sleeping)   ~10 minutes
+     - in the Ubuntu (WSL) window:   bash setup.sh        builds everything          ~30-60 minutes
+                                     bash selftest.sh     checks everything          ~1-3 hours
+                                     bash run.sh full     the real campaign          ~1-2 days
+                                     bash pack.sh         makes ONE zip to send back ~1 minute
+
+3. The self-test must end with "SELF-TEST PASSED" before you start the campaign.
+   If anything fails at any point: run   bash pack.sh   and send that zip (it contains all the logs).
+   Do not edit any files.
+
+4. You do not need to understand the simulation. The scripts check themselves and say clearly what
+   is wrong if something is.
+
+The other two items in this folder (the PRISM_v2 folder and ns3_oran_sources.zip) are used by the
+scripts. You never open them yourself.
