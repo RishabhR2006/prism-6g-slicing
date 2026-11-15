@@ -1,5 +1,13 @@
 # PRISM — AI-driven dynamic network slicing for 5G/6G, measured on ns-3
 
+## At a glance
+
+- **What it is:** a network-slice orchestrator for 5G NR that re-divides the radio between URLLC, eMBB and mMTC slices every 100 ms, measured inside the ns-3 (ns-O-RAN) simulator.
+- **Key result (v1, one cell):** windows where a slice missed its contract drop from 25.8 % with no slicing to 0.93 % (1.47 % under stress); 99.9 % of URLLC packets arrive within 1 ms.
+- **Status:** v1 validated (19/20 checklist items). v2 (3 cells, 51 users, handovers) is built and verified; its full campaign has not been run yet.
+- **Start here:** [Reproducing](#reproducing) below, or `v2-multi-cell/HOW_TO_RUN.txt` for v2.
+- **Built with:** ns-3 / C++, Python. Samsung Research × Amrita University Bangalore collaboration.
+
 PRISM is a slice orchestrator for a 5G NR radio access network: it creates, scales and tears down
 network slices (TS 28.531 lifecycle), and every 100 ms it re-divides the radio between them so that
 each slice keeps its own contract — URLLC latency, eMBB throughput, mMTC device access — while the
