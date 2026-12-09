@@ -125,7 +125,7 @@ if __name__ == "__main__":
     print(f"  Avg throughput:  {features['dl_tput_mean_mbps'].mean():.2f} Mbps")
     print(f"  Avg latency:     {features['delay_mean_ms'].mean():.2f} ms")
     print(f"  Avg loss rate:   {features['loss_rate_mean'].mean():.3f}")
-    out_path = os.path.expanduser("~/slice-ml-env/features.parquet")
+    out_path = os.path.join(os.environ.get("SLICE_ML_DIR", os.path.dirname(os.path.abspath(__file__))), "data", "features.parquet")
     features.to_parquet(out_path, index=False)
     print(f"\nSaved to {out_path}")
     print("DONE ✓")

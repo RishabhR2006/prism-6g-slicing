@@ -144,7 +144,7 @@ the recorded per-window demand through the trained forecasters gives, on the ns-
 
 Every forecast sits below its contracted guarantee, so projected occupancy equals committed
 guarantees (6.89 PRB) and eMBB-2 is admitted exactly as before: 6.89 + 2.18 = 9.07 vs a limit of
-10.20. The same holds in the stress scenario. **The stored ns-3 results and the 20/20 checklist
+10.20. The same holds in the stress scenario. **The stored ns-3 results and the 19/20 checklist
 therefore remain valid for the current code.** (This is a reconstruction from `windows.jsonl`
 rather than a bit-exact replay of the live KPI stream, but the margin is 1.13 PRB and the closest
 slice, eMBB-1, is 0.44 PRB clear.)
@@ -155,5 +155,5 @@ slice, eMBB-1, is 0.44 PRB clear.)
 |---|---|
 | Survey ML approaches for traffic prediction (M1) | Done - 5 candidates per slice type, plus the LSTM/Transformer ablation; this document is the write-up |
 | LSTM/Transformer traffic prediction model (M3) | Built and benchmarked, but the live loop uses GRU (eMBB, mMTC) and persistence (URLLC), on measured evidence |
-| Predictive resource allocation / proactive scaling (M3, Expectations) | Done and measured - forecast drives 646+ quota increases and clearly beats the reactive variant |
+| Predictive resource allocation / proactive scaling (M3, Expectations) | Done and measured - the forecast triggers 1,915 (in-contract) and 1,890 (stress) quota increases; against the reactive variant it lowers violations in-contract (1.14 % -> 0.93 %) but not under stress (1.18 % -> 1.47 %) - see section 3 |
 | Predictive **admission control** (M3) | Done - rule R6b re-checks the fit against the forecast demand of running slices; proven to change outcomes by test, and shown not to alter the validated 120 s run |

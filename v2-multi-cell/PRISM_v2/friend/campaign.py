@@ -18,6 +18,8 @@ Plans:
   laptopA   seed 1 core runs + 6G profile  } to split the campaign over two     (12 runs)
   laptopB   seed 2 core runs               } computers; merge the result zips   (10 runs)
   quick     seed 1 core runs only                                               (10 runs)
+  core      only the comparison that matters most: PRISM v2, the v1 controller and the
+            no-forecast orchestrator, both scenarios, seed 1                    (6 runs)
   selftest  every configuration for 3 simulated seconds (separate folder, checks only)
   preflight the two heaviest configurations through the WHOLE storyline compressed into 10 s
             (flash crowd, IoT storm, URLLC breach, tenant joining and leaving): a robustness test
@@ -84,6 +86,8 @@ def plan_jobs(plan):
         return core(2)
     if plan == "quick":
         return core(1)
+    if plan == "core":
+        return [(sc, cfg, 1) for sc, cfg in CORE_ORDER[:6]]
     if plan == "selftest":
         return [("stress", cfg, 1) for cfg in ("orch", "orch_v1", "orch_reactive", "priority", "shared", "orch_6g")]
     if plan == "preflight":
@@ -165,7 +169,7 @@ class MemorySampler(threading.Thread):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--plan", required=True,
-                    choices=["full", "laptopA", "laptopB", "quick", "selftest", "preflight"])
+                    choices=["full", "laptopA", "laptopB", "quick", "core", "selftest", "preflight"])
     ap.add_argument("--workers", type=int, required=True)
     a = ap.parse_args()
     sim_time, event_scale, folder = plan_settings(a.plan)

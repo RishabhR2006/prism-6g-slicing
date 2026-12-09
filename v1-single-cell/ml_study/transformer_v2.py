@@ -17,8 +17,9 @@ import os, json, time
 torch.manual_seed(42)
 np.random.seed(42)
 
-PARQUET   = os.path.expanduser("~/slice-ml-env/features.parquet")
-MODEL_DIR = os.path.expanduser("~/slice-ml-env/models")
+BASE_DIR  = os.environ.get("SLICE_ML_DIR", os.path.dirname(os.path.abspath(__file__)))  # this ml_study folder
+PARQUET   = os.path.join(BASE_DIR, "data", "features.parquet")
+MODEL_DIR = os.path.join(BASE_DIR, "models")
 
 # EXACT same settings as our best LSTM run
 SEQ_LEN  = 5

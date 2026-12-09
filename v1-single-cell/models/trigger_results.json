@@ -1,9 +1,0 @@
-{
-  "total_samples": 344,
-  "alerts": 208,
-  "emergency_triggers": 2,
-  "lstm_triggers": 0,
-  "avg_detection_ms": 1.75702422233805,
-  "max_detection_ms": 3.016233444213867,
-  "latency_target_met": true
-}

@@ -68,13 +68,18 @@ orchestrator decision), which is how "nothing already working was broken" is che
 ## Layout
 
 ```
-v1-single-cell/    ns3/          the ns-3 scenario, slice-aware MAC scheduler, slice registry
-                   orchestrator/ orchestrator, rules R1-R7, forecasters, bridge, tests
-                   reports/      results, figures, validation checklist, scheduler-fix write-ups
+v1-single-cell/    orchestrator/ the PRISM controller: lifecycle, rules R1-R7, forecasters, ns-3 bridge, tests
+                   ns3/          the ns-3 scenario, slice-aware MAC scheduler, slice registry
+                   reports/      results, all 30 reference runs, validation checklist, write-ups
                    campaign/     scripts used to run and check the campaign
+                   ml_study/     the early offline LSTM / Transformer / anomaly-detection study
+                   legacy/       the original 850 MHz scenario, kept for reference
 v2-multi-cell/     HOW_TO_RUN.txt + PRISM_v2/ (code, friend-facing scripts, models)
-docs/              development notes for v2: every fault found, every decision and its measurement
+docs/report/       final report (Aug 2026), slide deck, study guide (.docx/.html), field guide (.md)
+docs/dev_notes/    development notes for v1 and v2: faults found, decisions and their measurements
 ```
+
+Team: Rishabh R, Nakul DM, Ishaan Balakrishna Duddi, Yashwanth G.
 
 ## Reproducing
 

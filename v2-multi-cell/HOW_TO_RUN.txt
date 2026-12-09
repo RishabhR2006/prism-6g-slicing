@@ -24,7 +24,8 @@ TIME OVERVIEW
   Part A-D  preparing Windows ............................... 10 minutes
   Part E    setup (builds ns-3 and PRISM) .................. 30-60 minutes
   Part F    self-test (incl. the crash pre-flight) .......... 1-3 hours
-  Part G    the campaign ................................... 1-3 days (printed by the self-test)
+  Part G    the campaign ................................... 1-5 days (printed by the self-test;
+            use plan 'core' or two laptops if that is too long)
   Part J    packing the results ............................ 1 minute
 
 --------------------------------------------------------------------------------
@@ -35,10 +36,11 @@ PART A - PUT THE FOLDER IN PLACE (Windows)
   2. Do not rename, move or edit anything inside it.
 
 --------------------------------------------------------------------------------
-PART B - GIVE UBUNTU MORE MEMORY (Windows, one time, recommended)
+PART B - GIVE UBUNTU MORE MEMORY (Windows, one time, IMPORTANT)
 --------------------------------------------------------------------------------
-  By default Ubuntu (WSL) may use only half of the laptop's memory. More memory lets more
-  simulations run at the same time, which makes the campaign finish sooner.
+  By default Ubuntu (WSL) may use only half of the laptop's memory. Do not skip this: on a
+  16 GB laptop without this setting, simulations were killed by Ubuntu after ~20 hours of work
+  ("rc=-9" in the progress list) because the machine ran out of memory.
 
   1. Press Windows key + R, type   notepad %USERPROFILE%\.wslconfig   and press Enter.
      (If Notepad asks to create a new file, click Yes.)
@@ -123,8 +125,12 @@ PART G - START THE CAMPAIGN (1-3 days)
         on laptop 2:   bash run.sh laptopB
       Each laptop packs its own zip at the end (part J); send both zips.
 
-  (c) if time is short (10 runs, the most important ones):
+  (c) if time is short (10 runs, seed 1 only):
         bash run.sh quick
+
+  (d) if time is very short (6 runs): only the comparison that matters most - PRISM v2, the
+      previous version and the no-forecast version, in both scenarios:
+        bash run.sh core
 
   The command returns after a few seconds with "CAMPAIGN STARTED". The simulations keep
   running in the background:
@@ -187,7 +193,11 @@ IF SOMETHING GOES WRONG
   progress.sh says "campaign process:            Ubuntu or the laptop was restarted. Continue
    NOT RUNNING" before everything is done        with the same part G command (part I).
   A run shows FAILED in progress.sh              Leave it. The others continue. The zip records
-                                                 the failure and its log.
+                                                 the failure and its log. Rerun it later with the
+                                                 same run.sh command (finished runs are skipped).
+  Several runs FAILED with rc=-9                 Out of memory. Do part B (more memory for Ubuntu),
+                                                 then start again with fewer at a time, e.g.
+                                                     WORKERS=4 bash run.sh full
   The laptop is very hot / fan very loud         Normal under full load; keep air flowing.
 
 --------------------------------------------------------------------------------

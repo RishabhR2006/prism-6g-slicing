@@ -12,9 +12,9 @@ import json
 import time
 import os
 
-BASE_DIR  = os.environ.get("SLICE_ML_DIR", os.path.expanduser("~/slice-ml-env"))
+BASE_DIR  = os.environ.get("SLICE_ML_DIR", os.path.dirname(os.path.abspath(__file__)))  # this ml_study folder
 MODEL_DIR = os.path.join(BASE_DIR, "models")
-PARQUET   = os.path.join(BASE_DIR, "features.parquet")
+PARQUET   = os.path.join(BASE_DIR, "data", "features.parquet")
 
 FEATURES = [
     'dl_tput_mean_mbps','dl_tput_total_mbps','dl_tput_std','dl_tput_max',

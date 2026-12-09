@@ -1,0 +1,10 @@
+{
+  "total_samples": 4265,
+  "alerts": 2356,
+  "actions_issued": 648,
+  "emergency_triggers": 492,
+  "lstm_triggers": 156,
+  "avg_detection_ms": 34.40062019434431,
+  "max_detection_ms": 220.95775604248047,
+  "latency_target_met": false
+}

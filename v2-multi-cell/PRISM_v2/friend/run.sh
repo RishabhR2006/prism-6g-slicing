@@ -4,14 +4,15 @@
 #   bash run.sh laptopA     seed 1 + 6G profile (12 runs)   } when two computers share the work
 #   bash run.sh laptopB     seed 2 (10 runs)                }
 #   bash run.sh quick       seed 1 only (10 runs)
+#   bash run.sh core        only the most important comparison (6 runs) - when time is short
 # Runs already finished are skipped, so the same command continues an interrupted campaign.
 # Optional: WORKERS=8 bash run.sh full   (override the number of simulations at the same time)
 set -uo pipefail
 WORK="$HOME/prism_v2"
 CODE="$WORK/PRISM_v2"
 PLAN="${1:-}"
-case "$PLAN" in full|laptopA|laptopB|quick) ;; *)
-  echo "usage: bash run.sh full | laptopA | laptopB | quick"; exit 1 ;; esac
+case "$PLAN" in full|laptopA|laptopB|quick|core) ;; *)
+  echo "usage: bash run.sh full | laptopA | laptopB | quick | core"; exit 1 ;; esac
 [ -f "$WORK/fingerprint.txt" ] || { echo "run setup.sh first"; exit 1; }
 [ -f "$WORK/recommended_workers" ] || { echo "run selftest.sh first"; exit 1; }
 if pgrep -f "friend/campaign.py" > /dev/null; then

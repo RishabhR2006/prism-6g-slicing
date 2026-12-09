@@ -6,8 +6,9 @@ import pandas as pd
 import numpy as np
 import os, sys, glob
 
-RUNS_DIR  = os.path.expanduser("~/slice-ml-env/runs")
-OUT_DIR   = os.path.expanduser("~/slice-ml-env")
+BASE_DIR  = os.environ.get("SLICE_ML_DIR", os.path.dirname(os.path.abspath(__file__)))  # this ml_study folder
+RUNS_DIR  = os.path.join(BASE_DIR, "runs")
+OUT_DIR   = os.path.join(BASE_DIR, "data")
 sys.path.insert(0, OUT_DIR)
 
 from data_loader import (load_e2_pdcp, load_mac, load_rx,

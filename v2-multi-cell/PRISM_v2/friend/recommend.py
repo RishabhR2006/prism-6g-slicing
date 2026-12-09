@@ -12,9 +12,12 @@ import subprocess
 
 WORK = os.path.expanduser("~/prism_v2")
 ST = os.path.join(WORK, "selftest")
-RUN_MB = 1200       # memory one full-length 3-cell run may reach (measured on the development PC)
-RESERVE_MB = 1500   # left for Linux, the Python controllers and the terminal
-PLANS = {"full": 22, "laptopA": 12, "laptopB": 10, "quick": 10}
+# Memory one full-length 3-cell run may reach. The development PC measured ~450 MB over 10 s, but a
+# real 120 s campaign killed the "priority" runs at ~85 s with 8 at once: starved slices queue far
+# more traffic, so the late part of such a run needs much more. Sized for that case.
+RUN_MB = 2000
+RESERVE_MB = 2000   # left for Linux, the Python controllers and the terminal
+PLANS = {"full": 22, "laptopA": 12, "laptopB": 10, "quick": 10, "core": 6}
 
 
 def mem_total_mb():
@@ -46,12 +49,15 @@ def main():
         except (OSError, ValueError, KeyError):
             pass
     by_mem = int((mem - RESERVE_MB) // RUN_MB)
-    workers = max(1, min(threads, by_mem))
+    # more runs than physical cores only makes each one slower, and every extra run costs memory
+    workers = max(1, min(cores, by_mem))
     with open(os.path.join(WORK, "recommended_workers"), "w") as f:
         f.write(str(workers))
     print(f"This computer: {threads} CPU threads, {cores} physical cores, {mem / 1024:.1f} GB memory for Linux.")
     print(f"Recommended: {workers} simulations at the same time "
-          f"({'limited by memory' if by_mem < threads else 'one per CPU thread'}).")
+          f"({'limited by memory' if by_mem < cores else 'one per physical core'}).")
+    print("  If any run later fails with rc=-9 (killed: out of memory), start the campaign again with")
+    print(f"  a smaller number, e.g.  WORKERS={max(1, workers - 2)} bash run.sh full")
     if by_mem < threads:
         print("  More memory for WSL would allow more at once (HOW_TO_RUN.txt, part B).")
     if not rates:

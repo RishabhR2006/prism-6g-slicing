@@ -58,7 +58,7 @@ python run_evaluation.py
 
 Expected: rule audit 0 violations; orchestrator ≈100 % SLA-compliant windows on all four slices. Output in `orchestrator/eval_out/`. Details: `reports/ORCHESTRATOR_REPORT.md`.
 
-**Project location:** unzip the project as `~/slice-ml-env` (on Windows `C:\Users\<you>\slice-ml-env`). The updated scripts read `SLICE_ML_DIR` (default `~/slice-ml-env`), but several older scripts (`anomaly_detector.py`, `transformer_*.py`, data-pipeline scripts) have that path built in. If you keep it elsewhere, set `SLICE_ML_DIR` and expect to edit those older scripts.
+**Project location:** unzip the project as `~/slice-ml-env` (on Windows `C:\Users\<you>\slice-ml-env`). The orchestrator and ns-3 bridge work from any location. The early ML-study scripts live in `ml_study/` and find their data and models relative to that folder (override with `SLICE_ML_DIR`).
 
 ---
 

@@ -1,0 +1,8 @@
+{
+  "total_samples": 4260,
+  "anomalies": 2352,
+  "lstm_predictions": 2352,
+  "avg_e2e_ms": 48.81179774870895,
+  "max_e2e_ms": 355.79967498779297,
+  "target_met": true
+}

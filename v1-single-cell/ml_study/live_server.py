@@ -14,10 +14,11 @@ import subprocess
 
 # ── PATHS ─────────────────────────────────────────────────
 HOME        = Path.home()
-MODELS_DIR  = HOME / "slice-ml-env/models"
-RUNS_DIR    = HOME / "slice-ml-env/runs"
+BASE_DIR    = Path(os.environ.get("SLICE_ML_DIR", Path(__file__).resolve().parent))  # this ml_study folder
+MODELS_DIR  = BASE_DIR / "models"
+RUNS_DIR    = BASE_DIR / "runs"
 NS3_DIR     = HOME / "ns-3-mmwave-oran"
-FEATURES    = HOME / "slice-ml-env/features.parquet"
+FEATURES    = BASE_DIR / "data" / "features.parquet"
 
 def safe_read_json(path):
     try:

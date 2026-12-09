@@ -10,7 +10,7 @@ import os, time, warnings
 warnings.filterwarnings('ignore')
 
 DATA_DIR = os.path.expanduser("~/ns-3-mmwave-oran")
-OUT_DIR  = os.path.expanduser("~/slice-ml-env")
+OUT_DIR  = os.path.join(os.environ.get("SLICE_ML_DIR", os.path.dirname(os.path.abspath(__file__))), "data")
 WINDOW   = 1.0   # 1-second resolution as per Task 1.3
 
 # ── SLICE MAPPING ─────────────────────────────────────────

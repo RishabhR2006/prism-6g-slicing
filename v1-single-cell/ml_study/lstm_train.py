@@ -11,8 +11,8 @@ import matplotlib.pyplot as plt
 import os, json, time
 
 # ── CONFIG ────────────────────────────────────────────────
-BASE_DIR  = os.environ.get("SLICE_ML_DIR", os.path.expanduser("~/slice-ml-env"))
-PARQUET   = os.path.join(BASE_DIR, "features.parquet")
+BASE_DIR  = os.environ.get("SLICE_ML_DIR", os.path.dirname(os.path.abspath(__file__)))  # this ml_study folder
+PARQUET   = os.path.join(BASE_DIR, "data", "features.parquet")
 MODEL_DIR = os.path.join(BASE_DIR, "models")
 SEQ_LEN   = 5         # short lookback (small dataset)
 HORIZON   = 3         # predict 3 steps = 300ms ahead

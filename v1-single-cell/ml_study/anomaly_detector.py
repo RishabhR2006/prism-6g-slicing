@@ -11,8 +11,9 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import os, json, time
 
-PARQUET   = os.path.expanduser("~/slice-ml-env/features.parquet")
-MODEL_DIR = os.path.expanduser("~/slice-ml-env/models")
+BASE_DIR  = os.environ.get("SLICE_ML_DIR", os.path.dirname(os.path.abspath(__file__)))  # this ml_study folder
+PARQUET   = os.path.join(BASE_DIR, "data", "features.parquet")
+MODEL_DIR = os.path.join(BASE_DIR, "models")
 os.makedirs(MODEL_DIR, exist_ok=True)
 
 FEATURES = [

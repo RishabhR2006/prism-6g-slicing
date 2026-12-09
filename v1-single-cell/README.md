@@ -413,88 +413,50 @@ URLLC-1 packets within 1 ms: 100% with the orchestrator (fixed split: 99.30–99
 ## 📁 File Structure
 
 ```
-oran-slice-management/
+v1-single-cell/
 │
-├── 📡 5G NR SLICING SIMULATION (ns-3, current)
-│   ├── ns3/prism-slice/prism-slice-5g.cc          # n78 3.5 GHz 100 MHz scenario, slices, lifecycle, closed loop
-│   ├── ns3/prism-slice/slice-aware-mac-scheduler.* # slice-aware MAC (floor, guarantees, URLLC first, quotas, lending)
-│   ├── ns3/prism-slice/slice-registry.*           # per-slice KPIs: delay, jitter, loss, design/contract targets
-│   ├── ns3/prism-slice/slice-traffic.*            # URLLC periodic, eMBB video, MIoT Poisson traffic
-│   ├── ns3/install.sh                             # copy into ns-3 scratch + build (+ channel-model speed patch)
-│   └── ns3/patches/apply_static_gain_cache.py     # 3GPP channel gain cache for static links (identical results)
+├── 🎛️ orchestrator/                  THE PRISM CONTROLLER (validated in ns-3)
+│   ├── slice_profiles.py             5G contract, 5QI, 6G design targets, jitter, KPI priorities
+│   ├── orchestrator.py               TS 28.531 lifecycle + rules R1–R7, R2a, R6b, audit, decision log
+│   ├── slice_forecasters.py          per-slice-type demand predictors (pure-Python GRU, Holt, EWMA, persistence)
+│   ├── train_forecasters.py          trains + selects the predictor per slice type
+│   ├── models/slice_forecasters.json trained weights + selection/test metrics
+│   ├── ran_slice_sim.py · run_evaluation.py   slot-level 5G NR test bench + comparison
+│   ├── ns3_bridge.py · ns3_run_all.py         ns-3 ⇄ orchestrator closed loop (100 ms), batch runner
+│   ├── ns3_report.py · ns3_results_md.py      tables, figures, NS3_REFERENCE_RESULTS.md
+│   ├── validate_checklist.py         evidence-based PASS/FAIL checklist (19/20)
+│   └── test_*.py                     contention, mutation and closed-loop tests
 │
-├── 🗄️ LEGACY (old 850 MHz / 20 MHz scenario, kept for reference only)
-│   └── legacy/  scenario-slice.cc · run-scenario-slice.sh · sim_config.py · apply_config.py ·
-│                slice_mapper.py · bottleneck_analysis.py · generate_dataset.py · auto_commit.sh
+├── 📡 ns3/                            THE SIMULATION (ns-3-mmwave-oran scenario)
+│   ├── prism-slice/prism-slice-5g.cc        n78 3.5 GHz 100 MHz scenario, slices, lifecycle, closed loop
+│   ├── prism-slice/slice-aware-mac-scheduler.*  slice-aware MAC (floor, guarantees, URLLC first, quotas)
+│   ├── prism-slice/slice-registry.* · slice-traffic.*   per-slice KPIs, URLLC/eMBB/MIoT traffic
+│   ├── install.sh                    copy into ns-3 scratch + build
+│   └── patches/                      channel-model speed patch (identical results)
 │
-├── 📊 DATA PIPELINE
-│   ├── data_loader.py             # 26-feature extraction + SLA labels
-│   ├── feature_engineering.py     # Full 130-feature extraction
-│   ├── features.parquet           # Final dataset (4,379 rows × 27 cols)
-│   ├── features_full.parquet      # 130-feature version
-│   ├── train.parquet              # 70% training split
-│   ├── val.parquet                # 15% validation split
-│   └── test.parquet               # 15% test split
+├── 📊 reports/                        RESULTS AND WRITE-UPS
+│   ├── NS3_REFERENCE_RESULTS.md · VALIDATION_CHECKLIST.md
+│   ├── ORCHESTRATOR_REPORT.md · PREDICTOR_MODEL_CHOICE.md · PREDICTOR_RESULTS.md
+│   ├── SCHEDULER_FIXES.md · URLLC_LATENCY_FIX.md
+│   └── ns3_reference/                all 30 runs (5 policies × 2 scenarios × 3 seeds) + 2 lifecycle runs
 │
-├── 🧠 LSTM (Component 2)
-│   ├── lstm_train.py              # Training pipeline (Tasks 2.1-2.3)
-│   ├── lstm_best.pt               # Best model weights (MAPE=20.9%)
-│   ├── scaler_mean.npy            # Feature scaler mean
-│   ├── scaler_std.npy             # Feature scaler std
-│   ├── validate_predictor.py      # Predictor validation checks
-│   ├── metrics.json               # Results: MAPE=20.9%, RMSE latency=85.4ms
-│   └── lstm_results.png           # Training curves + prediction plots
+├── 🏃 campaign/                       scripts used to run and monitor the ns-3 campaign
 │
-├── 🔄 TRANSFORMER (Ablation)
-│   ├── transformer_v2.py          # Transformer training (Task 2.4)
-│   ├── transformer_train.py       # LSTM vs Transformer comparison (Task 2.5)
-│   ├── transformer_best.pt        # Transformer weights (MAPE=22.01%)
-│   ├── transformer_metrics.json   # Transformer results
-│   ├── ablation_results.json      # LSTM vs Transformer comparison
-│   ├── lstm_vs_transformer.png    # Comparison plots (6 subplots)
-│   └── transformer_results.png    # Transformer training plots
+├── 🧠 ml_study/                       EARLY OFFLINE ML STUDY (not the live controller; see its README)
+│   ├── lstm_train.py · validate_predictor.py       LSTM delay predictor + checks
+│   ├── transformer_v2.py · transformer_train.py    Transformer + LSTM-vs-Transformer ablation
+│   ├── anomaly_detector.py · anomaly_trigger.py · end_to_end_test.py   alarm pipeline
+│   ├── data_loader.py · feature_engineering.py · combine_and_train.py  data pipeline
+│   ├── live_server.py                live dashboard (localhost:8765)
+│   ├── data/                         features.parquet + train/val/test splits
+│   ├── models/                       retrained models and their results
+│   └── analysis/                     early capacity / bottleneck analyses
 │
-├── 🚨 ANOMALY DETECTION (Component 3)
-│   ├── anomaly_detector.py        # ISO Forest + AE training (Task 3.1)
-│   ├── anomaly_trigger.py         # Real-time trigger system (Task 3.2)
-│   ├── end_to_end_test.py         # Full E2E pipeline test (Task 3.3)
-│   ├── autoencoder.pt             # Trained AE weights
-│   ├── isolation_forest.pkl       # Trained ISO Forest (200 trees)
-│   ├── ae_threshold.npy           # AE threshold = 0.0977
-│   ├── anomaly_results.json       # Cascade F1=0.805, FPR=13.5%
-│   ├── e2e_results.json           # E2E=2.66ms, 577 samples
-│   ├── trigger_results.json       # 437 triggers, 1.757ms avg
-│   └── anomaly_results.png        # AE loss + reconstruction plots
+├── 🗄️ legacy/                         old 850 MHz / 20 MHz scenario, kept for reference only
 │
-├── 🔬 BOTTLENECK ANALYSIS (legacy scenario results)
-│   ├── slice_analysis.json              # Per-slice KPI summary
-│   ├── slice_analysis.csv               # Same in CSV
-│   ├── slice_analysis.png               # Visualization
-│   ├── bottleneck_existing_data.json    # Full per-seed + per-slice detail
-│   └── bottleneck_from_existing_data.png # Capacity curve
-│
-├── 🎛️ ORCHESTRATOR (Component 4)
-│   ├── orchestrator/slice_profiles.py      # 5G contract, 5QI, 6G design targets, jitter, KPI priorities
-│   ├── orchestrator/orchestrator.py        # TS 28.531 lifecycle + rules R1–R7, R2a, audit, decision log
-│   ├── orchestrator/slice_forecasters.py   # per-slice-type predictors (pure-Python GRU, Holt, EWMA, persistence)
-│   ├── orchestrator/train_forecasters.py   # trains + selects the predictor per slice type
-│   ├── orchestrator/models/slice_forecasters.json  # trained weights + selection/test metrics
-│   ├── orchestrator/ran_slice_sim.py       # Slot-level 5G NR test bench
-│   ├── orchestrator/run_evaluation.py      # Test-bench comparison + rule audit
-│   ├── orchestrator/ns3_bridge.py          # ns-3 ⇄ orchestrator closed loop (100 ms), lifecycle modes
-│   ├── orchestrator/ns3_run_all.py         # batch: policies × scenarios × seeds
-│   ├── orchestrator/ns3_report.py          # tables/figures, 6G + jitter + efficiency metrics
-│   ├── orchestrator/validate_checklist.py  # evidence-based PASS/FAIL checklist
-│   ├── orchestrator/test_*.py              # contention, mutation and closed-loop tests
-│   └── reports/                            # VALIDATION_CHECKLIST.md, ORCHESTRATOR_REPORT.md, PREDICTOR_RESULTS.md
-│
-├── 🔢 MULTI-SEED TRAINING
-│   └── combine_and_train.py       # Combines seeds + retrains LSTM
-│
-└── 🌐 DEMO & DEPLOYMENT
-    ├── live_server.py             # Live dashboard (localhost:8765)
-    ├── SIMULATION_GUIDE.md        # How to install and run everything
-    └── README.md                  # This file
+├── SIMULATION_GUIDE.md               how to install and run everything
+├── requirements.txt
+└── README.md                         this file
 ```
 
 ---
@@ -510,13 +472,13 @@ oran-slice-management/
 > `run-scenario-slice.sh` scenario below belong to that older setup; the validated PRISM runs use
 > `rlcAm=true` and the `prism-slice-5g` scenario.
 >
-> To reproduce the validated results (20/20 checklist, all ns-3 numbers), follow
+> To reproduce the validated results (19/20 checklist, all ns-3 numbers), follow
 > **[SIMULATION_GUIDE.md](SIMULATION_GUIDE.md)** instead. Quick path:
 >
 > ```bash
 > # after building ns-3 per SIMULATION_GUIDE.md section 2
 > cd orchestrator
-> python validate_checklist.py --ns3 ../reports/ns3_reference/runs >                              --lifecycle ../reports/ns3_reference/lifecycle
+> python validate_checklist.py --ns3 ../reports/ns3_reference/runs --lifecycle ../reports/ns3_reference/lifecycle
 > ```
 
 
@@ -549,6 +511,7 @@ python3 ~/slice-ml-env/apply_config.py
 ### 3. Train LSTM
 
 ```bash
+cd ml_study
 python3 lstm_train.py
 # Output: models/lstm_best.pt · models/metrics.json · models/lstm_results.png
 ```
@@ -556,6 +519,7 @@ python3 lstm_train.py
 ### 4. Train Transformer (Ablation)
 
 ```bash
+cd ml_study
 python3 transformer_v2.py
 # Output: models/transformer_best.pt · models/transformer_metrics.json
 ```
@@ -563,20 +527,23 @@ python3 transformer_v2.py
 ### 5. Train Anomaly Detection
 
 ```bash
+cd ml_study
 python3 anomaly_detector.py
-# Output: autoencoder.pt · isolation_forest.pkl · anomaly_results.json
+# Output: models/autoencoder.pt · models/isolation_forest.pkl · models/anomaly_results.json
 ```
 
 ### 6. Run E2E Pipeline
 
 ```bash
-python3 end_to_end_test.py
-# Output: e2e_results.json · trigger_results.json
+cd ml_study
+python3 -X utf8 anomaly_trigger.py   # models/trigger_results.json
+python3 -X utf8 end_to_end_test.py   # models/e2e_results.json
 ```
 
 ### 7. Live Dashboard
 
 ```bash
+cd ml_study
 python3 live_server.py
 # Open: http://localhost:8765
 # Auto-refreshes every 5 seconds from real JSON files
@@ -585,7 +552,7 @@ python3 live_server.py
 ### 8. Push to GitHub
 
 ```bash
-./auto_commit.sh "your message here"
+./legacy/auto_commit.sh "your message here"   # old helper from the original repo
 ```
 
 ---
