@@ -128,5 +128,4 @@ Tests (no ns-3 needed): `python3 -m unittest test_slice_priorities`, `python3 te
 
 ## Credits
 
-Samsung Research × Amrita University Bangalore collaboration. ns-3 work, orchestrator and reports in
-this repository were built and verified with Claude Code.
+Samsung Research × Amrita University Bangalore collaboration.
