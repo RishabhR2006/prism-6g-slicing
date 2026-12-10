@@ -393,19 +393,19 @@ URLLC-1 packets within 1 ms: 100% with the orchestrator (fixed split: 99.30–99
 
 ### Training Plots
 
-![LSTM Results](lstm_results.png)
+![LSTM Results](ml_study/models/lstm_results.png)
 *LSTM Training Curves · Throughput Prediction · Latency Prediction*
 
-![Anomaly Results](anomaly_results.png)
+![Anomaly Results](ml_study/models/anomaly_results.png)
 *AE Training Loss · Reconstruction Errors · ISO Forest Scores*
 
-![LSTM vs Transformer](lstm_vs_transformer.png)
+![LSTM vs Transformer](ml_study/models/lstm_vs_transformer.png)
 *Ablation Study: LSTM vs Transformer*
 
 ![Orchestrator compliance](orchestrator/results/compliance.png)
 *Orchestrator vs no slicing / fixed split / priority-only: % of 100 ms windows meeting each slice's SLOs*
 
-![Bottleneck](bottleneck_from_existing_data.png)
+![Bottleneck](ml_study/analysis/bottleneck_from_existing_data.png)
 *gNB Capacity Analysis · Inter-Slice Interference*
 
 ---

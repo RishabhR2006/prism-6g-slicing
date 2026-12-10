@@ -1,0 +1,5 @@
+=== campaign started 2026-12-09T23:08:29+05:30
+binary sha256 7b90956e22c6931d
+forecasters sha256 b96343f1ab2d7d76
+policies=[orch orch_reactive] seeds=[1 2 3 4 5 6 7 8] workers=10 score_against=design
+policy runs finished 2026-12-10T12:49:04+05:30

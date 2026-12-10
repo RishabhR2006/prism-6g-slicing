@@ -1,0 +1,156 @@
+[
+  {
+    "t_s": 0.0,
+    "operation": "allocateNsi",
+    "slice": "URLLC-1",
+    "result": "ACCEPTED: guarantees 0+79 PRB vs limit 232 PRB",
+    "rfc9543": {
+      "network-slice-service": "URLLC-1",
+      "customer": "Tenant-A (factory control)",
+      "slos": {
+        "guaranteed-cir-mbps": 20.0,
+        "maximum-one-way-delay-ms": 1.0,
+        "maximum-permissible-packet-loss-rate": 9.99999999995449e-06,
+        "availability-pct": 99.99
+      },
+      "sles": {
+        "isolation": "soft"
+      },
+      "3gpp-mapping": {
+        "sST": 2,
+        "5QI": 82
+      }
+    }
+  },
+  {
+    "t_s": 0.0,
+    "operation": "activateNsi",
+    "slice": "URLLC-1",
+    "result": "ACTIVE"
+  },
+  {
+    "t_s": 0.0,
+    "operation": "allocateNsi",
+    "slice": "eMBB-1",
+    "result": "ACCEPTED: guarantees 79+68 PRB vs limit 232 PRB",
+    "rfc9543": {
+      "network-slice-service": "eMBB-1",
+      "customer": "Tenant-A (AR / low-latency video)",
+      "slos": {
+        "guaranteed-cir-mbps": 60.0,
+        "maximum-one-way-delay-ms": 10.0,
+        "maximum-permissible-packet-loss-rate": 1.0000000000287557e-06,
+        "availability-pct": 99.99
+      },
+      "sles": {
+        "isolation": "soft"
+      },
+      "3gpp-mapping": {
+        "sST": 1,
+        "5QI": 80
+      }
+    }
+  },
+  {
+    "t_s": 0.0,
+    "operation": "activateNsi",
+    "slice": "eMBB-1",
+    "result": "ACTIVE"
+  },
+  {
+    "t_s": 0.0,
+    "operation": "allocateNsi",
+    "slice": "MIoT-1",
+    "result": "ACCEPTED: guarantees 147+20 PRB vs limit 232 PRB",
+    "rfc9543": {
+      "network-slice-service": "MIoT-1",
+      "customer": "Tenant-B (smart metering)",
+      "slos": {
+        "guaranteed-cir-mbps": 3.0,
+        "maximum-one-way-delay-ms": 300.0,
+        "maximum-permissible-packet-loss-rate": 1.0000000000287557e-06,
+        "availability-pct": 99.99
+      },
+      "sles": {
+        "isolation": "soft"
+      },
+      "3gpp-mapping": {
+        "sST": 3,
+        "5QI": 9
+      }
+    }
+  },
+  {
+    "t_s": 0.0,
+    "operation": "activateNsi",
+    "slice": "MIoT-1",
+    "result": "ACTIVE"
+  },
+  {
+    "t_s": 30.0,
+    "operation": "allocateNsi",
+    "slice": "eMBB-2",
+    "result": "ACCEPTED: guarantees 167+53 PRB vs limit 232 PRB",
+    "rfc9543": {
+      "network-slice-service": "eMBB-2",
+      "customer": "Tenant-C (live video streaming)",
+      "slos": {
+        "guaranteed-cir-mbps": 40.0,
+        "maximum-one-way-delay-ms": 100.0,
+        "maximum-permissible-packet-loss-rate": 0.0010000000000000009,
+        "availability-pct": 99.99
+      },
+      "sles": {
+        "isolation": "soft"
+      },
+      "3gpp-mapping": {
+        "sST": 1,
+        "5QI": 7
+      }
+    }
+  },
+  {
+    "t_s": 30.0,
+    "operation": "activateNsi",
+    "slice": "eMBB-2",
+    "result": "ACTIVE"
+  },
+  {
+    "t_s": 50.0,
+    "operation": "allocateNsi",
+    "slice": "URLLC-2",
+    "result": "REJECTED: guarantees 220+99 PRB vs limit 232 PRB",
+    "rfc9543": {
+      "network-slice-service": "URLLC-2",
+      "customer": "Tenant-D (remote surgery)",
+      "slos": {
+        "guaranteed-cir-mbps": 25.0,
+        "maximum-one-way-delay-ms": 1.0,
+        "maximum-permissible-packet-loss-rate": 9.99999999995449e-06,
+        "availability-pct": 99.99
+      },
+      "sles": {
+        "isolation": "soft"
+      },
+      "3gpp-mapping": {
+        "sST": 2,
+        "5QI": 82
+      }
+    }
+  },
+  {
+    "t_s": 100.0,
+    "operation": "deactivateNsi",
+    "slice": "eMBB-2",
+    "result": "INACTIVE, resources released"
+  },
+  {
+    "t_s": 110.0,
+    "operation": "deallocateNsi",
+    "slice": "eMBB-2",
+    "result": "DECOMMISSIONED"
+  },
+  {
+    "modifyNsi_count": 3846
+  }
+]

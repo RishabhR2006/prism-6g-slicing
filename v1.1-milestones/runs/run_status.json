@@ -1,0 +1,136 @@
+{
+  "in_contract/orch_reactive/seed1": {
+    "rc": 0,
+    "wall_s": 0,
+    "cached": true
+  },
+  "in_contract/orch_reactive/seed3": {
+    "rc": 0,
+    "wall_s": 0,
+    "cached": true
+  },
+  "in_contract/orch_reactive/seed2": {
+    "rc": 0,
+    "wall_s": 0,
+    "cached": true
+  },
+  "in_contract/orch/seed2": {
+    "rc": 0,
+    "wall_s": 16642.360022068024
+  },
+  "in_contract/orch_reactive/seed5": {
+    "rc": 0,
+    "wall_s": 17859.17349100113
+  },
+  "in_contract/orch/seed5": {
+    "rc": 0,
+    "wall_s": 17893.965234041214
+  },
+  "in_contract/orch/seed1": {
+    "rc": 0,
+    "wall_s": 18348.764279603958
+  },
+  "in_contract/orch_reactive/seed4": {
+    "rc": 0,
+    "wall_s": 18614.177007436752
+  },
+  "stress/orch_reactive/seed1": {
+    "rc": 0,
+    "wall_s": 0,
+    "cached": true
+  },
+  "in_contract/orch/seed7": {
+    "rc": 0,
+    "wall_s": 18631.99640583992
+  },
+  "stress/orch_reactive/seed2": {
+    "rc": 0,
+    "wall_s": 0,
+    "cached": true
+  },
+  "in_contract/orch/seed4": {
+    "rc": 0,
+    "wall_s": 18740.778162956238
+  },
+  "stress/orch_reactive/seed3": {
+    "rc": 0,
+    "wall_s": 0,
+    "cached": true
+  },
+  "in_contract/orch/seed6": {
+    "rc": 0,
+    "wall_s": 18805.219472885132
+  },
+  "in_contract/orch_reactive/seed6": {
+    "rc": 0,
+    "wall_s": 18908.12506055832
+  },
+  "in_contract/orch/seed3": {
+    "rc": 0,
+    "wall_s": 18951.77512359619
+  },
+  "in_contract/orch_reactive/seed7": {
+    "rc": 0,
+    "wall_s": 18519.57097697258
+  },
+  "stress/orch/seed2": {
+    "rc": 0,
+    "wall_s": 17375.007256269455
+  },
+  "stress/orch/seed1": {
+    "rc": 0,
+    "wall_s": 17694.28240251541
+  },
+  "in_contract/orch/seed8": {
+    "rc": 0,
+    "wall_s": 18425.76014494896
+  },
+  "in_contract/orch_reactive/seed8": {
+    "rc": 0,
+    "wall_s": 18464.02554488182
+  },
+  "stress/orch/seed4": {
+    "rc": 0,
+    "wall_s": 18735.909251451492
+  },
+  "stress/orch_reactive/seed4": {
+    "rc": 0,
+    "wall_s": 18695.146656274796
+  },
+  "stress/orch/seed3": {
+    "rc": 0,
+    "wall_s": 18895.71044611931
+  },
+  "stress/orch/seed5": {
+    "rc": 0,
+    "wall_s": 18772.262037038803
+  },
+  "stress/orch_reactive/seed5": {
+    "rc": 0,
+    "wall_s": 18803.14174437523
+  },
+  "stress/orch/seed8": {
+    "rc": 0,
+    "wall_s": 12364.766347646713
+  },
+  "stress/orch/seed6": {
+    "rc": 0,
+    "wall_s": 13562.893467664719
+  },
+  "stress/orch_reactive/seed6": {
+    "rc": 0,
+    "wall_s": 12814.546604633331
+  },
+  "stress/orch/seed7": {
+    "rc": 0,
+    "wall_s": 13098.432816267014
+  },
+  "stress/orch_reactive/seed7": {
+    "rc": 0,
+    "wall_s": 12867.310773849487
+  },
+  "stress/orch_reactive/seed8": {
+    "rc": 0,
+    "wall_s": 11758.52183008194
+  }
+}

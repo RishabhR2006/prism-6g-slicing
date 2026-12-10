@@ -252,7 +252,7 @@ HTML = r"""<!DOCTYPE html>
 </div>
 
 </main>
-<footer>O-RAN Slice AI Live Dashboard · Auto-refreshes every 5 seconds · Data from ~/slice-ml-env/models/</footer>
+<footer>O-RAN Slice AI Live Dashboard · Auto-refreshes every 5 seconds · Data from the ml_study models/ folder</footer>
 
 <script>
 let lastUpdate = Date.now();
@@ -486,12 +486,12 @@ if __name__ == '__main__':
 ║   http://localhost:{PORT}                              ║
 ║                                                      ║
 ║   Dashboard auto-refreshes every 5 seconds          ║
-║   Reading live data from:                           ║
-║   • ~/slice-ml-env/models/metrics.json              ║
-║   • ~/slice-ml-env/models/anomaly_results.json      ║
-║   • ~/slice-ml-env/models/e2e_results.json          ║
-║   • ~/slice-ml-env/features.parquet                 ║
-║   • ~/slice-ml-env/runs/ (all seeds)                ║
+║   Reading live data from this folder (ml_study/):    ║
+║   • models/metrics.json                              ║
+║   • models/anomaly_results.json                      ║
+║   • models/e2e_results.json                          ║
+║   • data/features.parquet                            ║
+║   • runs/ (all seeds)                                ║
 ║   • ns-3 simulation (checks if running)             ║
 ║                                                      ║
 ║   Press Ctrl+C to stop                              ║

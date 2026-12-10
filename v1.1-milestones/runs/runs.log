@@ -1,0 +1,34 @@
+ns-3 binary: /home/oran/ns-3-mmwave-oran/build/scratch/prism-slice/ns3.38.rc1-prism-slice-5g-default
+[      0s] in_contract/orch_reactive/seed1  rc=0 wall=0s
+[      0s] in_contract/orch_reactive/seed3  rc=0 wall=0s
+[      0s] in_contract/orch_reactive/seed2  rc=0 wall=0s
+[  16642s] in_contract/orch/seed2           rc=0 wall=16642s
+[  17859s] in_contract/orch_reactive/seed5  rc=0 wall=17859s
+[  17894s] in_contract/orch/seed5           rc=0 wall=17894s
+[  18349s] in_contract/orch/seed1           rc=0 wall=18349s
+[  18614s] in_contract/orch_reactive/seed4  rc=0 wall=18614s
+[  18614s] stress/orch_reactive/seed1       rc=0 wall=0s
+[  18632s] in_contract/orch/seed7           rc=0 wall=18632s
+[  18632s] stress/orch_reactive/seed2       rc=0 wall=0s
+[  18741s] in_contract/orch/seed4           rc=0 wall=18741s
+[  18741s] stress/orch_reactive/seed3       rc=0 wall=0s
+[  18805s] in_contract/orch/seed6           rc=0 wall=18805s
+[  18908s] in_contract/orch_reactive/seed6  rc=0 wall=18908s
+[  18952s] in_contract/orch/seed3           rc=0 wall=18952s
+[  35162s] in_contract/orch_reactive/seed7  rc=0 wall=18520s
+[  35989s] stress/orch/seed2                rc=0 wall=17375s
+[  36043s] stress/orch/seed1                rc=0 wall=17694s
+[  36285s] in_contract/orch/seed8           rc=0 wall=18426s
+[  36358s] in_contract/orch_reactive/seed8  rc=0 wall=18464s
+[  37477s] stress/orch/seed4                rc=0 wall=18736s
+[  37500s] stress/orch_reactive/seed4       rc=0 wall=18695s
+[  37528s] stress/orch/seed3                rc=0 wall=18896s
+[  37680s] stress/orch/seed5                rc=0 wall=18772s
+[  37755s] stress/orch_reactive/seed5       rc=0 wall=18803s
+[  48723s] stress/orch/seed8                rc=0 wall=12365s
+[  48725s] stress/orch/seed6                rc=0 wall=13563s
+[  48804s] stress/orch_reactive/seed6       rc=0 wall=12815s
+[  49142s] stress/orch/seed7                rc=0 wall=13098s
+[  49152s] stress/orch_reactive/seed7       rc=0 wall=12867s
+[  49235s] stress/orch_reactive/seed8       rc=0 wall=11759s
+failed runs: none

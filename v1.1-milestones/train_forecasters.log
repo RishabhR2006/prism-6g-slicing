@@ -1,0 +1,49 @@
+URLLC  gru_mean         trained: {'epochs': 250, 'best_val_loss': 0.008756703697144985, 'parity_rel_err': 3.2683825673578656e-07, 'parameters': 929}  (106s)
+URLLC  gru_q95          trained: {'epochs': 42, 'best_val_loss': 0.030678588896989822, 'parity_rel_err': 2.9656612127355276e-07, 'parameters': 929}  (122s)
+URLLC  lstm_mean        trained: {'epochs': 250, 'best_val_loss': 0.016211403533816338, 'parity_rel_err': 3.234740391848874e-07, 'parameters': 1233}  (134s)
+URLLC  lstm_q95         trained: {'epochs': 45, 'best_val_loss': 0.03033045120537281, 'parity_rel_err': 2.4253154313638615e-07, 'parameters': 1233}  (136s)
+URLLC  transformer_mean trained: {'epochs': 146, 'best_val_loss': 0.008593524806201458, 'parity_rel_err': 6.206319266326805e-07, 'parameters': 2323}  (402s)
+URLLC  transformer_q95  trained: {'epochs': 138, 'best_val_loss': 0.0040878052823245525, 'parity_rel_err': 4.2902704889336947e-07, 'parameters': 2323}  (630s)
+URLLC  selection (pinball tau=0.95):
+    persistence      val=0.0620 test=0.0620 test_under=0.003 test_rmse=1.655   <- selected
+    transformer_q95  val=0.0649 test=0.0649 test_under=0.003 test_rmse=1.694
+    holt             val=0.0978 test=0.0978 test_under=0.059 test_rmse=1.970
+    transformer_mean val=0.1057 test=0.1057 test_under=0.026 test_rmse=1.662
+    ewma             val=0.1119 test=0.1119 test_under=0.018 test_rmse=2.013
+    gru_mean         val=0.1215 test=0.1215 test_under=0.026 test_rmse=1.719
+    lstm_mean        val=0.3148 test=0.3148 test_under=0.019 test_rmse=2.826
+    gru_q95          val=0.4609 test=0.4609 test_under=0.021 test_rmse=3.718
+    lstm_q95         val=0.4611 test=0.4611 test_under=0.023 test_rmse=3.779
+eMBB   gru_mean         trained: {'epochs': 250, 'best_val_loss': 0.0037752746138721704, 'parity_rel_err': 4.2842009097272875e-07, 'parameters': 929}  (825s)
+eMBB   gru_q75          trained: {'epochs': 250, 'best_val_loss': 0.019656075164675713, 'parity_rel_err': 4.419989092315039e-07, 'parameters': 929}  (1061s)
+eMBB   lstm_mean        trained: {'epochs': 250, 'best_val_loss': 0.004874724429100752, 'parity_rel_err': 5.642860657482151e-07, 'parameters': 1233}  (1100s)
+eMBB   lstm_q75         trained: {'epochs': 250, 'best_val_loss': 0.022662881761789322, 'parity_rel_err': 6.505607801359809e-07, 'parameters': 1233}  (1141s)
+eMBB   transformer_mean trained: {'epochs': 150, 'best_val_loss': 0.003990706522017717, 'parity_rel_err': 8.65862468620717e-07, 'parameters': 2323}  (1700s)
+eMBB   transformer_q75  trained: {'epochs': 150, 'best_val_loss': 0.02024298906326294, 'parity_rel_err': 6.253867705814512e-07, 'parameters': 2323}  (2141s)
+eMBB   selection (rmse):
+    gru_mean         val=6.4661 test=6.4325 test_under=0.500 test_rmse=6.432   <- selected
+    transformer_mean val=6.6986 test=6.6722 test_under=0.495 test_rmse=6.672
+    lstm_mean        val=6.7490 test=6.7381 test_under=0.504 test_rmse=6.738
+    gru_q75          val=7.5675 test=7.5189 test_under=0.256 test_rmse=7.519
+    transformer_q75  val=8.1866 test=8.1476 test_under=0.255 test_rmse=8.148
+    ewma             val=8.7305 test=8.7469 test_under=0.814 test_rmse=8.747
+    lstm_q75         val=8.7419 test=8.6986 test_under=0.257 test_rmse=8.699
+    persistence      val=10.3985 test=10.4095 test_under=0.748 test_rmse=10.409
+    holt             val=10.8714 test=10.8821 test_under=0.732 test_rmse=10.882
+MIoT   gru_mean         trained: {'epochs': 250, 'best_val_loss': 0.005346051882952452, 'parity_rel_err': 2.300229128427277e-07, 'parameters': 929}  (2290s)
+MIoT   gru_q90          trained: {'epochs': 250, 'best_val_loss': 0.009055043570697308, 'parity_rel_err': 2.3375400830059343e-07, 'parameters': 929}  (2413s)
+MIoT   lstm_mean        trained: {'epochs': 250, 'best_val_loss': 0.005811427719891071, 'parity_rel_err': 3.0781196222359094e-07, 'parameters': 1233}  (2423s)
+MIoT   lstm_q90         trained: {'epochs': 250, 'best_val_loss': 0.01001871470361948, 'parity_rel_err': 4.254601440673373e-07, 'parameters': 1233}  (2434s)
+MIoT   transformer_mean trained: {'epochs': 150, 'best_val_loss': 0.0046357400715351105, 'parity_rel_err': 4.5545374979683154e-07, 'parameters': 2323}  (2647s)
+MIoT   transformer_q90  trained: {'epochs': 150, 'best_val_loss': 0.008296891115605831, 'parity_rel_err': 4.796467046536555e-07, 'parameters': 2323}  (2861s)
+MIoT   selection (pinball tau=0.9):
+    transformer_q90  val=0.0203 test=0.0204 test_under=0.097 test_rmse=0.266   <- selected
+    gru_q90          val=0.0229 test=0.0230 test_under=0.101 test_rmse=0.279
+    lstm_q90         val=0.0267 test=0.0268 test_under=0.102 test_rmse=0.347
+    transformer_mean val=0.0369 test=0.0376 test_under=0.474 test_rmse=0.241
+    gru_mean         val=0.0424 test=0.0423 test_under=0.473 test_rmse=0.261
+    lstm_mean        val=0.0454 test=0.0455 test_under=0.469 test_rmse=0.270
+    ewma             val=0.0845 test=0.0843 test_under=0.820 test_rmse=0.307
+    persistence      val=0.0886 test=0.0884 test_under=0.733 test_rmse=0.271
+    holt             val=0.0940 test=0.0938 test_under=0.727 test_rmse=0.301
+saved C:\Users\risha\Downloads\PRISM_v1.1\orchestrator\models\slice_forecasters.json in 2887s

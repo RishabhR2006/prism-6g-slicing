@@ -4,7 +4,7 @@
 
 - **What it is:** a network-slice orchestrator for 5G NR that re-divides the radio between URLLC, eMBB and mMTC slices every 100 ms, measured inside the ns-3 (ns-O-RAN) simulator.
 - **Key result (v1, one cell):** windows where a slice missed its contract drop from 25.8 % with no slicing to 0.93 % (1.47 % under stress); 99.9 % of URLLC packets arrive within 1 ms.
-- **Status:** v1 validated (19/20 checklist items). v2 (3 cells, 51 users, handovers) is built and verified; its full campaign has not been run yet.
+- **Status:** v1 validated (19/20 checklist items). v1.1 (Dec 2026) adds LSTM/Transformer forecasters, an admission-control survey and an 8-seed statistical test. Forecasting showed **no significant SLA gain** over the reactive orchestrator ([v1.1-milestones/](v1.1-milestones/)). v2 (3 cells, 51 users, handovers) is built and verified; its full campaign has not been run yet.
 - **Start here:** [Reproducing](#reproducing) below, or `v2-multi-cell/HOW_TO_RUN.txt` for v2.
 - **Built with:** ns-3 / C++, Python. Samsung Research × Amrita University Bangalore collaboration.
 
@@ -45,6 +45,26 @@ control periods. Two identical runs produce byte-identical output.
 Once four scheduler defects were fixed, the reactive orchestrator already keeps every slice near
 100 %, leaving little for the forecast to add.
 
+### v1.1: milestone push (Dec 2026)
+
+Same ns-3 build and scenarios as v1. Details in [`v1.1-milestones/`](v1.1-milestones/).
+
+- **LSTM and Transformer forecasters** were trained on the live task and run inside the 100 ms
+  loop. The Transformer wins for mMTC (pinball loss 0.0203 vs the GRU's 0.0229) and is used live.
+  It does not change the network in these scenarios, because mMTC stays at its minimum share.
+- **Admission-control survey** (M1): `v1.1-milestones/reports/ADMISSION_CONTROL_SURVEY.md`.
+- **8-seed test, forecast-driven vs reactive orchestrator** (pass rule fixed in advance):
+
+| Scenario | Forecast-driven | Reactive | Difference, 95 % interval |
+|---|---|---|---|
+| Normal traffic | 1.16 % | 1.06 % | +0.10 pp [−0.20, +0.39] |
+| Stress | 1.47 % | 1.34 % | +0.12 pp [−0.13, +0.37] |
+
+**No significant difference.** v1's 3-seed in-contract advantage was noise. 94–99 % of the
+remaining misses are URLLC radio misses, which forecasting does not touch. The orchestrator's
+large gain over the rule-based baselines in the v1 table comes from its closed loop and rules,
+not from forecasting.
+
 ### What v2 adds
 
 - 3 cells, 51 UEs, handovers between cells; one allocation engine per cell, network-wide admission
@@ -74,6 +94,8 @@ v1-single-cell/    orchestrator/ the PRISM controller: lifecycle, rules R1-R7, f
                    campaign/     scripts used to run and check the campaign
                    ml_study/     the early offline LSTM / Transformer / anomaly-detection study
                    legacy/       the original 850 MHz scenario, kept for reference
+v1.1-milestones/   v1 + LSTM/Transformer forecasters, admission-control survey, 8-seed statistics
+                   (32 runs) and the final worklet milestone table
 v2-multi-cell/     HOW_TO_RUN.txt + PRISM_v2/ (code, friend-facing scripts, models)
 docs/report/       final report (Aug 2026), slide deck, study guide (.docx/.html), field guide (.md)
 docs/dev_notes/    development notes for v1 and v2: faults found, decisions and their measurements
