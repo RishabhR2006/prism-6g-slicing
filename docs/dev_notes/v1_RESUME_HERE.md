@@ -5,9 +5,7 @@ checklist 19/20 (fail = forecasting does not beat no-forecast under stress), `PR
 `Downloads\PRISM_backups`). Frozen copy: `Downloads\PRISM_v1_final_19Sep`. Next: PRISM v2 in `Downloads\PRISM_OtherLaptop`
 (multi-cell, August scale, for a friend's laptop). STEPS 1-4 below are history.*
 
-To continue with Claude, open Claude Code in `C:\Users\risha` and say:
-**"Continue the PRISM ns-3 campaign from `Downloads\PRISM\RESUME_HERE.md`."**
-Or run the steps below yourself — every command is copy-paste.
+To continue, run the steps below; every command is copy-paste.
 
 ---
 

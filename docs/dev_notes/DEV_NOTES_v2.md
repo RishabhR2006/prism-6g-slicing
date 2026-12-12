@@ -57,7 +57,7 @@ This file is for us: what v2 contains, what was verified, and what happens when 
 2. Compare: `orch` vs `orch_v1` (v2 vs v1 controller on the same network), vs `orch_reactive`
    (forecasting on/off), vs `priority`/`shared` (baselines), and `orch_6g` for the 0.5 ms target.
 3. Cross-check against v1's reference (`Downloads\PRISM\reports\ns3_reference`) and the August report,
-   then rebuild the comparison artifact (https://claude.ai/artifact/3xsKizhNNybvENPRLmNw7W).
+   then rebuild the comparison page.
 4. Points to check first: `staleHarqFeedbackDropped` and `servingCellChanges` per run, eMBB p95/p99
    (`orch` 384 kB vs `orch_v1` 4 MB), URLLC within 1 ms and within 0.5 ms (6G runs), rule violations.
 
