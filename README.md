@@ -97,7 +97,8 @@ v1-single-cell/    orchestrator/ the PRISM controller: lifecycle, rules R1-R7, f
 v1.1-milestones/   v1 + LSTM/Transformer forecasters, admission-control survey, 8-seed statistics
                    (32 runs) and the final worklet milestone table
 v2-multi-cell/     HOW_TO_RUN.txt + PRISM_v2/ (code, friend-facing scripts, models)
-docs/report/       final report (Aug 2026), slide deck, study guide (.docx/.html), field guide (.md)
+docs/report/       final report (Dec 2026, v1 + v1.1), the earlier August report, slide deck,
+                   study guide (.docx/.html), field guide (.md)
 docs/dev_notes/    development notes for v1 and v2: faults found, decisions and their measurements
 ```
 
