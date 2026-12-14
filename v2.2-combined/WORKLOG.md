@@ -29,6 +29,11 @@
   - MANIFEST.sha256 updated (58 files).
   - Build finished OK (see status); runner checked: passes `--nCells=1 --bufferKb=384`, reactive runs = orch without forecast.
 
+- 14 Dec (evening): standards added before upload ("orchestrator performance and even should support the
+  standards"): S1 = independent audit of every run's TS 28.531/28.532/28.541 record + O-RAN near-RT loop
+  timing; S2 = URLLC/eMBB delay under load vs 4G (10 ms), 5G (1 ms at 99.999 %, eMBB 4 ms), 6G (0.5 ms at
+  99.99999 %). Same runs, no extra time. test_combined 12 OK on Windows and in WSL (Python 3.10, no numpy).
+
 ## Next steps
 
 1. Push the pre-registration (and this branch) to GitHub before any run.

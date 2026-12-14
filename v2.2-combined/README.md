@@ -19,8 +19,9 @@ v1.1 and v2.1 each did something the other did not:
 - `COMBINED_PREREG.md`: the tests and pass rules, written before any run.
 - `../v2-multi-cell/PRISM_v2/orchestrator/combined_campaign.py`: the runner (plans `core`, `extended`, `all`).
 - `../v2-multi-cell/PRISM_v2/orchestrator/combined_report.py`: applies the rules and writes `COMBINED_RESULTS.md`.
-- `../v2-multi-cell/PRISM_v2/orchestrator/test_combined.py`: 8 checks without ns-3 (bridge modes, run plan,
-  the report end to end on synthetic runs, "incomplete" when seeds are missing).
+- `../v2-multi-cell/PRISM_v2/orchestrator/test_combined.py`: 12 checks without ns-3 (bridge modes, run plan,
+  the report end to end on synthetic runs, "incomplete" when seeds are missing, the standards audit on
+  real TS 28.531 records and on deliberately broken ones).
 - `ns3_bridge.py --autonomyMode alarms|teardown`: switches on one closed loop of `autonomy.py` alone.
   `--autonomy` (both loops) and every default run are unchanged.
 - `build.sh`, `run.sh`, `status.sh`, `stop.sh`, `collect.sh`: the WSL commands below.
@@ -33,6 +34,8 @@ v1.1 and v2.1 each did something the other did not:
 | C4 | extended | 8 (+8 shared with C1) | Does forecasting beat reactive under a 300 ms lag in the full storyline? |
 | C5 | extended | 4 | Autonomous teardown in the full storyline |
 | C6 | all runs | – | eMBB-1 frame jitter ≤ 5 ms with the 384 kB buffer |
+| S1 | all runs | – | Does the orchestrator follow 3GPP slice management (TS 28.531/28.532/28.541), and are its decisions fast enough for the O-RAN near-RT loop? |
+| S2 | all runs | – | URLLC/eMBB delay under load against the 4G, 5G and 6G targets (pass rules for 5G and 6G URLLC) |
 | E1 | extended | 4 | 6G-style 0.125 ms slots, first look (seed 1, no pass rule) |
 
 `core` = 32 runs, `all` = 64 runs (a configuration shared by two tests runs once).

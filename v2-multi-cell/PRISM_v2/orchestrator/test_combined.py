@@ -17,8 +17,41 @@ import combined_campaign as cc  # noqa: E402
 import combined_report as cr  # noqa: E402
 import ns3_bridge  # noqa: E402
 from autonomy import AutonomyAgent  # noqa: E402
+from orchestrator import SliceOrchestrator  # noqa: E402
+from slice_profiles import catalogue  # noqa: E402
+from ts28531 import ProvisioningMnS  # noqa: E402
 
 SLICES = ["URLLC-1", "eMBB-1", "MIoT-1", "eMBB-2"]
+
+
+def mns_record(teardown_at=None):
+    """A real TS 28.531 record from ts28531.ProvisioningMnS: the scenario's slices, the rejected
+    URLLC-2 request, and (optionally) eMBB-2 deactivated and deallocated 2 s later."""
+    specs = catalogue()
+    m = ProvisioningMnS(SliceOrchestrator(forecasters="holt"))
+    for n in ("URLLC-1", "eMBB-1", "MIoT-1"):
+        assert m.allocate_nsi(specs[n], 0.0)
+        m.activate_nsi(n, 0.0)
+    if m.allocate_nsi(specs["eMBB-2"], 30.0):
+        m.activate_nsi("eMBB-2", 30.0)
+    m.allocate_nsi(specs["URLLC-2"], 70.0)
+    if teardown_at is not None:
+        m.deactivate_nsi("eMBB-2", teardown_at, trigger="idle")
+        m.deallocate_nsi("eMBB-2", teardown_at + 2.0, trigger="idle")
+    return json.loads(json.dumps(m.report()))
+
+
+def default_totals():
+    h_urllc = [0] * 400
+    h_urllc[2] = 1_000_000
+    h_embb = [0] * 400
+    h_embb[3], h_embb[20], h_embb[100] = 500, 300, 100      # 100 more packets are later than 100 ms
+    return {"URLLC-1": {"p50_ms": 0.75, "p99999_ms": 9.0, "packets_delivered": 1_000_000, "packets_lost": 0,
+                        "frac_within_pdb_incl_drops": 0.999995, "design_latency_ms": 0.5,
+                        "frac_within_design_incl_drops": 0.4, "delay_hist_quarter_ms_first_400": h_urllc},
+            "eMBB-1": {"packets_delivered": 1000, "packets_lost": 0, "frac_within_pdb_incl_drops": 0.9,
+                       "design_latency_ms": 5.0, "frac_within_design_incl_drops": 0.8,
+                       "delay_hist_quarter_ms_first_400": h_embb}}
 
 
 def write_run(root, scenario, config, seed, bad_every=0, lifecycle=None, autonomy=None, ts28531=None,
@@ -39,12 +72,13 @@ def write_run(root, scenario, config, seed, bad_every=0, lifecycle=None, autonom
             f.write(json.dumps({"t_s": i / 10, "eMBB-1": {"jitter_ms": 1.0 if (i % 100) < 100 * frames_ok else 9.0}}) + "\n")
         f.write(json.dumps({"summary": {"eMBB-1": {"p50_ms": 10.0, "p99_ms": 150.0, "frames": 1000, "lost": 0}}}) + "\n")
     with open(os.path.join(d, "orchestrator.json"), "w") as f:
-        json.dump({"lifecycle": lifecycle or [], "autonomy": autonomy, "ts28531": ts28531 or {},
+        json.dump({"lifecycle": lifecycle or [], "autonomy": autonomy, "ts28531": ts28531 or mns_record(),
                    "audit": {"control_periods_checked": 1200, "rule_violations": 0},
-                   "decision_time_ms": {"p99": 1.5}}, f)
+                   "decision_time_ms": {"p99": 1.5, "control_period_ms": 100.0}}, f)
     with open(os.path.join(d, "totals.json"), "w") as f:
-        json.dump({"URLLC-1": urllc or {"p50_ms": 0.75, "p99999_ms": 9.0, "frac_within_design_incl_drops": 0.4,
-                                        "frac_within_pdb_incl_drops": 0.999}}, f)
+        tot = default_totals()
+        tot["URLLC-1"].update(urllc or {})
+        json.dump(tot, f)
     with open(os.path.join(d, "run.json"), "w") as f:
         json.dump({"rc": 0}, f)
 
@@ -53,13 +87,6 @@ def alloc(accepted, static_ok, predictive_ok):
     return [{"operation": "allocateNsi", "slice": "eMBB-2", "t_s": 50.0,
              "result": "ACCEPTED" if accepted else "REJECTED (R6b)",
              "details": {"static_ok": static_ok, "predictive_ok": predictive_ok}}]
-
-
-def teardown_ts(deact_t):
-    ops = [{"operation": "deactivateNsi", "slice": "eMBB-2", "t_s": deact_t},
-           {"operation": "deallocateNsi", "slice": "eMBB-2", "t_s": deact_t + 2.0}]
-    notes = [{"notificationType": "notifyMOIDeletion", "objectInstance": f"NetworkSlice=eMBB-2,{k}"} for k in "ab"]
-    return {"operations": ops, "notifications": notes}
 
 
 class Modes(unittest.TestCase):
@@ -78,6 +105,51 @@ class Modes(unittest.TestCase):
     def test_unknown_mode(self):
         with self.assertRaises(ValueError):
             ns3_bridge.autonomy_mode("everything")
+
+
+class Standards(unittest.TestCase):
+    def test_real_lifecycle_is_conformant(self):
+        self.assertEqual(cr.ts_conformance(mns_record()), [])
+        self.assertEqual(cr.ts_conformance(mns_record(teardown_at=103.2)), [])
+
+    def test_reservation_paths_are_conformant(self):
+        specs = catalogue()
+        m = ProvisioningMnS(SliceOrchestrator(forecasters="holt"))
+        m.reserve(specs["eMBB-1"], 0.0, hold_s=5.0)
+        m.check_feasibility(specs["MIoT-1"], 6.0)          # expires the reservation
+        m.reserve(specs["eMBB-1"], 10.0, hold_s=30.0)
+        m.allocate_nsi(specs["eMBB-1"], 11.0)
+        m.activate_nsi("eMBB-1", 11.0)
+        self.assertEqual(cr.ts_conformance(json.loads(json.dumps(m.report()))), [])
+
+    def test_broken_records_are_caught(self):
+        r = mns_record(teardown_at=103.2)
+        r["notifications"] = [n for n in r["notifications"]
+                              if not (n["notificationType"] == "notifyMOIDeletion" and "Subnet" in n["objectInstance"])]
+        self.assertTrue(any("notifyMOIDeletion" in e for e in cr.ts_conformance(r)))
+        r = mns_record()
+        r["operations"].append({"t_s": 90.0, "operation": "activateNsi", "slice": "eMBB-1", "result": "UNLOCKED/ENABLED"})
+        self.assertTrue(any("activateNsi eMBB-1" in e for e in cr.ts_conformance(r)))
+        r = mns_record()
+        r["nrm_at_end"][0]["attributes"]["administrativeState"] = "LOCKED"
+        self.assertTrue(cr.ts_conformance(r))
+
+    def test_slow_decisions_fail_timing(self):
+        root = tempfile.mkdtemp(prefix="prism_v22_slow_")
+        try:
+            write_run(root, "stress", "orch_lag", 1)
+            p = os.path.join(root, "stress", "orch_lag", "seed1", "orchestrator.json")
+            with open(p) as f:
+                j = json.load(f)
+            j["decision_time_ms"]["p99"] = 12.0
+            with open(p, "w") as f:
+                json.dump(j, f)
+            s = cr.standards_mgmt(root)
+            self.assertEqual(s["problems"], 0)
+            self.assertFalse(s["timing_met"])
+            self.assertFalse(s["met"])
+        finally:
+            shutil.rmtree(root)
 
 
 class Plan(unittest.TestCase):
@@ -108,7 +180,7 @@ class Report(unittest.TestCase):
             write_run(r, "in_contract", "orch_flash", s, bad_every=60, lifecycle=alloc(not rej, True, not rej))
             write_run(r, "in_contract", "reactive_flash", s, bad_every=60, lifecycle=alloc(True, True, None))
         for s in range(1, 5):
-            write_run(r, "stress", "orch_teardown", s, ts28531=teardown_ts(103.2))
+            write_run(r, "stress", "orch_teardown", s, ts28531=mns_record(teardown_at=103.2))
         for sc in ("stress", "in_contract"):
             write_run(r, sc, "orch_nr2", 1)
             write_run(r, sc, "orch_nr3", 1, urllc={"p50_ms": 0.5, "p99999_ms": 6.0,
@@ -132,6 +204,19 @@ class Report(unittest.TestCase):
         self.assertTrue(R["C6"]["met"])
         self.assertEqual(len(R["E1"]["rows"]), 4)
         self.assertEqual(R["audit"]["rule_violations"], 0)
+        S1, S2 = cr.standards_mgmt(self.root), cr.standards_radio(self.root)
+        self.assertEqual(S1["problems"], 0, S1["examples"])
+        self.assertTrue(S1["met"])
+        self.assertGreater(S1["notifications"], 0)
+        j = S2["by_run_set"]["in_contract/orch_flash"]["acc"]
+        self.assertAlmostEqual(j["5g_urllc"]["share"], 0.999995)   # exact: URLLC-1's contract budget is 1 ms
+        self.assertAlmostEqual(j["6g_urllc"]["share"], 0.4)        # exact: its design target is 0.5 ms
+        self.assertAlmostEqual(j["5g_embb"]["share"], 0.5)         # histogram: bins ending at or below 4 ms
+        self.assertAlmostEqual(j["4g_urllc"]["share"], 1.0)
+        self.assertAlmostEqual(j["4g_embb"]["share"], 0.9)         # exact: eMBB-1's contract budget is 10 ms
+        self.assertTrue(S2["met_5g"])
+        self.assertFalse(S2["met_6g"])
+        R.update(S1=S1, S2=S2)
         md = cr.to_md(R)
         self.assertIn("| C1 |", md)
         self.assertNotIn("not run yet", md.split("## C1")[0])
