@@ -7,6 +7,9 @@
   v2.1) plus local branch `combined-v2.2`. Nothing pushed.
 - Simulator for v2.2: `~/prism_v22/ns-3-mmwave-oran` in WSL (copied from the Sep 2026 sources in
   `~/drytest/prism_v2`, built by `build.sh`). Older installs untouched.
+  **BUILD OK 14 Dec 18:45** (binary sha256 953429d11a9174c3, program sources c6a3d885e39dacd3);
+  `--PrintHelp` lists bufferKb/nCells/numerology/eventScale/radioProfile; the 7 prism-slice sources
+  match the repository. No simulation has been run.
 - Next: push `COMBINED_PREREG.md` to GitHub (date proof), then `bash run.sh core` (about 15–20 h).
 
 ## Timeline
@@ -24,6 +27,7 @@
   - `paper/verify_paper_numbers.py` in this copy: 86 of 86.
   - Wording fixed in README_v2.md (H2, H4, H5 buffer note, density) and top README (v2.2 line).
   - MANIFEST.sha256 updated (58 files).
+  - Build finished OK (see status); runner checked: passes `--nCells=1 --bufferKb=384`, reactive runs = orch without forecast.
 
 ## Next steps
 
