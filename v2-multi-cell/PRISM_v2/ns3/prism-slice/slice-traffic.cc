@@ -75,6 +75,9 @@ SliceTrafficApp::StartApplication()
     case POISSON:
         first = m_exp->GetValue(1.0 / m_param, 0);
         break;
+    case CBR:
+        first = m_uni->GetValue(0.0, m_pktBytes * 8.0 / (m_param * 1e6));
+        break;
     default:
         first = m_uni->GetValue(0.0, 1.0 / m_fps);
     }
@@ -92,14 +95,14 @@ SliceTrafficApp::StopApplication()
 }
 
 void
-SliceTrafficApp::SendOne(uint32_t bytes)
+SliceTrafficApp::SendOne(uint32_t bytes, uint64_t frame)
 {
     auto& reg = SliceRegistry::Get();
     uint64_t id = reg.NextPacketId();
     std::vector<uint8_t> buf(bytes, 0);
     std::memcpy(buf.data(), &id, sizeof(id));
     Ptr<Packet> p = Create<Packet>(buf.data(), bytes);
-    reg.OnTx(id, m_slice, bytes, m_imsi);
+    reg.OnTx(id, m_slice, bytes, m_imsi, m_uplink, frame);
     m_socket->Send(p);
 }
 
@@ -125,6 +128,13 @@ SliceTrafficApp::Generate()
         }
         next = m_exp->GetValue(1.0 / m_param, 0);
         break;
+    case CBR:
+        if (on)
+        {
+            SendOne(m_pktBytes);
+        }
+        next = m_pktBytes * 8.0 / (m_param * 1e6);
+        break;
     default: {
         // lognormal frame size with mean m_param Mbps / fps
         double meanBytes = m_param * 1e6 / 8.0 / m_fps;
@@ -133,10 +143,11 @@ SliceTrafficApp::Generate()
         if (on)
         {
             uint32_t remaining = static_cast<uint32_t>(std::max(frame, 32.0));
+            uint64_t frameId = reg.BeginFrame(m_slice, (remaining + kMaxPayload - 1) / kMaxPayload);
             while (remaining > 0)
             {
                 uint32_t sz = std::min(remaining, kMaxPayload);
-                SendOne(std::max<uint32_t>(sz, 32));
+                SendOne(std::max<uint32_t>(sz, 32), frameId);
                 remaining -= sz;
             }
         }

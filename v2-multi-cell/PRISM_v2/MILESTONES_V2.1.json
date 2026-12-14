@@ -1,0 +1,799 @@
+{
+ "h1_lag": {
+  "seeds": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8
+  ],
+  "a": [
+   2.105,
+   1.148,
+   2.01,
+   1.914,
+   2.105,
+   1.435,
+   1.435,
+   1.244
+  ],
+  "b": [
+   2.201,
+   1.148,
+   1.818,
+   1.722,
+   2.01,
+   1.435,
+   1.34,
+   1.818
+  ],
+  "mean_a": 1.674641148325359,
+  "mean_b": 1.6866028708133973,
+  "mean_diff": -0.011961722488038312,
+  "ci95": [
+   -0.21898654911147,
+   0.19506310413539338
+  ],
+  "wilcoxon_p": 0.625,
+  "better": 2,
+  "worse": 4,
+  "verdict": "no significant difference"
+ },
+ "h1_control_nolag": {
+  "seeds": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8
+  ],
+  "a": [
+   3.732,
+   1.244,
+   2.105,
+   1.34,
+   2.105,
+   1.053,
+   1.244,
+   1.435
+  ],
+  "b": [
+   2.201,
+   1.148,
+   4.306,
+   1.435,
+   2.392,
+   1.053,
+   1.34,
+   1.531
+  ],
+  "mean_a": 1.7822966507177034,
+  "mean_b": 1.9258373205741628,
+  "mean_diff": -0.14354066985645933,
+  "ci95": [
+   -0.9880395744572924,
+   0.7009582347443738
+  ],
+  "wilcoxon_p": 0.40625,
+  "better": 5,
+  "worse": 2,
+  "verdict": "no significant difference"
+ },
+ "h2": {
+  "rows": [
+   {
+    "seed": 1,
+    "orch": {
+     "t_s": 12.5,
+     "accepted": false,
+     "static_ok": true,
+     "predictive_ok": false,
+     "projected_prb": 10.233,
+     "committed_prb": 6.891,
+     "requested_prb": 2.18,
+     "limit_prb": 10.2,
+     "trigger": "tenant request; predictive admission control (R6b: forecast demand of running slices leaves no room)",
+     "running_viol_pct": 0.8888888888888888,
+     "running_windows": 225
+    },
+    "orch_reactive": {
+     "t_s": 12.5,
+     "accepted": true,
+     "static_ok": true,
+     "predictive_ok": false,
+     "projected_prb": 10.233,
+     "committed_prb": 6.891,
+     "requested_prb": 2.18,
+     "limit_prb": 10.2,
+     "trigger": "tenant request; admission control (R6)",
+     "running_viol_pct": 0.4444444444444444,
+     "running_windows": 225
+    },
+    "r6b_decisive": true
+   },
+   {
+    "seed": 2,
+    "orch": {
+     "t_s": 12.5,
+     "accepted": false,
+     "static_ok": true,
+     "predictive_ok": false,
+     "projected_prb": 9.937,
+     "committed_prb": 6.891,
+     "requested_prb": 2.18,
+     "limit_prb": 10.2,
+     "trigger": "tenant request; predictive admission control (R6b: forecast demand of running slices leaves no room)",
+     "running_viol_pct": 0.0,
+     "running_windows": 225
+    },
+    "orch_reactive": {
+     "t_s": 12.5,
+     "accepted": true,
+     "static_ok": true,
+     "predictive_ok": false,
+     "projected_prb": 9.937,
+     "committed_prb": 6.891,
+     "requested_prb": 2.18,
+     "limit_prb": 10.2,
+     "trigger": "tenant request; admission control (R6)",
+     "running_viol_pct": 0.4444444444444444,
+     "running_windows": 225
+    },
+    "r6b_decisive": true
+   },
+   {
+    "seed": 3,
+    "orch": {
+     "t_s": 12.5,
+     "accepted": false,
+     "static_ok": true,
+     "predictive_ok": false,
+     "projected_prb": 10.396,
+     "committed_prb": 6.891,
+     "requested_prb": 2.18,
+     "limit_prb": 10.2,
+     "trigger": "tenant request; predictive admission control (R6b: forecast demand of running slices leaves no room)",
+     "running_viol_pct": 2.2222222222222223,
+     "running_windows": 225
+    },
+    "orch_reactive": {
+     "t_s": 12.5,
+     "accepted": true,
+     "static_ok": true,
+     "predictive_ok": false,
+     "projected_prb": 10.396,
+     "committed_prb": 6.891,
+     "requested_prb": 2.18,
+     "limit_prb": 10.2,
+     "trigger": "tenant request; admission control (R6)",
+     "running_viol_pct": 1.7777777777777777,
+     "running_windows": 225
+    },
+    "r6b_decisive": true
+   },
+   {
+    "seed": 4,
+    "orch": {
+     "t_s": 12.5,
+     "accepted": false,
+     "static_ok": true,
+     "predictive_ok": false,
+     "projected_prb": 10.201,
+     "committed_prb": 6.891,
+     "requested_prb": 2.18,
+     "limit_prb": 10.2,
+     "trigger": "tenant request; predictive admission control (R6b: forecast demand of running slices leaves no room)",
+     "running_viol_pct": 0.4444444444444444,
+     "running_windows": 225
+    },
+    "orch_reactive": {
+     "t_s": 12.5,
+     "accepted": true,
+     "static_ok": true,
+     "predictive_ok": false,
+     "projected_prb": 10.201,
+     "committed_prb": 6.891,
+     "requested_prb": 2.18,
+     "limit_prb": 10.2,
+     "trigger": "tenant request; admission control (R6)",
+     "running_viol_pct": 0.4444444444444444,
+     "running_windows": 225
+    },
+    "r6b_decisive": true
+   }
+  ],
+  "decisive_seeds": 4,
+  "seeds": 4,
+  "met": true
+ },
+ "h3": {
+  "rows": [
+   {
+    "policy": "orch_reactive",
+    "seed": 1,
+    "deactivate_t": [
+     28.2
+    ],
+    "deallocate_t": [
+     30.2
+    ],
+    "other_slices_torn_down": [],
+    "deletion_notifications": 2,
+    "actions": {
+     "margin_boost": 3,
+     "admission_guard_on": 4,
+     "admission_guard_off": 2,
+     "deactivateNsi": 1,
+     "deallocateNsi": 1
+    },
+    "alarms": 4,
+    "teardown_ok": true
+   },
+   {
+    "policy": "orch_reactive",
+    "seed": 2,
+    "deactivate_t": [
+     28.2
+    ],
+    "deallocate_t": [
+     30.2
+    ],
+    "other_slices_torn_down": [],
+    "deletion_notifications": 2,
+    "actions": {
+     "margin_boost": 2,
+     "admission_guard_on": 4,
+     "admission_guard_off": 2,
+     "deactivateNsi": 1,
+     "deallocateNsi": 1
+    },
+    "alarms": 4,
+    "teardown_ok": true
+   },
+   {
+    "policy": "orch_reactive",
+    "seed": 3,
+    "deactivate_t": [
+     28.2
+    ],
+    "deallocate_t": [
+     30.2
+    ],
+    "other_slices_torn_down": [],
+    "deletion_notifications": 2,
+    "actions": {
+     "margin_boost": 3,
+     "admission_guard_on": 4,
+     "admission_guard_off": 2,
+     "deactivateNsi": 1,
+     "deallocateNsi": 1
+    },
+    "alarms": 4,
+    "teardown_ok": true
+   },
+   {
+    "policy": "orch_reactive",
+    "seed": 4,
+    "deactivate_t": [
+     28.2
+    ],
+    "deallocate_t": [
+     30.2
+    ],
+    "other_slices_torn_down": [],
+    "deletion_notifications": 2,
+    "actions": {
+     "margin_boost": 3,
+     "admission_guard_on": 4,
+     "admission_guard_off": 2,
+     "deactivateNsi": 1,
+     "deallocateNsi": 1
+    },
+    "alarms": 4,
+    "teardown_ok": true
+   },
+   {
+    "policy": "orch_reactive",
+    "seed": 5,
+    "deactivate_t": [
+     28.2
+    ],
+    "deallocate_t": [
+     30.2
+    ],
+    "other_slices_torn_down": [],
+    "deletion_notifications": 2,
+    "actions": {
+     "margin_boost": 2,
+     "admission_guard_on": 4,
+     "admission_guard_off": 2,
+     "deactivateNsi": 1,
+     "deallocateNsi": 1
+    },
+    "alarms": 4,
+    "teardown_ok": true
+   },
+   {
+    "policy": "orch_reactive",
+    "seed": 6,
+    "deactivate_t": [
+     28.2
+    ],
+    "deallocate_t": [
+     30.2
+    ],
+    "other_slices_torn_down": [],
+    "deletion_notifications": 2,
+    "actions": {
+     "margin_boost": 3,
+     "admission_guard_on": 4,
+     "admission_guard_off": 2,
+     "deactivateNsi": 1,
+     "deallocateNsi": 1
+    },
+    "alarms": 4,
+    "teardown_ok": true
+   },
+   {
+    "policy": "orch_reactive",
+    "seed": 7,
+    "deactivate_t": [
+     28.2
+    ],
+    "deallocate_t": [
+     30.2
+    ],
+    "other_slices_torn_down": [],
+    "deletion_notifications": 2,
+    "actions": {
+     "margin_boost": 2,
+     "admission_guard_on": 4,
+     "admission_guard_off": 2,
+     "deactivateNsi": 1,
+     "deallocateNsi": 1
+    },
+    "alarms": 4,
+    "teardown_ok": true
+   },
+   {
+    "policy": "orch_reactive",
+    "seed": 8,
+    "deactivate_t": [
+     28.2
+    ],
+    "deallocate_t": [
+     30.2
+    ],
+    "other_slices_torn_down": [],
+    "deletion_notifications": 2,
+    "actions": {
+     "margin_boost": 3,
+     "admission_guard_on": 4,
+     "admission_guard_off": 2,
+     "deactivateNsi": 1,
+     "deallocateNsi": 1
+    },
+    "alarms": 4,
+    "teardown_ok": true
+   },
+   {
+    "policy": "orch",
+    "seed": 1,
+    "deactivate_t": [
+     28.2
+    ],
+    "deallocate_t": [
+     30.2
+    ],
+    "other_slices_torn_down": [],
+    "deletion_notifications": 2,
+    "actions": {
+     "margin_boost": 3,
+     "admission_guard_on": 4,
+     "admission_guard_off": 2,
+     "deactivateNsi": 1,
+     "deallocateNsi": 1
+    },
+    "alarms": 4,
+    "teardown_ok": true
+   },
+   {
+    "policy": "orch",
+    "seed": 2,
+    "deactivate_t": [
+     28.2
+    ],
+    "deallocate_t": [
+     30.2
+    ],
+    "other_slices_torn_down": [],
+    "deletion_notifications": 2,
+    "actions": {
+     "margin_boost": 2,
+     "admission_guard_on": 4,
+     "admission_guard_off": 2,
+     "deactivateNsi": 1,
+     "deallocateNsi": 1
+    },
+    "alarms": 4,
+    "teardown_ok": true
+   },
+   {
+    "policy": "orch",
+    "seed": 3,
+    "deactivate_t": [
+     28.2
+    ],
+    "deallocate_t": [
+     30.2
+    ],
+    "other_slices_torn_down": [],
+    "deletion_notifications": 2,
+    "actions": {
+     "margin_boost": 3,
+     "admission_guard_on": 4,
+     "admission_guard_off": 2,
+     "deactivateNsi": 1,
+     "deallocateNsi": 1
+    },
+    "alarms": 4,
+    "teardown_ok": true
+   },
+   {
+    "policy": "orch",
+    "seed": 4,
+    "deactivate_t": [
+     28.2
+    ],
+    "deallocate_t": [
+     30.2
+    ],
+    "other_slices_torn_down": [],
+    "deletion_notifications": 2,
+    "actions": {
+     "margin_boost": 3,
+     "admission_guard_on": 4,
+     "admission_guard_off": 2,
+     "deactivateNsi": 1,
+     "deallocateNsi": 1
+    },
+    "alarms": 4,
+    "teardown_ok": true
+   },
+   {
+    "policy": "orch",
+    "seed": 5,
+    "deactivate_t": [
+     28.2
+    ],
+    "deallocate_t": [
+     30.2
+    ],
+    "other_slices_torn_down": [],
+    "deletion_notifications": 2,
+    "actions": {
+     "margin_boost": 2,
+     "admission_guard_on": 4,
+     "admission_guard_off": 2,
+     "deactivateNsi": 1,
+     "deallocateNsi": 1
+    },
+    "alarms": 4,
+    "teardown_ok": true
+   },
+   {
+    "policy": "orch",
+    "seed": 6,
+    "deactivate_t": [
+     28.2
+    ],
+    "deallocate_t": [
+     30.2
+    ],
+    "other_slices_torn_down": [],
+    "deletion_notifications": 2,
+    "actions": {
+     "margin_boost": 3,
+     "admission_guard_on": 4,
+     "admission_guard_off": 2,
+     "deactivateNsi": 1,
+     "deallocateNsi": 1
+    },
+    "alarms": 4,
+    "teardown_ok": true
+   },
+   {
+    "policy": "orch",
+    "seed": 7,
+    "deactivate_t": [
+     28.2
+    ],
+    "deallocate_t": [
+     30.2
+    ],
+    "other_slices_torn_down": [],
+    "deletion_notifications": 2,
+    "actions": {
+     "margin_boost": 2,
+     "admission_guard_on": 4,
+     "admission_guard_off": 2,
+     "deactivateNsi": 1,
+     "deallocateNsi": 1
+    },
+    "alarms": 4,
+    "teardown_ok": true
+   },
+   {
+    "policy": "orch",
+    "seed": 8,
+    "deactivate_t": [
+     28.2
+    ],
+    "deallocate_t": [
+     30.2
+    ],
+    "other_slices_torn_down": [],
+    "deletion_notifications": 2,
+    "actions": {
+     "margin_boost": 3,
+     "admission_guard_on": 4,
+     "admission_guard_off": 2,
+     "deactivateNsi": 1,
+     "deallocateNsi": 1
+    },
+    "alarms": 4,
+    "teardown_ok": true
+   }
+  ],
+  "met": true
+ },
+ "h4": {
+  "runs": 8,
+  "runs_with_margin_boost": 8,
+  "runs_with_guard": 8,
+  "benefit_reactive": {
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "a": [
+    2.008,
+    0.956,
+    1.625,
+    1.912,
+    2.103,
+    1.434,
+    1.53,
+    1.721
+   ],
+   "b": [
+    2.201,
+    1.148,
+    1.818,
+    1.722,
+    2.01,
+    1.435,
+    1.34,
+    1.818
+   ],
+   "mean_a": 1.6610898661567879,
+   "mean_b": 1.6866028708133973,
+   "mean_diff": -0.025513004656609384,
+   "ci95": [
+    -0.1656287524410207,
+    0.11460274312780194
+   ],
+   "wilcoxon_p": 0.3828125,
+   "better": 5,
+   "worse": 3,
+   "verdict": "no significant difference"
+  },
+  "benefit_orch": {
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "a": [
+    2.103,
+    0.956,
+    2.008,
+    1.625,
+    1.912,
+    1.243,
+    1.338,
+    1.052
+   ],
+   "b": [
+    2.105,
+    1.148,
+    2.01,
+    1.914,
+    2.105,
+    1.435,
+    1.435,
+    1.244
+   ],
+   "mean_a": 1.5296367112810705,
+   "mean_b": 1.674641148325359,
+   "mean_diff": -0.14500443704428806,
+   "ci95": [
+    -0.23033649816148424,
+    -0.059672375927091875
+   ],
+   "wilcoxon_p": 0.0078125,
+   "better": 8,
+   "worse": 0,
+   "verdict": "improves"
+  },
+  "wired_met": true,
+  "benefit_met": false
+ },
+ "h5": {
+  "by_run_set": {
+   "flash/orch": {
+    "windows": 1160,
+    "frame_jitter_ok": 708,
+    "packet_windows": 1160,
+    "packet_jitter_ok": 656,
+    "runs": 4,
+    "frame_p99_ms": [
+     66.6665,
+     37.6984,
+     87.618,
+     53.1094
+    ],
+    "frame_share_ok": 0.6103448275862069,
+    "packet_share_ok": 0.5655172413793104
+   },
+   "flash/orch_reactive": {
+    "windows": 1160,
+    "frame_jitter_ok": 678,
+    "packet_windows": 1160,
+    "packet_jitter_ok": 619,
+    "runs": 4,
+    "frame_p99_ms": [
+     1004.33,
+     978.709,
+     896.058,
+     979.728
+    ],
+    "frame_share_ok": 0.5844827586206897,
+    "packet_share_ok": 0.5336206896551724
+   },
+   "nolag/orch": {
+    "windows": 2320,
+    "frame_jitter_ok": 1340,
+    "packet_windows": 2320,
+    "packet_jitter_ok": 1214,
+    "runs": 8,
+    "frame_p99_ms": [
+     1008.06,
+     927.28,
+     836.062,
+     551.616,
+     1002.38,
+     1016.72,
+     1002.61,
+     830.501
+    ],
+    "frame_share_ok": 0.5775862068965517,
+    "packet_share_ok": 0.5232758620689655
+   },
+   "nolag/orch_reactive": {
+    "windows": 2320,
+    "frame_jitter_ok": 1329,
+    "packet_windows": 2320,
+    "packet_jitter_ok": 1210,
+    "runs": 8,
+    "frame_p99_ms": [
+     1006.06,
+     927.28,
+     893.057,
+     714.209,
+     1002.38,
+     1016.72,
+     1002.61,
+     928.14
+    ],
+    "frame_share_ok": 0.5728448275862069,
+    "packet_share_ok": 0.521551724137931
+   },
+   "lag/orch": {
+    "windows": 2320,
+    "frame_jitter_ok": 1340,
+    "packet_windows": 2320,
+    "packet_jitter_ok": 1226,
+    "runs": 8,
+    "frame_p99_ms": [
+     992.724,
+     927.28,
+     997.283,
+     709.513,
+     1002.38,
+     1016.72,
+     1002.61,
+     827.168
+    ],
+    "frame_share_ok": 0.5775862068965517,
+    "packet_share_ok": 0.528448275862069
+   },
+   "lag/orch_reactive": {
+    "windows": 2320,
+    "frame_jitter_ok": 1335,
+    "packet_windows": 2320,
+    "packet_jitter_ok": 1216,
+    "runs": 8,
+    "frame_p99_ms": [
+     1008.39,
+     927.28,
+     936.135,
+     774.864,
+     1002.38,
+     1016.72,
+     1002.61,
+     863.888
+    ],
+    "frame_share_ok": 0.5754310344827587,
+    "packet_share_ok": 0.5241379310344828
+   },
+   "autonomy/orch": {
+    "windows": 2320,
+    "frame_jitter_ok": 1346,
+    "packet_windows": 2320,
+    "packet_jitter_ok": 1225,
+    "runs": 8,
+    "frame_p99_ms": [
+     992.724,
+     927.28,
+     997.283,
+     638.623,
+     1002.38,
+     1016.72,
+     1002.61,
+     827.168
+    ],
+    "frame_share_ok": 0.5801724137931035,
+    "packet_share_ok": 0.5280172413793104
+   },
+   "autonomy/orch_reactive": {
+    "windows": 2320,
+    "frame_jitter_ok": 1333,
+    "packet_windows": 2320,
+    "packet_jitter_ok": 1215,
+    "runs": 8,
+    "frame_p99_ms": [
+     1008.39,
+     927.28,
+     936.135,
+     774.864,
+     1002.38,
+     1016.72,
+     1002.61,
+     863.888
+    ],
+    "frame_share_ok": 0.5745689655172413,
+    "packet_share_ok": 0.5237068965517241
+   }
+  },
+  "met": false
+ },
+ "h1_met": false
+}

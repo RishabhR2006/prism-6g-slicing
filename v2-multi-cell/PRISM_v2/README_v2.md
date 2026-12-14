@@ -5,9 +5,10 @@ PRISM v2 extends the validated PRISM v1 (19 Sep 2026, 30 ns-3 runs, checklist 19
 (the size of the August 2026 report), adds the v2 improvements listed below, and packages
 everything so the campaign can run on another laptop without assistance (`HOW_TO_RUN.txt`).
 
-No v2 result exists yet: the numbers come from the campaign on the other laptop. A first attempt
-ran out of memory and was stopped (status in `docs/dev_notes/DEV_NOTES_v2.md`). This file
-records what v2 contains and how each part was verified before hand-over.
+The full-scale v2 campaign has no result yet: a first attempt ran out of memory and was stopped
+(status in `docs/dev_notes/DEV_NOTES_v2.md`). The December 2026 v2.1 campaigns did run; their
+results are in sections H and I. This file records what v2 contains and how each part was
+verified before hand-over.
 
 ## Feature checklist
 
@@ -83,6 +84,51 @@ Legend: ✅ included and verified · 🔬 included, its effect is measured by th
 | 30 | `pack.sh`: one zip with all results, logs, machine description and fingerprint | ✅ |
 | 31 | **Pre-flight crash test in `selftest.sh`**: the whole 120 s storyline (flash crowd, IoT storm, URLLC breach, tenant joining and leaving) compressed into 10 simulated seconds on the two heaviest configurations, before the multi-day campaign starts (`--eventScale`; compressed runs are never results) | ✅ | ran on the development PC at 6 s: 0 errors, 0 stranded UEs, 0 rule violations, full lifecycle, monitor working |
 
+### H. 5G / 6G standards (December 2026)
+
+See `STANDARDS_5G_6G.md`; the measured values go to `IMT_COMPLIANCE.md`.
+
+| # | Feature | Status |
+|---|---|---|
+| 32 | Radio profiles `--radioProfile` `5g-fr1` (n78, 256-QAM), `5g-fr2` (28 GHz, 400 MHz, numerology 3), `6g-fr3` (7 GHz, 400 MHz, the 3GPP Rel-20 study assumptions); `--mcsTable` | ✅ |
+| 33 | KPI workloads `--traffic` `kpi-latency` / `kpi-load` / `kpi-peak`, uplink traffic, `--ueSpeedKmh`, per-UE `kpi.json` (10 µs delay bins, handover gaps) | ✅ |
+| 34 | `imt_report.py`: KPIs against ITU-R M.2410 (5G) as pass/fail and the M.2160 ranges (6G) as targets, plus the TS 38.306 peak-rate calculation | ✅ |
+| 35 | TS 28.531 provisioning layer (`ts28531.py`): feasibility check and reservation, tenant modifyNsi, TS 28.541 managed objects, TS 28.532 notifications; used by every orchestrated run; `test_ts28531.py` | ✅ |
+| 36 | `kpi_campaign.py` (resumable; single-cell latency test; optional time-to-trigger handover tests) and `mobility_report.py` | ✅ |
+
+With the default options the scenario output files are unchanged from v2 (checked: a 1.5 s default
+run gives byte-identical `windows.jsonl`, `totals.json`, `meta.json` and `cells.jsonl`).
+
+Results (`IMT_COMPLIANCE.md`, `MOBILITY.md`; summary in `STANDARDS_5G_6G.md`): eMBB user-plane
+latency passes on all three profiles; URLLC downlink latency passes at 3.5 GHz (0.77 ms) and 7 GHz
+(0.45 ms) on one cell; connection density and bandwidth pass. Peak rate, spectral efficiencies,
+user rate, 99.999 % reliability, uplink URLLC latency and mobility fail, for the simulator limits
+listed there (one spatial layer, grant-based uplink, 3 cells, hard handover). Moving UEs hand over
+more than static ones at 120 km/h, but static UEs also hand over 1–3 times per second; a 110 ms
+time-to-trigger reduces that 3–6× and costs URLLC delivery.
+
+### I. v2.1: closing the open milestones (December 2026)
+
+The rules were fixed in `MILESTONES_V2.1_PREREG.md` before any run. The results are in `MILESTONES_V2.1.md`.
+
+| # | Feature | Status |
+|---|---|---|
+| 37 | Actuation lag `--actuationLagMs` (bridge): quota sets reach the RAN N control periods late (E2/O1 reconfiguration delay) | ✅ |
+| 38 | Closed loop `--autonomy` (`autonomy.py`): idle slices are deactivated and then deallocated by the orchestrator (TS 28.531 operations and TS 28.532 notifications); anomaly alarms raise the slice margin at once and switch on admission guard R6c | ✅ |
+| 39 | Lifecycles `--lifecycle autonomous` (no tenant teardown requests) and `flash_admission` (tenant C requests its slice inside the flash crowd, so R6b decides) | ✅ |
+| 40 | Video frame delay and frame jitter per 100 ms window (`frames.jsonl`; a new file, other outputs unchanged) | ✅ |
+| 41 | `milestone_campaign.py` / `milestone_report.py` (resumable; paired t-interval decision rule from v1.1) and `test_autonomy.py` (11 tests) | ✅ |
+
+Results (56 runs, single cell, scenario compressed 4× to 31 s, seeds 1–8; 1–4 for H2):
+
+| Hypothesis | Outcome |
+|---|---|
+| H1 forecast beats reactive under a 300 ms actuation lag | **Not met.** 1.67 % vs 1.69 % SLA violations, difference −0.01 pp, 95 % interval [−0.22, +0.20]; the no-lag control also shows no difference |
+| H2 predictive admission decides inside the flash crowd | **Met.** R6b rejected tenant C in 4 of 4 seeds where the contracted guarantees would have fit; the reactive orchestrator accepted it. Running-slice violations 12.5–20 s: 0–2.2 % vs 0.4–1.8 % (no protection effect) |
+| H3 autonomous teardown | **Met.** In all 16 runs eMBB-2 was deactivated at 28.2 s and deallocated at 30.2 s (traffic stopped at 25.0 s), with TS 28.532 notifications; no other slice was touched |
+| H4 anomaly alarms change margin and admission | **Partly met.** Alarms raised a margin and switched on R6c in 8 of 8 runs. Benefit on the reactive orchestrator not significant (−0.03 pp); on the forecasting orchestrator the closed loop improved all 8 seeds (−0.15 pp, [−0.23, −0.06], Wilcoxon p = 0.008) |
+| H5 eMBB-1 jitter ≤ 5 ms at frame level | **Not met.** 57–61 % of windows within 5 ms (packet-level metric: 52–57 %) |
+
 ## Known characteristics (recorded, not hidden)
 
 - **Handover churn.** With three overlapping cells and a channel redrawn every 100 ms, UEs change
@@ -90,7 +136,8 @@ Legend: ✅ included and verified · 🔬 included, its effect is measured by th
   cell's coverage (100 m instead of 120 m) changed neither the churn (635 vs 655 in a 6 s test) nor
   the outcome, so v1's placement is kept. Every run records `servingCellChanges`, and handovers
   interrupt a UE briefly, so 3-cell URLLC figures may sit below the single-cell v1 figures. The
-  campaign will show by how much.
+  KPI campaign measured it: unloaded, URLLC at 3.5 GHz averages 0.77 ms on one cell and 7.6 ms on
+  three, with delays and losses also on UEs that never hand over (`IMT_COMPLIANCE.md`).
 - **Short runs are pessimistic.** In the compressed pre-flight every hard event happens inside a few
   seconds and UE attachment takes a noticeable share of the run, so its per-slice numbers are much
   worse than a 120 s run. Only the 120 s campaign runs are results.

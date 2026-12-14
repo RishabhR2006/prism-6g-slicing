@@ -33,6 +33,9 @@ Allocation rules enforced every control period (and audited):
       forecast is at or below its contract it reduces exactly to R6.
   R7  Quota decreases are rate-limited (fast up / slow down) except where a
       decrease is needed to honour R2 for another slice.
+  R6c Admission guard (v2.1, set by the closed-loop assurance agent in autonomy.py while a demand
+      anomaly is confirmed): the forecast test R6b applies even to a reactive orchestrator, so
+      no tenant is admitted into capacity that a surge is already using.
 """
 import time
 from dataclasses import dataclass, field
@@ -90,6 +93,7 @@ class SliceOrchestrator:
         self.audit_violations: List[dict] = []
         self.audit_checks = 0
         self.step_ms: List[float] = []  # wall-clock decision time per control period
+        self.admission_guard = None     # R6c: {"until": t, "reason": ...} while an anomaly is confirmed
 
     # ── Lifecycle (TS 28.531) ─────────────────────────────────────────────
     def _expected_prb(self, s: "SliceInstance") -> float:
@@ -116,8 +120,9 @@ class SliceOrchestrator:
 
     def admission_decision(self, spec: SliceSpec) -> dict:
         """R6 / R6b admission test for `spec` against this orchestrator's resources (no side effects)."""
+        # RESERVED: capacity held by a TS 28.531 feasibility-check reservation (ts28531.py)
         committed = sum(s.spec.guaranteed_prb() for s in self.slices.values()
-                        if s.state in ("COMMISSIONED", "ACTIVE"))
+                        if s.state in ("COMMISSIONED", "ACTIVE", "RESERVED"))
         need = spec.guaranteed_prb()
         limit = ADMISSION_LIMIT * self.n_prb
         static_ok = committed + need <= limit
@@ -125,11 +130,12 @@ class SliceOrchestrator:
         # R6b: re-run the fit with running slices sized by their forecast, not their contract.
         projected = sum(self._expected_prb(s) if s.state == "ACTIVE" else s.spec.guaranteed_prb()
                         for s in self.slices.values()
-                        if s.state in ("COMMISSIONED", "ACTIVE"))
+                        if s.state in ("COMMISSIONED", "ACTIVE", "RESERVED"))
         predictive_ok = projected + need <= limit
-        ok = static_ok and (predictive_ok or not self.predictive)
+        guard = self.admission_guard is not None
+        ok = static_ok and (predictive_ok or not (self.predictive or guard))
         return {"committed": committed, "need": need, "limit": limit, "static_ok": static_ok,
-                "projected": projected, "predictive_ok": predictive_ok, "ok": ok}
+                "projected": projected, "predictive_ok": predictive_ok, "guard": guard, "ok": ok}
 
     def allocate_nsi(self, spec: SliceSpec, t_s: float) -> bool:
         """TS 28.531 allocateNsi - admission control (R6, and R6b when predictive)."""
@@ -153,12 +159,15 @@ class SliceOrchestrator:
         elif not static_ok:
             reason = (f"REJECTED: guarantees {committed:.0f}+{need:.0f} PRB vs limit {limit:.0f} PRB")
             trigger = "tenant request; admission control (R6: contracted guarantees do not fit)"
-        elif not predictive_ok and self.predictive:
+        elif not predictive_ok and (self.predictive or decision.get("guard")):
             reason = (f"REJECTED: forecast occupancy {projected:.0f}+{need:.0f} PRB vs limit "
                       f"{limit:.0f} PRB (contracted guarantees would have fit: "
                       f"{committed:.0f}+{need:.0f})")
             trigger = ("tenant request; predictive admission control "
                        "(R6b: forecast demand of running slices leaves no room)")
+            if not self.predictive:
+                trigger = ("tenant request; admission guard during a confirmed demand anomaly "
+                           f"(R6c: {self.admission_guard['reason']})")
         else:
             reason = (f"ACCEPTED: guarantees {committed:.0f}+{need:.0f} PRB, forecast occupancy "
                       f"{projected:.0f}+{need:.0f} PRB vs limit {limit:.0f} PRB")
@@ -174,6 +183,8 @@ class SliceOrchestrator:
             "predictive_ok": predictive_ok,
             "predictive_admission": self.predictive,
         }
+        if decision.get("guard"):
+            self.events[-1]["details"]["admission_guard"] = dict(self.admission_guard)
         if ok:
             fc = self.bank.make(spec.slice_type) if self.bank else HoltForecaster()
             self.slices[spec.name] = SliceInstance(spec, headroom=spec.policy.headroom, forecaster=fc)
@@ -185,14 +196,29 @@ class SliceOrchestrator:
         self.slices[name].state = "ACTIVE"
         self._log(t_s, "activateNsi", name, "ACTIVE", trigger="tenant request after admission")
 
-    def deactivate_nsi(self, name, t_s):
+    def deactivate_nsi(self, name, t_s, trigger="tenant request"):
         s = self.slices[name]
         s.state, s.quota = "INACTIVE", 0.0
-        self._log(t_s, "deactivateNsi", name, "INACTIVE, resources released", trigger="tenant request")
+        self._log(t_s, "deactivateNsi", name, "INACTIVE, resources released", trigger=trigger)
 
-    def deallocate_nsi(self, name, t_s):
+    def deallocate_nsi(self, name, t_s, trigger="tenant request"):
         self.slices[name].state = "DECOMMISSIONED"
-        self._log(t_s, "deallocateNsi", name, "DECOMMISSIONED", trigger="tenant request")
+        self._log(t_s, "deallocateNsi", name, "DECOMMISSIONED", trigger=trigger)
+
+    def boost_margin(self, name, t_s, factor, reason):
+        """Closed-loop assurance (autonomy.py): raise a running slice's provisioning margin at once,
+        without waiting for the two bad periods the SLA feedback needs. The margin then decays back
+        through the normal feedback (x0.97 per good period) and never exceeds 3x the policy value."""
+        s = self.slices.get(name)
+        if s is None or s.state != "ACTIVE":
+            return False
+        pol = s.spec.policy
+        new = min(3.0 * pol.headroom, max(s.headroom, factor * pol.headroom))
+        if new <= s.headroom + 1e-12:
+            return False
+        self._log(t_s, "assurance", name, f"margin {s.headroom:.2f} -> {new:.2f}", trigger=reason)
+        s.headroom = new
+        return True
 
     def active(self) -> Dict[str, SliceInstance]:
         return {k: v for k, v in self.slices.items() if v.state == "ACTIVE"}

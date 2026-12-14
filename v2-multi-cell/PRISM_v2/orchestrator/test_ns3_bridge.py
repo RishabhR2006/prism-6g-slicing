@@ -68,6 +68,8 @@ def main():
     from orchestrator import SliceOrchestrator
     specs = slice_profiles.catalogue()
     orch = SliceOrchestrator(predictive=True)
+    from ts28531 import ProvisioningMnS
+    orch = ProvisioningMnS(orch)  # as in ns3_bridge.run()
     tmp = tempfile.mkdtemp(prefix="prism_test_")
     kpi, ctrl = os.path.join(tmp, "kpi"), os.path.join(tmp, "ctrl")
     os.mkfifo(kpi)
@@ -101,6 +103,15 @@ def main():
     rejected = [e for e in orch.events if e["operation"] == "allocateNsi" and e["slice"] == "URLLC-2"]
     if not rejected or "REJECTED" not in rejected[0]["result"]:
         failures.append(f"URLLC-2 not rejected: {rejected}")
+    # TS 28.531 layer (the bridge wraps every orchestrator in it): managed objects at the end
+    states = {o["dn"]: (o["attributes"]["administrativeState"], o["attributes"]["operationalState"])
+              for o in orch.nrm() if o["class"] == "NetworkSlice"}
+    want = {f"NetworkSlice={n}": ("UNLOCKED", "ENABLED") for n in ("URLLC-1", "eMBB-1", "MIoT-1")}
+    if states != want:
+        failures.append(f"NRM at the end {states}, expected {want}")
+    if not any(n["notificationType"] == "notifyMOIDeletion" and n["objectInstance"] == "NetworkSlice=eMBB-2"
+               for n in orch.notifications):
+        failures.append("no notifyMOIDeletion for tenant C's network slice")
     if orch.audit_violations:
         failures.append(f"rule audit: {len(orch.audit_violations)} violations, e.g. {orch.audit_violations[:2]}")
 

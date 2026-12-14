@@ -21,7 +21,8 @@ class SliceTrafficApp : public Application
     {
         PERIODIC, // one packet every `interval` seconds, random initial phase
         POISSON,  // exponential inter-arrivals, `rate` packets/s
-        VIDEO     // `fps` frames/s, lognormal frame size with mean `mbps`, fragmented
+        VIDEO,    // `fps` frames/s, lognormal frame size with mean `mbps`, fragmented
+        CBR       // constant bit rate `mbps` in packets of `pktBytes` (full-buffer KPI tests)
     };
 
     static TypeId GetTypeId();
@@ -31,16 +32,19 @@ class SliceTrafficApp : public Application
     int64_t AssignStreams(int64_t stream);
     /* IMSI of the destination UE, used to attribute demand to its serving cell (v2) */
     void SetImsi(uint64_t imsi) { m_imsi = imsi; }
+    /* traffic from the UE to the edge server (KPI profiles); accounted per direction in kpi.json */
+    void SetUplink(bool ul) { m_uplink = ul; }
 
   private:
     void StartApplication() override;
     void StopApplication() override;
     void Generate();
-    void SendOne(uint32_t bytes);
+    void SendOne(uint32_t bytes, uint64_t frame = 0);
 
     Address m_remote;
     int m_slice = 0;
     uint64_t m_imsi = 0;
+    bool m_uplink = false;
     Mode m_mode = PERIODIC;
     uint32_t m_pktBytes = 32;
     double m_param = 0.002;
