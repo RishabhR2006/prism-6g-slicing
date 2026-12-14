@@ -1,5 +1,11 @@
 # PRISM v2 — development notes (20 Sep 2026, package complete)
 
+> **Status, December 2026.** The first campaign attempt on the friend's laptop ran 8 runs in
+> parallel in 11 GB of WSL memory. The Linux out-of-memory killer stopped two runs and none of the
+> 22 runs finished in two days, so the attempt was stopped. The tooling was then hardened: 2 GB
+> budgeted per run, parallel runs capped at the physical core count, and a 6-run `core` plan of
+> about 1.5 days. No v2 result exists yet.
+
 The friend's folder is `Downloads\PRISM_OtherLaptop` (his instructions: `HOW_TO_RUN.txt`).
 This file is for us: what v2 contains, what was verified, and what happens when the results return.
 

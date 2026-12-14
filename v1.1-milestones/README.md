@@ -23,6 +23,8 @@ Share of 100 ms slice-windows that missed the contract; lower is better.
 - 94–99 % of violations are URLLC radio misses.
 - URLLC's best forecaster is "same as now", so the forecast never changes a URLLC quota.
 - Forecasting acts on eMBB, which already meets its contract in about 100 % of windows.
+- Predictive admission (R6b) never decided differently from the static rule R6: the only refusal
+  in all 32 runs was URLLC-2, refused by R6.
 
 v1's earlier in-contract advantage (0.93 % vs 1.14 % on 3 seeds) disappears with 8 seeds.
 
@@ -32,8 +34,11 @@ Unchanged and still true:
 - 0 rule violations in 38,400 control periods;
 - v1.1 reproduces v1's runs byte for byte.
 
-**Worklet milestones: v1 had 8 ✅ and 3 ⚠️; v1.1 has 10 ✅ and 1 ⚠️.** The full table is in
-`reports/V1.1_RESULTS.md` §6.
+**Worklet milestones (12 items): v1 had 9 ✅ and 3 ⚠️; v1.1 has 11 ✅ and 1 ⚠️.** The ⚠️ is the
+SLA gain over the reactive baseline, tested on 8 seeds and negative. Two of the ✅ items, the
+LSTM/Transformer forecasters and predictive admission, are built and measured but change nothing in
+these scenarios. The full table is in `reports/V1.1_RESULTS.md` §6. The paper that reports all of
+this is in [`../paper/`](../paper/).
 
 ## Layout
 

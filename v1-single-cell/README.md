@@ -23,7 +23,7 @@
 | ns-3 closed loop: URLLC within 1 ms | **99.91%** (in contract) / **99.83%** (stress), mean of 3 seeds | 99.999% | ⚠️ Simulator floor ≈1 ms |
 | ns-3 closed loop: URLLC within 10 ms (5QI 82) | **99.96%** / **99.98%** (rare radio outages on one URLLC phone) | 99.999% | ⚠️ Near |
 | ns-3: SLA violations, all slices | **0.93%** (in contract) / **1.47%** (stress); shared 25.8 / 27.2 %, static 6.8 / 13.4 %, priority 9.9 / 11.5 % | — | ✅ Far below every baseline |
-| ns-3: forecasting vs no forecasting | in contract 0.93% vs 1.14% (better); stress 1.47% vs 1.18% (worse) | — | ⚠️ Mixed |
+| ns-3: forecasting vs no forecasting | in contract 0.93% vs 1.14%; stress 1.47% vs 1.18% (3 seeds). **v1.1 retest on 8 seeds: no significant difference** ([../v1.1-milestones](../v1.1-milestones/)) | — | ⚠️ No significant gain |
 | Validation checklist | **19 / 20 PASS** (fails: forecasting does not beat no-forecast under stress) | — | ⚠️ [reports/VALIDATION_CHECKLIST.md](reports/VALIDATION_CHECKLIST.md) |
 
 > **Important notes:**
@@ -602,12 +602,16 @@ WSL2 (Ubuntu 24.04)
 
 ## 🔮 Next Steps
 
-- [ ] Run more simulation seeds (20+ seeds → RMSE < 1.0 Mbps)
+*Status updated December 2026.*
+
+- [x] Bring ns-3 scenario up to 5G NR settings (n78 100 MHz, realistic load, slice-aware scheduler) and run the orchestrator inside ns-3 (v1, Sep 2026)
+- [x] Per-slice-type forecasters: one model chosen per slice type (persistence for URLLC, GRU for eMBB, Transformer for mMTC); the LSTM was evaluated and won for no slice (v1.1, Dec 2026)
+- [x] More seeds for the key comparison: 8 paired seeds for forecast-driven vs reactive control (v1.1)
+- [x] IEEE-format paper written: [`../paper/`](../paper/) (Dec 2026)
+- [ ] A scenario where allocation lag causes the misses (for example a tenant requesting a slice during a surge), so forecasting and predictive admission can be tested where they could matter
+- [ ] Run the v2 three-cell campaign (`../v2-multi-cell/HOW_TO_RUN.txt`)
 - [ ] Implement RL Agent (SAC/PPO) for PRB allocation decisions
-- [ ] Submit IEEE paper (JSAC 5G/6G Special Issue or IEEE TNSM)
-- [ ] Per-slice LSTM models (eMBB / URLLC / mIoT separate)
 - [ ] Real E2 interface xApp integration
-- [ ] Bring ns-3 scenario up to 5G NR settings (e.g. n78 100 MHz, realistic load, slice-aware scheduler) and run the orchestrator inside ns-3
 
 ---
 

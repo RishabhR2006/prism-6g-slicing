@@ -1,5 +1,11 @@
 # Which prediction model drives the orchestrator, and why
 
+> **Update, December 2026 (v1.1).** This document describes v1 (September 2026). v1.1 added an LSTM
+> and a causal Transformer to the live contest: the Transformer now drives mMTC, the GRU eMBB and
+> persistence URLLC; the LSTM won for no slice. An 8-seed paired test then found **no significant
+> difference** between forecast-driven and reactive control in either scenario, so the 3-seed
+> in-contract gain quoted below (1.14 % → 0.93 %) was noise. See `../../v1.1-milestones/`.
+
 This document answers two questions a reviewer will ask when comparing the code with the project
 slide deck:
 
@@ -154,6 +160,6 @@ slice, eMBB-1, is 0.44 PRB clear.)
 | Deck wording | Status |
 |---|---|
 | Survey ML approaches for traffic prediction (M1) | Done - 5 candidates per slice type, plus the LSTM/Transformer ablation; this document is the write-up |
-| LSTM/Transformer traffic prediction model (M3) | Built and benchmarked, but the live loop uses GRU (eMBB, mMTC) and persistence (URLLC), on measured evidence |
-| Predictive resource allocation / proactive scaling (M3, Expectations) | Done and measured - the forecast triggers 1,915 (in-contract) and 1,890 (stress) quota increases; against the reactive variant it lowers violations in-contract (1.14 % -> 0.93 %) but not under stress (1.18 % -> 1.47 %) - see section 3 |
-| Predictive **admission control** (M3) | Done - rule R6b re-checks the fit against the forecast demand of running slices; proven to change outcomes by test, and shown not to alter the validated 120 s run |
+| LSTM/Transformer traffic prediction model (M3) | Built and benchmarked, but the live loop uses GRU (eMBB, mMTC) and persistence (URLLC), on measured evidence. *(v1.1: the Transformer now drives mMTC; it changes nothing there because mMTC stays at its access floor.)* |
+| Predictive resource allocation / proactive scaling (M3, Expectations) | Done and measured - the forecast triggers 1,915 (in-contract) and 1,890 (stress) quota increases; against the reactive variant it lowers violations in-contract (1.14 % -> 0.93 %) but not under stress (1.18 % -> 1.47 %) - see section 3. *(v1.1, 8 seeds: neither difference is significant.)* |
+| Predictive **admission control** (M3) | Done - rule R6b re-checks the fit against the forecast demand of running slices; proven to change outcomes by test, and shown not to alter the validated 120 s run. *(v1.1: it never decided differently from R6 in any of the 32 runs.)* |

@@ -5,7 +5,8 @@ PRISM v2 extends the validated PRISM v1 (19 Sep 2026, 30 ns-3 runs, checklist 19
 (the size of the August 2026 report), adds the v2 improvements listed below, and packages
 everything so the campaign can run on another laptop without assistance (`HOW_TO_RUN.txt`).
 
-No v2 result exists yet: the numbers come from the campaign on the other laptop. This file
+No v2 result exists yet: the numbers come from the campaign on the other laptop. A first attempt
+ran out of memory and was stopped (status in `docs/dev_notes/DEV_NOTES_v2.md`). This file
 records what v2 contains and how each part was verified before hand-over.
 
 ## Feature checklist

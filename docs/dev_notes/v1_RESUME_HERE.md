@@ -1,5 +1,11 @@
 # PRISM — resume here
 
+> **Status, December 2026.** This file is the v1 development log from September 2026, kept as
+> history. v1 has been complete and frozen since 19 Sep 2026; everything in
+> `v1-single-cell/reports/` is the final, post-fix v1 result. v1.1 was completed on 10 Dec 2026
+> (`v1.1-milestones/`) and the paper is in `paper/`. The warnings below that results are "not
+> updated yet" refer to September 2026 and no longer apply.
+
 *19 Sep 16:30 - **v1 COMPLETE.** All 30 runs + 2 lifecycle runs done (build `7b90956e22c6931d`), reports regenerated,
 checklist 19/20 (fail = forecasting does not beat no-forecast under stress), `PRISM_final.zip` rebuilt (old one in
 `Downloads\PRISM_backups`). Frozen copy: `Downloads\PRISM_v1_final_19Sep`. Next: PRISM v2 in `Downloads\PRISM_OtherLaptop`

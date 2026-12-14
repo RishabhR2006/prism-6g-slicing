@@ -4,8 +4,8 @@
 
 - **What it is:** a network-slice orchestrator for 5G NR that re-divides the radio between URLLC, eMBB and mMTC slices every 100 ms, measured inside the ns-3 (ns-O-RAN) simulator.
 - **Key result (v1, one cell):** windows where a slice missed its contract drop from 25.8 % with no slicing to 0.93 % (1.47 % under stress); 99.9 % of URLLC packets arrive within 1 ms.
-- **Status:** v1 validated (19/20 checklist items). v1.1 (Dec 2026) adds LSTM/Transformer forecasters, an admission-control survey and an 8-seed statistical test. Forecasting showed **no significant SLA gain** over the reactive orchestrator ([v1.1-milestones/](v1.1-milestones/)). v2 (3 cells, 51 users, handovers) is built and verified; its full campaign has not been run yet.
-- **Start here:** [Reproducing](#reproducing) below, or `v2-multi-cell/HOW_TO_RUN.txt` for v2.
+- **Status (Dec 2026):** v1 validated (19/20 checklist items). v1.1 adds LSTM/Transformer forecasters, an admission-control survey and an 8-seed statistical test. Forecasting showed **no significant SLA gain** over the reactive orchestrator ([v1.1-milestones/](v1.1-milestones/)). The results are written up as an IEEE-format paper ([paper/](paper/)) with a 14-slide final presentation ([docs/report/](docs/report/)). v2 (3 cells, 51 users, handovers) is built and verified; its first campaign attempt ran out of memory and was stopped, so no v2 result exists yet.
+- **Start here:** the paper in [paper/](paper/), then [Reproducing](#reproducing) below, or `v2-multi-cell/HOW_TO_RUN.txt` for v2.
 - **Built with:** ns-3 / C++, Python. Samsung Research × Amrita University Bangalore collaboration.
 
 PRISM is a slice orchestrator for a 5G NR radio access network: it creates, scales and tears down
@@ -22,7 +22,7 @@ predicted.
 | | `v1-single-cell/` | `v2-multi-cell/` |
 |---|---|---|
 | Network | 1 NR cell (n78, 100 MHz) + LTE anchor, 14 representative UEs | 3 NR cells (200 m apart) + LTE anchor, 51 UEs |
-| State | **validated**: 30 runs of 120 s (5 policies × 2 scenarios × 3 seeds) + 2 lifecycle runs | **built and verified, campaign not yet run** |
+| State | **validated**: 30 runs of 120 s (5 policies × 2 scenarios × 3 seeds) + 2 lifecycle runs; v1.1 adds 32 runs (2 policies × 2 scenarios × 8 seeds) | **built and verified; first campaign attempt stopped (out of memory), not yet run in full** |
 | Results | in `v1-single-cell/reports/` | to come from the campaign |
 
 ### v1 results (mean over 3 seeds, 120 s runs)
@@ -61,9 +61,22 @@ Same ns-3 build and scenarios as v1. Details in [`v1.1-milestones/`](v1.1-milest
 | Stress | 1.47 % | 1.34 % | +0.12 pp [−0.13, +0.37] |
 
 **No significant difference.** v1's 3-seed in-contract advantage was noise. 94–99 % of the
-remaining misses are URLLC radio misses, which forecasting does not touch. The orchestrator's
+remaining misses are URLLC radio misses, which forecasting does not touch. Predictive admission
+(rule R6b) never decided differently from the static rule R6 in the 32 runs. The orchestrator's
 large gain over the rule-based baselines in the v1 table comes from its closed loop and rules,
 not from forecasting.
+
+**Worklet milestones (12 items):** 11 done; the twelfth, an SLA gain over the reactive baseline,
+was tested on 8 seeds and is negative. Two of the 11 are built and measured but have no effect in
+these scenarios: the forecasters and predictive admission. Table: `v1.1-milestones/reports/V1.1_RESULTS.md` §6.
+
+### Paper and presentation (Dec 2026)
+
+- [`paper/`](paper/): the IEEE-format paper *AI-Driven Dynamic Network Slicing in 6G* (LaTeX, five
+  figures, an Overleaf zip), plus `verify_paper_numbers.py`, which recomputes all 86 simulation
+  numbers in the paper from the raw runs in this repository, and `make_figures.py`.
+- [`docs/report/PRISM_Final_Presentation.pptx`](docs/report/): the 14-slide final presentation,
+  matching the paper.
 
 ### What v2 adds
 
@@ -96,8 +109,10 @@ v1-single-cell/    orchestrator/ the PRISM controller: lifecycle, rules R1-R7, f
                    legacy/       the original 850 MHz scenario, kept for reference
 v1.1-milestones/   v1 + LSTM/Transformer forecasters, admission-control survey, 8-seed statistics
                    (32 runs) and the final worklet milestone table
+paper/             the IEEE-format paper, its figures and the scripts that rebuild and check them
 v2-multi-cell/     HOW_TO_RUN.txt + PRISM_v2/ (code, friend-facing scripts, models)
-docs/report/       final report (Aug 2026), slide deck, study guide (.docx/.html), field guide (.md)
+docs/report/       final presentation (14 slides, Dec 2026), study guide (.docx/.html) and the same
+                   text as a field guide (.md), all updated Dec 2026; guide_source/ regenerates them
 docs/dev_notes/    development notes for v1 and v2: faults found, decisions and their measurements
 ```
 

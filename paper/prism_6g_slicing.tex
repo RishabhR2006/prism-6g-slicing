@@ -1,0 +1,622 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage{amsmath,amsfonts}
+\usepackage{graphicx}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+% second row of authors (two authors per row, one affiliation per author)
+\makeatletter
+\newcommand{\linebreakand}{%
+  \end{@IEEEauthorhalign}
+  \hfill\mbox{}\par
+  \mbox{}\hfill\begin{@IEEEauthorhalign}
+}
+\makeatother
+
+\title{AI-Driven Dynamic Network Slicing in 6G}
+
+\author{
+\IEEEauthorblockN{Rishabh R.}
+\IEEEauthorblockA{\textit{Department of Computer Science and Engineering} \\
+\textit{Amrita School of Computing, Amrita Vishwa Vidyapeetham}\\
+Bengaluru, India \\
+bl.sc.u4cse24143@bl.students.amrita.edu}
+\and
+\IEEEauthorblockN{Nakul D.~M.}
+\IEEEauthorblockA{\textit{Department of Computer Science and Engineering} \\
+\textit{Amrita School of Computing, Amrita Vishwa Vidyapeetham}\\
+Bengaluru, India \\
+bl.sc.u4cse24132@bl.students.amrita.edu}
+\linebreakand
+\IEEEauthorblockN{Ishaan Balakrishna Duddi}
+\IEEEauthorblockA{\textit{Department of Computer Science and Engineering} \\
+\textit{Amrita School of Computing, Amrita Vishwa Vidyapeetham}\\
+Bengaluru, India \\
+bl.sc.u4cse24015@bl.students.amrita.edu}
+\and
+\IEEEauthorblockN{Yashwanth G.}
+\IEEEauthorblockA{\textit{Department of Computer Science and Engineering} \\
+\textit{Amrita School of Computing, Amrita Vishwa Vidyapeetham}\\
+Bengaluru, India \\
+bl.sc.u4cse24116@bl.students.amrita.edu}
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Network slicing lets one radio network serve factory control (URLLC), video (eMBB) and massive sensor traffic (mMTC) as separate logical networks, each with its own service-level agreement (SLA). Today slices are configured statically and managed by hand, so they cannot follow the rapid changes in demand expected in 6G, cannot act on the sub-second time scale at which SLAs are judged, and let a tenant that exceeds its contract harm the others. This matters because a late control packet cannot be recovered, and operators can only sell slices whose guarantees they can keep. This paper presents PRISM, an AI-driven slice orchestrator that implements the 3GPP TS 28.531 slice lifecycle, forecasts per-slice demand with a model selected per slice type from persistence, smoothing, GRU, LSTM and Transformer candidates, applies predictive admission control, and re-divides the radio carrier every 100~ms under auditable allocation rules. The work is a simulation study: PRISM runs in closed loop with the packet-level ns-O-RAN (ns-3 mmWave) simulator on a 100~MHz n78 cell carrying URLLC, eMBB and mMTC slices through a 120~s storyline with a tenant joining and leaving, a video flash crowd, a sensor storm and an alarm burst. Compared with an unsliced cell, PRISM reduces SLA-violating slice windows from 25.76\% to 0.93\% when tenants respect their contracts and from 27.20\% to 1.47\% when two tenants exceed them, while delivering the same throughput (about 143~Mbps), deciding in 1.65~ms on average and recording zero rule violations in 38,400 control periods. It also outperforms a static split (6.78\% and 13.36\%) and strict 5QI priority (9.91\% and 11.53\%). A pre-registered eight-seed paired test shows that forecasting does not significantly reduce violations relative to the same orchestrator driven by measured demand, so the gain comes from the closed-loop rules. The results can benefit mobile network operators and O-RAN developers who need automatic, auditable slice control, and tenants such as factories, video services and utilities whose contracts must be protected from one another.
+\end{abstract}
+
+\section{Introduction}
+
+Network slicing allows one physical mobile network to be operated as several logical networks, each tailored to a class of service and sold to a different tenant. 5G introduced slicing for three service types: enhanced mobile broadband (eMBB), ultra-reliable low-latency communication (URLLC) and massive machine-type communication (mMTC), and the IMT-2030 framework for 6G raises their targets to sub-millisecond latency, reliability up to $1-10^{-7}$ and up to $10^{8}$ connected devices per km$^2$~\cite{itu2160}. Slicing is applied where very different services must share one radio cell: a factory's motion controllers, augmented-reality and video users, and thousands of smart meters may all be served by the same base station, whose operator manages the slices through the 3GPP provisioning operations of TS 28.531~\cite{ts28531}, describes them to customers as IETF network slice services~\cite{rfc9543}, and, in Open RAN, controls them from a near-real-time RAN intelligent controller whose loops run every 10~ms to 1~s~\cite{polese2023}.
+
+Dynamic, AI-driven slicing is needed because the current practice does not meet these requirements. A static configuration, in which each slice receives a fixed share of the carrier, cannot adapt to changing demand and user mobility: a share sized for the peak wastes capacity, and a share sized for the average fails at the peak. Manual lifecycle management, with slices created, scaled and removed by configuration changes taking minutes, cannot meet SLAs judged within windows of 100~ms or less. Multi-tenant operation requires isolation, so that a tenant exceeding its contract cannot harm tenants that respect theirs. Finally, management systems are largely reactive and change resources only after an SLA has been missed, whereas a late URLLC packet cannot be recovered; this motivates predictive capabilities that scale resources before a violation occurs.
+
+Recent work has used demand forecasting and learning for slicing. DeepCog forecasts the capacity each slice needs with a deep network whose loss penalises under-provisioning more than over-provisioning~\cite{bega2019deepcog}, overbooking schemes admit more slices by forecasting their utilisation~\cite{salvat2018}, and machine learning and reinforcement learning have been applied to slice admission control~\cite{bega2020ml}, as surveyed in~\cite{ojijo2020}. Recurrent networks and Transformers~\cite{vaswani2017}, including variants with linear attention biases~\cite{press2022}, are common forecasters for such series, and ns-O-RAN~\cite{lacava2023} brings the O-RAN architecture to the full-stack ns-3 mmWave simulator~\cite{mezzavilla2018}. Three gaps remain. First, the benefit of a forecast is usually reported as a forecasting error rather than as the SLA compliance it produces once a controller acts on it inside a packet-level protocol stack; an accurate forecast changes nothing if the violations have another cause. Second, few studies compare a forecast-driven controller with an otherwise identical reactive controller on paired random seeds with a significance test fixed in advance, so a gain measured on a few runs cannot be separated from noise. Third, standards alignment is often partial: an operator needs lifecycle operations, admission control and resource allocation combined in a way that can be audited decision by decision.
+
+The main contributions of this paper are:
+\begin{itemize}
+\item A slice lifecycle manager that implements the 3GPP TS 28.531 provisioning operations (allocateNsi, activateNsi, modifyNsi, deactivateNsi, deallocateNsi) and exports each slice as an IETF RFC 9543 network slice service
+\item A per-slice-type demand forecaster selected from persistence, EWMA, Holt, GRU, LSTM and Transformer candidates trained with quantile (pinball) loss, running inside the 100~ms control loop
+\item Predictive admission control that sizes running slices by the larger of their contract and their forecast demand
+\item An auditable, rule-ordered RAN allocation with KPI-weighted SLA scoring and adaptive headroom, checked against its own rules in every control period
+\item Closed-loop integration with ns-O-RAN through a slice-aware MAC scheduler, including fixes for five simulator defects found during measurement
+\item A comparison of five slicing policies under in-contract and contract-breaching traffic, and a pre-registered eight-seed paired comparison of forecast-driven and reactive control
+\end{itemize}
+
+The rest of this paper is organised as follows. Section~II describes the system architecture and the network, slice and tenant model. Section~III presents the design and development of PRISM, with its resource model, forecasting models, allocation and admission equations and the orchestration algorithm. Section~IV reports and discusses all simulation results, including the comparison with the baselines. Section~V concludes with the final outcomes, the challenges encountered and the work that was not done.
+
+\section{System Architecture and Model}
+
+Fig.~\ref{fig:architecture} shows the architecture. PRISM is evaluated in closed loop: a packet-level simulation of one 5G NR cell runs in one process, the PRISM orchestrator runs in another, and the two exchange measurements and decisions every 100~ms, the time scale of an O-RAN near-real-time controller~\cite{polese2023}.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_architecture.png}
+\caption{System architecture. The ns-O-RAN cell reports per-slice KPIs every 100~ms; the PRISM orchestrator processes tenant requests, forecasts demand, admits slices and returns one quota per active slice, which the slice-aware MAC scheduler enforces in every 0.25~ms slot.}
+\label{fig:architecture}
+\end{figure*}
+
+\subsection{Simulated Network}
+
+The radio access network is simulated with ns-3-mmwave-oran (ns-O-RAN)~\cite{lacava2023,mezzavilla2018}. The network consists of:
+
+\begin{itemize}
+\item One 5G NR cell in band n78 (3.5~GHz), 100~MHz, numerology 2 (60~kHz subcarrier spacing), 64-element gNB array, 3GPP UMi street-canyon channel and 120~m cell radius
+\item EN-DC dual connectivity with an LTE anchor, HARQ retransmissions and RLC acknowledged mode
+\item 14 UEs: 2 URLLC UEs, 8 eMBB-1 UEs, 2 mMTC gateways aggregating 5,000 smart meters, and 2 eMBB-2 UEs
+\end{itemize}
+
+The ns-3 mmWave MAC schedules in time division, so the resource unit is one OFDM data symbol: the carrier offers $N=12$ data symbols per slot of $T_{\text{slot}}=0.25$~ms. A slice-aware MAC scheduler was added to the gNB. In every slot it divides the data symbols left after HARQ retransmissions in a fixed order: delay-critical slices that are within their contract first, then the mMTC access floor, then each slice's guaranteed rate converted to symbols at its current link efficiency, then any remaining delay-critical need, then the other slices up to the quota set by the orchestrator, and finally idle symbols are lent to slices allowed to share capacity. A token bucket per slice, refilled at the slice's guaranteed rate, decides whether the slice is within its contract, so a tenant that breaches its contract loses its first-in-line priority and cannot pre-empt the others. Every 100~ms the gNB reports, per slice, the offered demand, the queued backlog, the measured bits carried per symbol, the delay compliance, the throughput and the packet loss.
+
+\subsection{Slice and Tenant Model}
+
+Each slice has a service profile following TS 28.541~\cite{ts28541}, with a guaranteed downlink rate, a latency budget, a reliability target and a 5QI priority. Table~\ref{tab:slices} lists the slices.
+
+\begin{table}[h]
+\centering
+\caption{Slice Catalogue (TS 28.541 Service Profiles)}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{|c|c|c|c|c|c|}
+\hline
+\textbf{Slice} &
+\textbf{Use} &
+\textbf{Guaranteed Rate} &
+\textbf{Latency} &
+\textbf{Reliability} &
+\textbf{5QI} \\
+\hline
+URLLC-1 & Factory control & 20 Mbps & 1 ms & 99.999\% & 82 \\
+\hline
+eMBB-1 & AR / video & 60 Mbps & 10 ms & 99.9999\% & 80 \\
+\hline
+MIoT-1 & Smart metering & 3 Mbps & 300 ms & 99.9999\% & 9 \\
+\hline
+eMBB-2 & Live video & 40 Mbps & 100 ms & 99.9\% & 7 \\
+\hline
+URLLC-2 & Remote surgery & 25 Mbps & 1 ms & 99.999\% & 82 \\
+\hline
+\end{tabular}%
+}
+\label{tab:slices}
+\end{table}
+
+The tenants follow a 120~s storyline: tenant C (eMBB-2) joins at 30~s, a video flash crowd on eMBB-1 lasts from 40 to 80~s, an mMTC reconnection storm hits at 60--63~s, a URLLC alarm burst occurs at 90--92~s, and tenant C leaves at 100~s and is deleted at 110~s. A tenant also requests a second URLLC slice (URLLC-2) at 50~s, which tests admission control while the cell is busy.
+
+\subsection{Orchestrator Components}
+
+The orchestrator is a separate Python process connected to the simulator through a pair of named pipes (FIFOs) that carry JSON messages. It consists of the following components:
+
+\begin{itemize}
+\item \textbf{Lifecycle manager:} processes tenant requests as TS 28.531 operations, keeps the set of committed and active slices, logs every quota change as a modifyNsi operation and exports each slice as an RFC 9543 network slice service
+\item \textbf{KPI collector:} smooths the measured demand, keeps the backlog and measures the bits each symbol carries for each slice
+\item \textbf{Demand forecasters:} one model per slice type, selected offline, that predicts each slice's peak demand over the next 300~ms
+\item \textbf{Admission control:} decides whether a new slice can be accepted, using the contracts (rule R6) and the forecasts (rule R6b)
+\item \textbf{Rule-ordered allocator:} turns demand, backlog, guarantees and a KPI-weighted SLA score into one quota per slice with a fixed order of rules
+\item \textbf{Auditor:} checks every allocation against the rules and records the measured reason for each decision
+\end{itemize}
+
+The orchestrator returns the active slice set and the quotas, which the MAC scheduler applies until the next period. Because every decision follows a fixed rule order and is logged with its cause, an operator can trace any quota to the rule and measurement that produced it.
+
+\section{Design and Development}
+
+This section gives the models, equations and algorithm of PRISM and describes how it was integrated with the simulator.
+
+\subsection{Resource Model and SLA Compliance}
+
+Slice $s$ has a guaranteed downlink rate $R_s^{G}$, a latency budget $L_s$ and a reliability $r_s$. The number of bits that one resource unit carries for slice $s$, $b_s(t)$, is measured in every control period. A guarantee is a throughput promise, so it is converted into resource units at the measured efficiency:
+\begin{equation}
+\label{eq:guarantee}
+G_s(t)=
+\frac{R_s^{G}\,T_{\text{slot}}}{b_s(t)}
+\end{equation}
+This keeps a slice's guarantee intact when its channel degrades. Before any measurement exists, a nominal efficiency $b_s^{0}=n_{\text{RE}}(1-o)\,\eta_s$ is used, where $n_{\text{RE}}$ is the number of resource elements per unit, $o$ the control overhead and $\eta_s$ the nominal spectral efficiency of the slice type.
+
+SLA compliance is judged in windows of 100~ms. Slice $s$ is compliant in window $w$ when it meets all three of its terms:
+\begin{equation}
+\label{eq:compliance}
+c_{s,w}=
+\mathbf{1}\!\left[\text{tput}_{s,w}\wedge\text{lat}_{s,w}\wedge\text{rel}_{s,w}\right]
+\end{equation}
+where:
+\begin{itemize}
+\item $\text{tput}_{s,w}$ holds when the slice cleared its offered traffic or delivered at least 95\% of its guaranteed rate
+\item $\text{lat}_{s,w}$ holds for URLLC when the share of packets delivered within $L_s$ is at least $r_s$, and for other slices when the 95th-percentile delay is within $L_s$
+\item $\text{rel}_{s,w}$ holds when the packet loss rate is at most $1-r_s$
+\end{itemize}
+The SLA violation rate is the share of active slice-windows $\mathcal{W}$, after a 1~s warm-up, in which a slice was not compliant:
+\begin{equation}
+\label{eq:violation}
+V=
+\frac{1}{|\mathcal{W}|}
+\sum_{(s,w)\in\mathcal{W}}
+\left(1-c_{s,w}\right)
+\end{equation}
+
+\subsection{Problem Formulation}
+
+The objective is to minimise the share of slice windows that violate an SLA while keeping the carrier fully usable and never breaking an allocation rule, including when tenants exceed their contracts. The ideal quota vector $\mathbf{q}(t)$ in each control period satisfies:
+\begin{equation}
+\label{eq:objective}
+\mathbf{q}^{*}(t)=
+\arg\min_{\mathbf{q}(t)} J(\mathbf{q})
+\end{equation}
+subject to the allocation rules of Section~III-E, where the cost function is:
+\begin{equation}
+\label{eq:cost}
+J(\mathbf{q})=
+w_1V
++w_2(1-U)
++w_3P_{\text{rej}}
+\end{equation}
+where:
+\begin{itemize}
+\item $V$ denotes the SLA violation rate of~\eqref{eq:violation}
+\item $U$ denotes the utilisation of the carrier
+\item $P_{\text{rej}}$ denotes the share of slice requests refused although they could have been served
+\item $w_1,w_2,w_3$ are weighting coefficients
+\end{itemize}
+Because $V$ depends on the radio channel and on future traffic, PRISM does not solve this problem numerically. It approximates it in every 100~ms period with forecasts of demand, an adaptive safety margin and a fixed rule order, which keeps each decision explainable and auditable.
+
+\subsection{Demand Forecasting}
+
+Every 100~ms the orchestrator needs the peak demand of each slice over the next three control periods (300~ms). With $d_s(t)$ the measured demand of slice $s$ in period $t$, the forecasting target is:
+\begin{equation}
+\label{eq:target}
+y_s(t)=
+\max_{k\in\{1,2,3\}} d_s(t+k)
+\end{equation}
+Under-provisioning a delay-critical slice is far more costly than over-provisioning it~\cite{bega2019deepcog}. Forecasters are therefore trained with the pinball (quantile) loss:
+\begin{equation}
+\label{eq:pinball}
+\ell_\tau(y,\hat{y})=
+\max\!\big(\tau(y-\hat{y}),\,(\tau-1)(y-\hat{y})\big)
+\end{equation}
+where $\tau$ is the target quantile: $\tau=0.95$ for URLLC, $0.75$ for eMBB and $0.90$ for mMTC. Each neural model is trained twice, once for the mean (squared error) and once for the quantile.
+
+For each slice type $m$, the forecaster is selected from a candidate set $\mathcal{F}$ by its validation score:
+\begin{equation}
+\label{eq:selection}
+f_m^{*}=
+\arg\min_{f\in\mathcal{F}}
+\mathcal{L}_m^{\text{val}}(f)
+\end{equation}
+where $\mathcal{L}_m^{\text{val}}$ is the pinball loss for URLLC ($\tau=0.95$) and mMTC ($\tau=0.90$) and the root-mean-square error for eMBB. The candidates are persistence, EWMA, Holt smoothing, a GRU and an LSTM (one layer, 16 hidden units) and a causal Transformer~\cite{vaswani2017} (one pre-LayerNorm encoder layer, $d=16$, two heads). The Transformer attends over the last 30 periods with a linear recency bias (ALiBi)~\cite{press2022}:
+\begin{equation}
+\label{eq:alibi}
+a_{ij}=
+\operatorname{softmax}_{j\le i}\!\left(
+\frac{\mathbf{q}_i^{\top}\mathbf{k}_j}{\sqrt{d_h}}
+-m_h\,(i-j)
+\right)
+\end{equation}
+where $m_h$ is a fixed slope for head $h$. Training uses per-slice demand series produced by the project's Python traffic generator for the same storyline (not by ns-3), with disjoint seed sets for training (40 seeds), validation (10) and test (10).
+
+\begin{table}[h]
+\centering
+\caption{Forecaster Validation Scores (Lower Is Better)}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{|c|c|c|c|}
+\hline
+\textbf{Candidate} &
+\textbf{URLLC (pinball 0.95)} &
+\textbf{eMBB (RMSE, Mbps)} &
+\textbf{mMTC (pinball 0.90)} \\
+\hline
+Persistence & \textbf{0.0620} & 10.40 & 0.0886 \\
+\hline
+EWMA & 0.1119 & 8.73 & 0.0845 \\
+\hline
+Holt & 0.0978 & 10.87 & 0.0940 \\
+\hline
+GRU, mean / quantile & 0.1215 / 0.4609 & \textbf{6.466} / 7.568 & 0.0424 / 0.0229 \\
+\hline
+LSTM, mean / quantile & 0.3148 / 0.4611 & 6.749 / 8.742 & 0.0454 / 0.0267 \\
+\hline
+Transformer, mean / quantile & 0.1057 / 0.0649 & 6.699 / 8.187 & 0.0369 / \textbf{0.0203} \\
+\hline
+\end{tabular}%
+}
+\label{tab:forecasters}
+\end{table}
+
+Table~\ref{tab:forecasters} shows the selection. Persistence wins for URLLC, whose traffic is nearly constant, the mean-trained GRU wins for eMBB, and the quantile Transformer wins for mMTC with an 11\% lower pinball loss than the GRU. The LSTM wins for no slice type. The selected models run inside the control loop in pure Python; the Transformer uses a key--value cache and takes 0.28~ms per step, and the pure-Python outputs match the PyTorch models to a relative error below $8.7\times10^{-7}$.
+
+\subsection{SLA-Aware Scoring and Resource Need}
+
+Different slice types value different KPIs: a URLLC slice must above all meet its latency budget, an eMBB slice is judged mainly on throughput and an mMTC slice on keeping its many devices connected. Each slice therefore computes a KPI-weighted SLA score in every control period:
+\begin{equation}
+\label{eq:score}
+S_s(t)=
+\sum_{k\in\mathcal{K}} w_{s,k}\,
+\mathbf{1}\!\left[\text{KPI } k \text{ met}\right]
+\end{equation}
+where $\mathcal{K}$ contains latency, throughput, reliability and connections, and the weights of each slice sum to one:
+\begin{itemize}
+\item URLLC: latency 0.5, reliability 0.4, throughput 0.1
+\item eMBB: throughput 0.6, latency 0.3, reliability 0.1
+\item mMTC: connections 0.5, reliability 0.3, latency 0.1, throughput 0.1
+\end{itemize}
+
+The score adapts a provisioning headroom $h_s$, starting from a per-type value $h_s^{0}$ (2.0 for URLLC, 1.15 for eMBB and 1.3 for mMTC):
+\begin{equation}
+\label{eq:headroom}
+h_s(t+1)=
+\begin{cases}
+\min\!\big(3h_s^{0},\,1.15\,h_s(t)\big) & \text{if } S_s<1 \text{ for 2 periods}\\
+\max\!\big(h_s^{0},\,0.97\,h_s(t)\big) & \text{if } S_s(t)=1\\
+h_s(t) & \text{otherwise}
+\end{cases}
+\end{equation}
+
+The demand that a slice is provisioned for is the larger of its measured and forecast demand:
+\begin{equation}
+\label{eq:demand}
+D_s(t)=
+\max\!\big(m_s(t),\,\hat{y}_s(t)\big)
+\end{equation}
+where $m_s(t)$ is an exponentially smoothed measurement (weight 0.3), and for delay-critical slices the larger of the raw and the smoothed value. The reactive variant uses $D_s(t)=m_s(t)$. The resource need of slice $s$ combines this demand with its queued backlog $\bar{B}_s(t)$, which must drain within the latency target:
+\begin{equation}
+\label{eq:need}
+n_s(t)=
+\Big[
+h_s\frac{D_s\,T_{\text{slot}}}{b_s}
++
+\frac{\bar{B}_s}{b_s\max(1,\,L_s/T_{\text{slot}})}
+\Big]_{f_sN}^{c_sN}
+\end{equation}
+where $[\cdot]_{f_sN}^{c_sN}$ clips the need between the slice's minimum share $f_s$ and maximum share $c_s$ of the carrier.
+
+\subsection{Rule-Ordered Allocation}
+
+The quotas $q_s$ are computed with a fixed order of rules:
+\begin{itemize}
+\item R1: the sum of quotas never exceeds the carrier, $\sum_s q_s\le N$
+\item R2a: connection-priority slices (mMTC) first receive $\min(n_s, f_sN)$ so their devices keep access under contention
+\item R2: every active slice then receives $\min(n_s, G_s)$, in 5QI priority order if guarantees cannot all fit
+\item R3: delay-critical slices (URLLC) are served next, up to their need
+\item R4: remaining capacity goes to unmet need in 5QI priority order, with ties shared in proportion to the SLA risk $2-S_s$
+\item R5: no slice exceeds its maximum share $c_sN$
+\item R6 and R6b: admission control, defined below
+\item R7: a quota falls by at most 25\% per period unless a guarantee elsewhere needs the units
+\end{itemize}
+
+\subsection{Predictive Admission Control}
+
+A slice request is accepted only if all contracted guarantees still fit within a fraction $\alpha=0.85$ of the carrier. With $\mathcal{C}$ the slices already committed and $G^{0}$ the guarantee at nominal efficiency, the static rule R6 is:
+\begin{equation}
+\label{eq:r6}
+\sum_{j\in\mathcal{C}} G_j^{0}+G_{\text{new}}^{0}
+\le \alpha N
+\end{equation}
+The predictive rule R6b additionally sizes each active slice $j\in\mathcal{A}$ by the larger of its guarantee and its forecast demand over the next 300~ms:
+\begin{equation}
+\label{eq:r6b}
+\sum_{j\in\mathcal{A}}
+\max\!\Big(G_j^{0},\min\!\big(\tfrac{\hat{y}_jT_{\text{slot}}}{b_j},\,c_jN\big)\Big)
++\!\!\sum_{j\in\mathcal{C}\setminus\mathcal{A}}\!\! G_j^{0}
++G_{\text{new}}^{0}
+\le \alpha N
+\end{equation}
+R6b can only refuse a request that R6 would accept, and it reduces exactly to R6 when every forecast is at or below its contract. This guards against admitting a tenant into a cell whose running slices are about to need more than their contracts.
+
+\subsection{PRISM Orchestration Algorithm}
+
+Algorithm~\ref{alg:prism} runs once per 100~ms control period and returns one quota per active slice; Fig.~\ref{fig:prismflow} shows the same loop as a flowchart.
+
+\begin{algorithm}[t]
+\caption{PRISM control loop (one 100~ms period)}
+\label{alg:prism}
+\begin{algorithmic}[1]
+\Require KPI report of every active slice $s\in\mathcal{A}$; pending tenant requests
+\Ensure Quotas $q_s$ with $\sum_{s} q_s\le N$
+\For{each pending tenant request}
+  \If{the request is allocateNsi}
+    \If{R6~\eqref{eq:r6} and R6b~\eqref{eq:r6b} hold}
+      \State admit; attach forecaster $f^{*}_{m}$ of~\eqref{eq:selection}; activateNsi
+    \Else
+      \State refuse and log the rule that refused it
+    \EndIf
+  \ElsIf{the request is deactivateNsi or deallocateNsi}
+    \State release the slice's resources at once
+  \EndIf
+\EndFor
+\For{each active slice $s\in\mathcal{A}$}
+  \State update $m_s$ and forecast $\hat{y}_s$; set $D_s$ by~\eqref{eq:demand}
+  \State compute $S_s$ by~\eqref{eq:score}; update $h_s$ by~\eqref{eq:headroom}
+  \State compute $n_s$ by~\eqref{eq:need} and $G_s$ by~\eqref{eq:guarantee}
+\EndFor
+\State allocate in the order R2a, R2, R3, R4 and cap by R5
+\State limit quota decreases by R7
+\State audit R1--R5; log every change as modifyNsi with its reason
+\State \Return $\{q_s\}$ to the slice-aware MAC scheduler
+\end{algorithmic}
+\end{algorithm}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\columnwidth]{fig_flowchart.png}
+\caption{Flowchart of the PRISM control loop, executed every 100~ms in closed loop with the ns-3 gNB.}
+\label{fig:prismflow}
+\end{figure}
+
+\subsection{Development and Integration}
+
+The orchestrator, the forecasters and the evaluation scripts are written in Python; the slice-aware MAC scheduler, the slice registry with its contract token buckets and the scenario are written in C++ inside ns-3. For each run a bridge process starts the simulator and answers its KPI reports through the FIFOs, and the run stores its per-window KPIs, the orchestrator log and its metadata. During the measurements five simulator defects were found and fixed: HARQ retransmissions scheduled ahead of URLLC data, a missing switch back from LTE to NR after an outage, banked guarantee credit served ahead of a deadline, an RLC acknowledged-mode deadlock at the flash-crowd peak, and stale HARQ feedback after a handover. Reruns of the same configuration produce byte-identical output, so every result can be reproduced exactly.
+
+\section{Results and Discussion}
+
+\subsection{Evaluation Setup}
+
+The evaluation compares five policies:
+\begin{itemize}
+\item No slicing: unmodified ns-3 round-robin scheduling (shared)
+\item Static split: a fixed share per slice
+\item Strict 5QI priority scheduling
+\item PRISM, reactive: the orchestrator with forecasting disabled
+\item PRISM, predictive: the orchestrator with the trained forecasters and predictive admission control
+\end{itemize}
+Each policy is run on seeds 1--3 in both traffic conditions (30 runs of 120~s). The two PRISM variants are run on seeds 1--8 in both conditions (32 runs) for the paired statistical comparison. All numbers in this section are measured in these runs; none are extrapolated.
+
+In the first condition every tenant stays within its contract. The offered loads below were measured in the simulation:
+\begin{itemize}
+\item URLLC-1: 40 controllers sending 32~B every 2~ms (5.12~Mbps); during the alarm burst 50 more devices send every 1~ms, giving 17.9~Mbps against the 20~Mbps contract
+\item eMBB-1: 6 users of 12~Mbps video, rising to 22 users (about 264~Mbps) in the flash crowd
+\item MIoT-1: 5,000 meters sending 100~B every 5~s (0.8~Mbps), and 2.1~Mbps during the storm against the 3~Mbps contract
+\item eMBB-2: 4 users of 8~Mbps live video (32~Mbps) between 30 and 100~s
+\end{itemize}
+
+In the second condition two tenants breach their contracts. During the alarm burst 150 URLLC devices send 32~B every 1~ms, and the URLLC-1 offered load measured in the simulation is:
+\begin{equation}
+\label{eq:urllcload}
+\lambda_{U}=
+5.12+\frac{150\times256~\text{bit}}{1~\text{ms}}
+=43.5~\text{Mbps} \gg 20~\text{Mbps}
+\end{equation}
+During the storm each meter report grows from 100~B to 400~B, and the measured MIoT-1 load is:
+\begin{equation}
+\label{eq:miotload}
+\lambda_{M}=
+0.8+\frac{5000}{3~\text{s}}\times3200~\text{bit}
+=6.1~\text{Mbps} \gg 3~\text{Mbps}
+\end{equation}
+
+\subsection{Slice Lifecycle and Dynamic Scaling}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\columnwidth]{fig_timeline.png}
+\caption{Share of the carrier allocated to each slice by PRISM over one 120~s run (in-contract traffic, seed 1), sampled every 100~ms.}
+\label{fig:timeline}
+\end{figure}
+
+Fig.~\ref{fig:timeline} shows the slice lifecycle and the dynamic scaling in one run. eMBB-2 receives a quota when it is admitted at 30~s and releases it when it is deactivated at 100~s. URLLC-1 holds about 11\% of the carrier; when the alarm burst starts at 90~s it is raised to 35\% within one control period and peaks at 41\%, while eMBB-1 is reduced to make room and restored when the burst ends. MIoT-1 stays at its 2\% access floor. eMBB-1 absorbs the capacity left over by the other slices, which explains its larger swings. During the flash crowd (40--81~s) and the alarm burst the combined need of the slices exceeds the carrier, so every symbol is allocated and the rules decide which slice is served first. The URLLC-2 request at 50~s is refused by R6, because the committed guarantees (9.07 symbols) plus the request (4.09) exceed the admission limit of 10.2 symbols per slot.
+
+\subsection{SLA Compliance with In-Contract Traffic}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\columnwidth]{fig_violations.png}
+\caption{SLA-violating slice windows for the five policies under in-contract and stress traffic (mean of seeds 1--3).}
+\label{fig:violations}
+\end{figure}
+
+Fig.~\ref{fig:violations} summarises the SLA violation rate of each policy. Without slicing, 25.76\% of slice windows violate an SLA, almost all of them URLLC-1 windows: the video flash crowd takes the airtime the factory controllers need, and URLLC-1 meets its contract in only 7.7\% of windows. The static split protects URLLC-1 (97.7\% compliant windows) but cannot lend idle capacity, so eMBB-1 meets its contract in only 78.3\% of windows and the cell delivers 89.7~Mbps instead of 143~Mbps. Strict priority starves the lower-priority slices, with MIoT-1 at 82.3\% and eMBB-2 at 76.6\%.
+
+PRISM reduces the violation rate to 0.93\%, with URLLC-1 compliant in 96.8\% of windows and the other three slices in at least 99.9\%. It delivers 143.2~Mbps, the same as the unsliced cell (143.0~Mbps), so the protection costs no capacity. 99.91\% of URLLC-1 packets, counting losses as late, arrive within 1~ms.
+
+\subsection{SLA Compliance and Isolation Under Stress}
+
+Under stress, the unsliced cell reaches 27.20\% violating windows and the static split 13.36\%. The static split's fixed URLLC share cannot absorb the burst, so only 67.06\% of URLLC-1 packets arrive within 1~ms. Strict priority reaches 11.53\%. PRISM keeps the violation rate at 1.47\% (reactive: 1.18\%). The in-contract tenants are unaffected by the breach: eMBB-1 and eMBB-2 remain compliant in 99.9\% and 100\% of windows, which demonstrates cross-slice isolation.
+
+\subsection{Forecast-Driven Versus Reactive Control}
+
+The milestone question is whether forecasting itself improves SLA compliance. Before any eight-seed result was opened, the following rule was fixed: forecasting counts as an improvement only if, in both conditions, the 95\% confidence interval of the paired per-seed difference (predictive minus reactive) lies entirely below zero. The exact Wilcoxon signed-rank test is reported alongside.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\columnwidth]{fig_seeds.png}
+\caption{Paired per-seed difference in SLA violation rate between predictive and reactive PRISM over eight seeds, with the mean, its 95\% t-interval and the exact Wilcoxon $p$-value.}
+\label{fig:seeds}
+\end{figure}
+
+As illustrated in Fig.~\ref{fig:seeds}, forecasting does not reduce violations. Over eight seeds the predictive orchestrator averages 1.16\% against 1.06\% for the reactive one in contract (difference $+0.10$ percentage points, 95\% interval $[-0.20,+0.39]$, $p=0.58$), and 1.47\% against 1.34\% under stress ($+0.12$~pp, $[-0.13,+0.37]$, $p=0.37$). Both intervals contain zero. The three-seed in-contract advantage (0.93\% against 1.14\%) was therefore noise; with three seeds the smallest attainable exact $p$-value is 0.25.
+
+The orchestrator logs explain the result:
+\begin{itemize}
+\item URLLC-1 causes 94--99\% of all violating windows, in both policies and both conditions
+\item The URLLC forecaster is persistence, which never exceeds the measured demand, so none of the 10,618 URLLC quota changes in the 16 predictive runs was triggered by a forecast
+\item Forecasts do drive eMBB quotas (7,283 forecast-triggered changes for eMBB-1 and 2,749 for eMBB-2), but eMBB already meets its contract in about 100\% of windows with the reactive controller
+\item mMTC demand stays below its access floor, so its quota is set once and the Transformer forecast has no effect
+\item R6b never disagreed with R6: in all 32 runs the only refusal was URLLC-2, refused by the static rule
+\end{itemize}
+
+\subsection{Comparative Analysis}
+
+\begin{table}[h]
+\centering
+\caption{Comparison of Slicing Policies}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{|c|c|c|c|c|c|}
+\hline
+\textbf{Method} &
+\textbf{Seeds} &
+\textbf{Violations, In Contract} &
+\textbf{Violations, Stress} &
+\textbf{URLLC $\le$ 1 ms} &
+\textbf{Delivered} \\
+\hline
+No slicing (shared) & 3 & 25.76\% & 27.20\% & 97.906\% & 143.0 Mbps \\
+\hline
+Static split & 3 & 6.78\% & 13.36\% & 99.977\% & 89.7 Mbps \\
+\hline
+Strict 5QI priority & 3 & 9.91\% & 11.53\% & 99.975\% & 140.0 Mbps \\
+\hline
+PRISM, reactive & 3 & 1.14\% & 1.18\% & 99.986\% & 142.8 Mbps \\
+\hline
+PRISM, predictive & 3 & 0.93\% & 1.47\% & 99.908\% & 143.2 Mbps \\
+\hline
+PRISM, reactive & 8 & 1.06\% & 1.34\% & 99.951\% & 142.9 Mbps \\
+\hline
+PRISM, predictive & 8 & 1.16\% & 1.47\% & 99.908\% & 142.9 Mbps \\
+\hline
+\end{tabular}%
+}
+\label{tab:policycomparison}
+\end{table}
+
+Table~\ref{tab:policycomparison} compares the policies; the URLLC and throughput columns refer to in-contract traffic. Both PRISM variants keep violations between 0.93\% and 1.47\% in every configuration, against 6.78--27.20\% for the baselines, and they are the only policies that combine a standards-based lifecycle, admission control and capacity sharing. In contract, the static split and strict priority deliver slightly more URLLC packets within 1~ms than predictive PRISM, but only by wasting capacity or starving other slices; reactive PRISM matches them on URLLC without either cost. The predictive and reactive variants are statistically indistinguishable, which identifies the rule-ordered closed loop as the source of the improvement.
+
+\subsection{Controller Overhead and Reliability}
+
+The orchestrator remains fast and safe in every run. Its decision time averages 1.65~ms, with a worst 99th percentile of 5.86~ms and a worst single decision of 25~ms, against the 100~ms period. The rule audit found zero violations in 38,400 control periods.
+
+\subsection{Discussion}
+
+The results demonstrate that closed-loop, rule-ordered slicing protects every slice's SLA under contention and under contract breaches. Compared with no slicing, a static split and strict priority, PRISM:
+\begin{itemize}
+\item Reduces SLA-violating windows from 6.78--27.20\% to 0.93--1.47\%
+\item Keeps 99.83--99.91\% of URLLC packets within 1~ms
+\item Delivers the same throughput as an unsliced cell
+\item Isolates in-contract tenants from tenants that exceed their contracts
+\item Performs every lifecycle operation, admission decision and quota change with a logged reason
+\end{itemize}
+
+The gain comes from the closed-loop rules, not from forecasting. In these scenarios the remaining violations are almost all URLLC windows, which forecasting does not alter, while the reactive 100~ms loop already keeps up with eMBB demand. Forecasting can only help where violations come from allocation lag, for example when demand ramps faster than one control period or when a tenant requests a slice during a surge so that R6b decides. For operators this means that the dependable benefit comes from automatic, auditable rules acting every 100~ms; a forecaster should be added where measurements show that allocation lag, rather than the radio, causes the misses.
+
+\section{Conclusion}
+
+This paper presented PRISM, an AI-driven dynamic network slicing framework that implements the 3GPP slice lifecycle, forecasts per-slice demand with models selected per slice type, applies predictive admission control and re-divides the radio carrier every 100~ms under auditable rules. Evaluated in closed loop with ns-O-RAN, PRISM reduced SLA-violating slice windows from 25.76\% to 0.93\% with in-contract traffic and from 27.20\% to 1.47\% when tenants breached their contracts, kept in-contract tenants isolated from the breach, delivered the same throughput as an unsliced cell and recorded zero rule violations. A pre-registered eight-seed comparison showed that demand forecasting did not significantly reduce violations relative to the same orchestrator driven by measured demand; reporting this result is part of the contribution, because forecast accuracy alone does not establish an SLA benefit.
+
+Several challenges were encountered. ns-3 offers no 6G physical layer, so the study uses the 5G NR stack at 3.5~GHz and records the IMT-2030 targets without reaching them. Measuring at packet level exposed five simulator defects, each of which had to be traced and fixed before the results could be trusted. Simulation is slow: one 120~s run took 3.3 to 5.3 hours of computing, so the 26 new runs of the eight-seed campaign were run ten at a time over about 14 hours. A first attempt at a three-cell, 51-UE campaign lost runs to memory exhaustion and finished none of its 22 runs in two days, so it was stopped. Finally, the three-seed comparison first suggested that forecasting helps with in-contract traffic; only the eight-seed paired test showed that this difference was noise.
+
+Some work was not done. No 6G radio was simulated: in every run no URLLC packet was delivered in under 0.5~ms, so no policy can meet the 0.5~ms URLLC target, and the scenario places 5,000 meters in a 120~m cell (about $1.1\times10^{5}$ devices per km$^2$) against the $10^{6}$ target. A rare failure mode remains, in which about half of the URLLC packets in a window miss 1~ms during short episodes of 0.1--0.5~s, with a worst measured URLLC delay of 288~ms. The study covers a single cell; the three-cell, 51-UE extension has been built but has produced no results. The orchestrator is connected to the simulator through FIFOs rather than through the O-RAN E2 interface of a near-real-time RIC, the forecasters were trained on synthetic traffic rather than operator traces, no learning-based allocation policy was compared, and no scenario was tested in which allocation lag, rather than the radio, causes the violations. Future work will address these points, starting with the three-cell campaign and scenarios in which forecasting and predictive admission can matter.
+
+\section*{Acknowledgment}
+
+The authors sincerely thank their mentors, Dr.~Satya Kumar~V and Navin Kumar, for their valuable guidance and support throughout this work, carried out as part of the Samsung Research and Amrita Vishwa Vidyapeetham collaboration.
+
+This research was carried out by Rishabh R. (BL.SC.U4CSE24143), Nakul D.M. (BL.SC.U4CSE24132), Ishaan Balakrishna Duddi (BL.SC.U4CSE24015), and Yashwanth G. (BL.SC.U4CSE24116), students of the Department of Computer Science and Engineering, Amrita School of Computing, Bengaluru Campus.
+
+The authors also express their gratitude to the developers of ns-3, the ns-3 mmWave module and ns-O-RAN, whose open-source simulators made this evaluation possible.
+
+\begin{thebibliography}{13}
+
+\bibitem{itu2160}
+ITU-R,
+``Framework and overall objectives of the future development of IMT for 2030 and beyond,''
+Recommendation ITU-R M.2160-0, Nov. 2023.
+
+\bibitem{ts28531}
+3GPP,
+``Management and orchestration; Provisioning,''
+TS 28.531.
+
+\bibitem{rfc9543}
+A.~Farrel, Ed., J.~Drake, Ed., R.~Rokui, S.~Homma, K.~Makhijani, L.~Contreras, and J.~Tantsura,
+``A framework for network slices in networks built from IETF technologies,''
+RFC 9543, Mar. 2024.
+
+\bibitem{polese2023}
+M.~Polese, L.~Bonati, S.~D'Oro, S.~Basagni, and T.~Melodia,
+``Understanding O-RAN: Architecture, interfaces, algorithms, security, and research challenges,''
+\emph{IEEE Commun. Surveys Tuts.},
+vol.~25, no.~2, pp.~1376--1411, 2023.
+
+\bibitem{bega2019deepcog}
+D.~Bega, M.~Gramaglia, M.~Fiore, A.~Banchs, and X.~Costa-P\'erez,
+``DeepCog: Cognitive network management in sliced 5G networks with deep learning,''
+in \emph{Proc. IEEE INFOCOM}, 2019.
+
+\bibitem{salvat2018}
+J.~X. Salvat, L.~Zanzi, A.~Garcia-Saavedra, V.~Sciancalepore, and X.~Costa-P\'erez,
+``Overbooking network slices through yield-driven end-to-end orchestration,''
+in \emph{Proc. ACM CoNEXT}, 2018.
+
+\bibitem{bega2020ml}
+D.~Bega \textit{et al.},
+``A machine learning approach to 5G infrastructure market optimization,''
+\emph{IEEE Trans. Mobile Comput.},
+vol.~19, no.~3, 2020.
+
+\bibitem{ojijo2020}
+M.~O. Ojijo and O.~E. Falowo,
+``A survey on slice admission control strategies and optimization schemes in 5G network,''
+\emph{IEEE Access},
+vol.~8, pp.~14977--14990, 2020.
+
+\bibitem{vaswani2017}
+A.~Vaswani, N.~Shazeer, N.~Parmar, J.~Uszkoreit, L.~Jones, A.~N. Gomez, {\L}.~Kaiser, and I.~Polosukhin,
+``Attention is all you need,''
+in \emph{Proc. NeurIPS}, 2017.
+
+\bibitem{press2022}
+O.~Press, N.~A. Smith, and M.~Lewis,
+``Train short, test long: Attention with linear biases enables input length extrapolation,''
+in \emph{Proc. ICLR}, 2022.
+
+\bibitem{lacava2023}
+A.~Lacava, M.~Bordin, M.~Polese, R.~Sivaraj, T.~Zugno, F.~Cuomo, and T.~Melodia,
+``ns-O-RAN: Simulating O-RAN 5G systems in ns-3,''
+in \emph{Proc. Workshop ns-3 (WNS3)}, 2023, pp.~35--44.
+
+\bibitem{mezzavilla2018}
+M.~Mezzavilla, M.~Zhang, M.~Polese, R.~Ford, S.~Dutta, S.~Rangan, and M.~Zorzi,
+``End-to-end simulation of 5G mmWave networks,''
+\emph{IEEE Commun. Surveys Tuts.},
+vol.~20, no.~3, pp.~2237--2263, 2018.
+
+\bibitem{ts28541}
+3GPP,
+``Management and orchestration; 5G Network Resource Model (NRM); Stage 2 and stage 3,''
+TS 28.541.
+
+\end{thebibliography}
+
+\end{document}
