@@ -120,6 +120,84 @@ SliceRegistry::Init()
     m_imsiCell.clear();
     m_cellChanges = 0;
     m_cellLines.clear();
+    m_kpi.clear();
+    m_cellChangeLog.clear();
+    m_frames.clear();
+    m_lastFrame = 0;
+}
+
+uint64_t
+SliceRegistry::BeginFrame(int slice, uint32_t fragments)
+{
+    int64_t now = Simulator::Now().GetNanoSeconds();
+    uint32_t w = WindowOf(now);
+    uint64_t id = ++m_lastFrame;
+    m_frames[id] = FrameRec{slice, fragments, now, w};
+    Win(w, slice).framesSent++;
+    return id;
+}
+
+std::string
+SliceRegistry::FramesJsonLines() const
+{
+    // one line per final window with video frames, then {"summary": ...} over the whole run
+    auto pct = [](std::vector<float> v, double p) {
+        if (v.empty())
+        {
+            return 0.0;
+        }
+        std::sort(v.begin(), v.end());
+        size_t i = static_cast<size_t>(std::ceil(p / 100.0 * v.size())) - 1;
+        return static_cast<double>(v[std::min(i, v.size() - 1)]);
+    };
+    std::ostringstream o;
+    o << std::setprecision(6);
+    uint32_t last = m_closed > 10 ? m_closed - 10 : 0;
+    std::vector<std::vector<float>> all(slices.size());
+    std::vector<uint64_t> sent(slices.size(), 0), lost(slices.size(), 0);
+    std::vector<uint64_t> winTot(slices.size(), 0);
+    for (uint32_t w = 0; w < last && w < m_windows.size(); ++w)
+    {
+        bool any = false;
+        std::ostringstream line;
+        line << "{\"t_s\":" << (w + 1) * kWindowS;
+        for (size_t s = 0; s < slices.size(); ++s)
+        {
+            const SliceWindow& sw = m_windows[w][s];
+            if (sw.framesSent == 0)
+            {
+                continue;
+            }
+            double p50 = pct(sw.frameDelays, 50), p99 = pct(sw.frameDelays, 99);
+            line << ",\"" << slices[s].name << "\":{\"frames\":" << sw.framesSent
+                 << ",\"complete\":" << sw.frameDelays.size() << ",\"lost\":" << sw.framesLost
+                 << ",\"p50_ms\":" << p50 << ",\"p99_ms\":" << p99 << ",\"jitter_ms\":" << p99 - p50 << "}";
+            all[s].insert(all[s].end(), sw.frameDelays.begin(), sw.frameDelays.end());
+            sent[s] += sw.framesSent;
+            lost[s] += sw.framesLost;
+            winTot[s]++;
+            any = true;
+        }
+        if (any)
+        {
+            o << line.str() << "}\n";
+        }
+    }
+    o << "{\"summary\":{";
+    bool first = true;
+    for (size_t s = 0; s < slices.size(); ++s)
+    {
+        if (sent[s] == 0)
+        {
+            continue;
+        }
+        o << (first ? "" : ",") << "\"" << slices[s].name << "\":{\"frames\":" << sent[s]
+          << ",\"complete\":" << all[s].size() << ",\"lost\":" << lost[s] << ",\"p50_ms\":" << pct(all[s], 50)
+          << ",\"p99_ms\":" << pct(all[s], 99) << ",\"windows\":" << winTot[s] << "}";
+        first = false;
+    }
+    o << "}}\n";
+    return o.str();
 }
 
 void
@@ -150,6 +228,7 @@ SliceRegistry::SetUeCell(uint64_t imsi, uint32_t cell)
         m_ueCount[it->second][s]--;
         m_ueCount[cell][s]++;
     }
+    m_cellChangeLog.push_back({Simulator::Now().GetSeconds(), imsi, it->second, cell});
     it->second = cell;
     m_cellChanges++;
 }
@@ -248,11 +327,26 @@ SliceRegistry::Win(uint32_t w, int s)
 }
 
 void
-SliceRegistry::OnTx(uint64_t id, int slice, uint32_t bytes, uint64_t imsi)
+SliceRegistry::OnTx(uint64_t id, int slice, uint32_t bytes, uint64_t imsi, bool uplink, uint64_t frame)
 {
     int64_t now = Simulator::Now().GetNanoSeconds();
     uint32_t w = WindowOf(now);
-    m_inflight[id] = PktRec{slice, bytes, now, w};
+    PktRec rec{slice, bytes, now, w};
+    rec.imsi = imsi;
+    rec.frame = frame;
+    rec.uplink = uplink;
+    if (kpiEnabled)
+    {
+        double t = now / 1e9;
+        rec.kpi = t >= kpiStartS && t <= kpiEndS;
+        if (rec.kpi)
+        {
+            auto& k = m_kpi[{imsi, uplink}];
+            k.slice = slice;
+            k.sent++;
+        }
+    }
+    m_inflight[id] = rec;
     auto& win = Win(w, slice);
     win.offeredBits += bytes * 8.0;
     win.sentPkts++;
@@ -279,6 +373,40 @@ SliceRegistry::OnRx(uint64_t id)
     const PktRec& p = it->second;
     int64_t now = Simulator::Now().GetNanoSeconds();
     double delayMs = (now - p.txNs) / 1e6;
+    if (p.frame)
+    {
+        auto f = m_frames.find(p.frame);
+        if (f != m_frames.end() && --f->second.remaining == 0)
+        {
+            Win(f->second.txWindow, f->second.slice)
+                .frameDelays.push_back(static_cast<float>((now - f->second.txNs) / 1e6));
+            m_frames.erase(f);
+        }
+    }
+    if (kpiEnabled)
+    {
+        double t = now / 1e9;
+        auto& k = m_kpi[{p.imsi, p.uplink}];
+        k.slice = p.slice;
+        if (p.kpi)
+        {
+            k.delivered++;
+            k.hist[std::min<uint32_t>(static_cast<uint32_t>(delayMs / kKpiBinMs), kKpiBins)]++;
+        }
+        if (t >= kpiStartS)
+        {
+            k.rxBits += p.bytes * 8.0;
+            if (k.firstRxS < 0)
+            {
+                k.firstRxS = t;
+            }
+            if (k.lastRxS >= 0 && t - k.lastRxS > kpiGapS && k.gaps.size() < 5000)
+            {
+                k.gaps.emplace_back(k.lastRxS, t);
+            }
+            k.lastRxS = t;
+        }
+    }
     uint32_t bin = std::min<uint32_t>(static_cast<uint32_t>(delayMs / kHistBinMs), kHistBins);
     auto& txw = Win(p.txWindow, p.slice);
     txw.deliveredPkts++;
@@ -304,6 +432,18 @@ SliceRegistry::OnRx(uint64_t id)
 void
 SliceRegistry::FinalizeOlderThan(int64_t cutoffNs)
 {
+    for (auto f = m_frames.begin(); f != m_frames.end();)
+    {
+        if (f->second.txNs < cutoffNs)
+        {
+            Win(f->second.txWindow, f->second.slice).framesLost++;
+            f = m_frames.erase(f);
+        }
+        else
+        {
+            ++f;
+        }
+    }
     for (auto it = m_inflight.begin(); it != m_inflight.end();)
     {
         if (it->second.txNs < cutoffNs)
@@ -567,6 +707,47 @@ SliceRegistry::TotalsJson(double durationS) const
         o << "]}";
     }
     o << "}";
+    return o.str();
+}
+
+std::string
+SliceRegistry::KpiJson() const
+{
+    std::ostringstream o;
+    o << std::setprecision(10);
+    o << "{\"kpiStartS\":" << kpiStartS << ",\"kpiEndS\":" << kpiEndS << ",\"binMs\":" << kKpiBinMs
+      << ",\"overflowBin\":" << kKpiBins << ",\"gapThresholdS\":" << kpiGapS << ",\"ues\":[";
+    bool first = true;
+    for (auto& kv : m_kpi)
+    {
+        const KpiUe& k = kv.second;
+        o << (first ? "" : ",") << "{\"imsi\":" << kv.first.first << ",\"dir\":\""
+          << (kv.first.second ? "ul" : "dl") << "\",\"slice\":\""
+          << (k.slice >= 0 ? slices[k.slice].name : std::string("unclassified")) << "\",\"cellAtEnd\":"
+          << CellOfImsi(kv.first.first) << ",\"sent\":" << k.sent << ",\"delivered\":" << k.delivered
+          << ",\"rxBits\":" << k.rxBits << ",\"firstRxS\":" << k.firstRxS << ",\"lastRxS\":" << k.lastRxS
+          << ",\"hist\":{";
+        bool fh = true;
+        for (auto& h : k.hist)
+        {
+            o << (fh ? "" : ",") << "\"" << h.first << "\":" << h.second;
+            fh = false;
+        }
+        o << "},\"gaps\":[";
+        for (size_t g = 0; g < k.gaps.size(); ++g)
+        {
+            o << (g ? "," : "") << "[" << k.gaps[g].first << "," << k.gaps[g].second << "]";
+        }
+        o << "]}";
+        first = false;
+    }
+    o << "],\"cellChanges\":[";
+    for (size_t i = 0; i < m_cellChangeLog.size(); ++i)
+    {
+        const auto& c = m_cellChangeLog[i];
+        o << (i ? "," : "") << "[" << c.t << "," << c.imsi << "," << c.from << "," << c.to << "]";
+    }
+    o << "]}";
     return o.str();
 }
 

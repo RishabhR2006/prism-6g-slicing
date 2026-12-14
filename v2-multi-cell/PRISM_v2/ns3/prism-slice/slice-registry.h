@@ -61,6 +61,9 @@ struct SliceWindow
     double symAlloc = 0;             // scheduler symbols (all cells), incl. HARQ retx
     double retxSym = 0;              // of which HARQ retransmissions
     double unservedUeSlots = 0;      // UE-slots with DL data but no DL symbols
+    std::vector<float> frameDelays;  // video: generation -> last fragment received (ms), tx-indexed
+    uint64_t framesSent = 0;
+    uint64_t framesLost = 0;         // a fragment never arrived
     double bitsPerSymSum = 0;
     double bitsPerSymCnt = 0;
     double backlogBytesSum = 0;
@@ -108,8 +111,26 @@ class SliceRegistry
 
     /* traffic hooks */
     uint64_t NextPacketId() { return ++m_lastId; }
-    void OnTx(uint64_t id, int slice, uint32_t bytes, uint64_t imsi = 0);
+    void OnTx(uint64_t id, int slice, uint32_t bytes, uint64_t imsi = 0, bool uplink = false,
+              uint64_t frame = 0);
+    /* Video frames: a frame of `fragments` packets is generated now; returns its id for OnTx.
+     * Frame delay = time until the frame's last fragment arrives: the delay a video decoder sees.
+     * Frame jitter (p99 - p50 of frame delays per window) is written to frames.jsonl. */
+    uint64_t BeginFrame(int slice, uint32_t fragments);
+    std::string FramesJsonLines() const;
     void OnRx(uint64_t id);
+
+    /* Standards KPI measurement (kpi.json), per UE and direction, for the IMT-2020 / IMT-2030
+     * evaluation profiles: packets generated in [kpiStartS, kpiEndS] count for latency and
+     * reliability; bits received from kpiStartS on count for throughput. Delays are kept in
+     * 10 us bins (the slice windows use 0.25 ms bins, too coarse for 0.1-1 ms targets). */
+    bool kpiEnabled = false;
+    double kpiStartS = 1.0;
+    double kpiEndS = 1e9;
+    static constexpr double kKpiBinMs = 0.01;
+    static constexpr uint32_t kKpiBins = 5000; // 50 ms, larger delays go to the last bin
+    double kpiGapS = 0.002;                    // record reception gaps longer than this
+    std::string KpiJson() const;
 
     /* scheduler hooks (per slot, per cell) */
     void OnSlot(uint32_t cell,
@@ -145,7 +166,41 @@ class SliceRegistry
         uint32_t bytes;
         int64_t txNs;
         uint32_t txWindow;
+        uint64_t imsi = 0;
+        bool uplink = false;
+        bool kpi = false; // generated inside the KPI window
+        uint64_t frame = 0;
     };
+    struct FrameRec
+    {
+        int slice;
+        uint32_t remaining;
+        int64_t txNs;
+        uint32_t txWindow;
+    };
+    std::unordered_map<uint64_t, FrameRec> m_frames;
+    uint64_t m_lastFrame = 0;
+
+    struct KpiUe
+    {
+        int slice = -1;
+        uint64_t sent = 0;
+        uint64_t delivered = 0;
+        double rxBits = 0;
+        double firstRxS = -1;
+        double lastRxS = -1;
+        std::map<uint32_t, uint64_t> hist; // 10 us bins, sparse
+        std::vector<std::pair<double, double>> gaps;
+    };
+    std::map<std::pair<uint64_t, bool>, KpiUe> m_kpi; // (imsi, uplink)
+    struct CellChange
+    {
+        double t;
+        uint64_t imsi;
+        uint32_t from;
+        uint32_t to;
+    };
+    std::vector<CellChange> m_cellChangeLog;
 
     uint32_t WindowOf(int64_t ns) const;
     SliceWindow& Win(uint32_t w, int s);

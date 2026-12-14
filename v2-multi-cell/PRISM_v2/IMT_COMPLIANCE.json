@@ -1,0 +1,1135 @@
+{
+ "results": {
+  "5g-fr1": {
+   "up_latency_embb_dl": {
+    "value": 0.9662320000000005,
+    "detail": {
+     "n": 10000,
+     "mean_ms": 0.9662320000000005,
+     "p50_ms": 0.92,
+     "p99_ms": 1.94,
+     "p99999_ms": 2.66
+    },
+    "policy": "orch",
+    "seeds": 2
+   },
+   "up_latency_embb_ul": {
+    "value": 2.0114750000000012,
+    "detail": {
+     "n": 10000,
+     "mean_ms": 2.0114750000000012,
+     "p50_ms": 1.11,
+     "p99_ms": 47.45,
+     "p99999_ms": 50.01
+    },
+    "policy": "orch",
+    "seeds": 2
+   },
+   "up_latency_urllc_dl": {
+    "value": 0.7730426499999998,
+    "detail": {
+     "n": 200000,
+     "mean_ms": 0.7730426499999998,
+     "p50_ms": 0.78,
+     "p99_ms": 1.09,
+     "p99999_ms": 1.6400000000000001
+    },
+    "policy": "orch",
+    "seeds": 2
+   },
+   "reliability_dl": {
+    "value": 0.98136,
+    "detail": {
+     "packets": 200000,
+     "within_1ms": 196272,
+     "failures": 3728,
+     "failure_rate_upper95": 0.019147196704489385
+    },
+    "policy": "orch",
+    "seeds": 2
+   },
+   "up_latency_urllc_ul": {
+    "value": 1.3903443333333314,
+    "detail": {
+     "n": 30000,
+     "mean_ms": 1.3903443333333314,
+     "p50_ms": 1.07,
+     "p99_ms": 3.5100000000000002,
+     "p99999_ms": 50.01
+    },
+    "policy": "orch",
+    "seeds": 2
+   },
+   "reliability_ul": {
+    "value": 0.0034,
+    "detail": {
+     "packets": 30000,
+     "within_1ms": 102,
+     "failures": 29898,
+     "failure_rate_upper95": 1.0061145859140845
+    },
+    "policy": "orch",
+    "seeds": 2
+   },
+   "mobility_interruption": {
+    "value": 41.000000000000256,
+    "detail": {
+     "handovers": 180,
+     "mean_ms": 12.11607133333335,
+     "max_ms": 41.000000000000256,
+     "resolution": "gaps under 1 ms after the 1 ms probe period are not detected"
+    },
+    "policy": "orch",
+    "seeds": 2
+   },
+   "mobility_speed": {
+    "value": 120.0,
+    "detail": {
+     "runs": 2
+    },
+    "policy": "orch",
+    "seeds": 2
+   },
+   "user_rate_dl": {
+    "value": 1.904,
+    "detail": {
+     "users": 60,
+     "median_mbps": 8.456
+    },
+    "policy": "orch",
+    "seeds": 2
+   },
+   "user_se5_dl": {
+    "value": 0.01904,
+    "policy": "orch",
+    "seeds": 2
+   },
+   "avg_se_dl": {
+    "value": 0.978264,
+    "detail": {
+     "network_mbps": 293.4792
+    },
+    "policy": "orch",
+    "seeds": 2
+   },
+   "area_capacity_dl": {
+    "value": 0.0028240062353858146,
+    "detail": {
+     "area_m2_per_cell": 34641.0
+    },
+    "policy": "orch",
+    "seeds": 2
+   },
+   "reliability_load_dl": {
+    "value": 0.6642592592592592,
+    "detail": {
+     "packets": 108000,
+     "within_1ms": 71740,
+     "failure_rate_upper95": 0.33865038764644606,
+     "latency": {
+      "n": 96647,
+      "mean_ms": 3.74241637091685,
+      "p50_ms": 0.84,
+      "p99_ms": 50.01,
+      "p99999_ms": 50.01
+     }
+    },
+    "policy": "orch",
+    "seeds": 2
+   },
+   "connection_density": {
+    "value": 100000000.0,
+    "detail": {
+     "reports": 2609,
+     "delivered_frac": 0.9965504024530472,
+     "density_tested": 100000000.0,
+     "note": "traffic volume of that density; random access not simulated"
+    },
+    "policy": "orch",
+    "seeds": 2
+   },
+   "user_rate_ul": {
+    "value": 1.0528,
+    "detail": {
+     "users": 60,
+     "median_mbps": 12.3312
+    },
+    "policy": "orch",
+    "seeds": 2
+   },
+   "user_se5_ul": {
+    "value": 0.010528,
+    "policy": "orch",
+    "seeds": 2
+   },
+   "avg_se_ul": {
+    "value": 1.342544,
+    "detail": {
+     "network_mbps": 402.7632
+    },
+    "policy": "orch",
+    "seeds": 2
+   },
+   "peak_rate_dl": {
+    "value": 440.44373333333334,
+    "detail": {
+     "measured": true
+    },
+    "policy": "orch",
+    "seeds": 2
+   },
+   "peak_se_dl": {
+    "value": 4.404437333333333,
+    "policy": "orch",
+    "seeds": 2
+   },
+   "peak_rate_ul": {
+    "value": 442.4373333333333,
+    "detail": {
+     "measured": true
+    },
+    "policy": "orch",
+    "seeds": 2
+   },
+   "peak_se_ul": {
+    "value": 4.4243733333333335,
+    "policy": "orch",
+    "seeds": 2
+   },
+   "bandwidth": {
+    "value": 100,
+    "policy": "-"
+   }
+  },
+  "5g-fr2": {
+   "up_latency_embb_dl": {
+    "value": 2.952754,
+    "detail": {
+     "n": 10000,
+     "mean_ms": 2.952754,
+     "p50_ms": 3.5,
+     "p99_ms": 8.5,
+     "p99999_ms": 8.5
+    },
+    "policy": "orch",
+    "seeds": 2
+   },
+   "up_latency_embb_ul": {
+    "value": 3.982012999999986,
+    "detail": {
+     "n": 10000,
+     "mean_ms": 3.982012999999986,
+     "p50_ms": 5.32,
+     "p99_ms": 17.57,
+     "p99999_ms": 42.26
+    },
+    "policy": "orch",
+    "seeds": 2
+   },
+   "up_latency_urllc_dl": {
+    "value": 2.182738100000008,
+    "detail": {
+     "n": 200000,
+     "mean_ms": 2.182738100000008,
+     "p50_ms": 0.47000000000000003,
+     "p99_ms": 8.8,
+     "p99999_ms": 50.01
+    },
+    "policy": "orch",
+    "seeds": 2
+   },
+   "reliability_dl": {
+    "value": 0.641155,
+    "detail": {
+     "packets": 200000,
+     "within_1ms": 128231,
+     "failures": 71769,
+     "failure_rate_upper95": 0.36105345585515686
+    },
+    "policy": "orch",
+    "seeds": 2
+   },
+   "up_latency_urllc_ul": {
+    "value": 3.4247523333333585,
+    "detail": {
+     "n": 30000,
+     "mean_ms": 3.4247523333333585,
+     "p50_ms": 0.62,
+     "p99_ms": 24.48,
+     "p99999_ms": 50.01
+    },
+    "policy": "orch",
+    "seeds": 2
+   },
+   "reliability_ul": {
+    "value": 0.5270333333333334,
+    "detail": {
+     "packets": 30000,
+     "within_1ms": 15811,
+     "failures": 14189,
+     "failure_rate_upper95": 0.47953161446138876
+    },
+    "policy": "orch",
+    "seeds": 2
+   },
+   "mobility_interruption": {
+    "value": 54.98214399999968,
+    "detail": {
+     "handovers": 120,
+     "mean_ms": 18.670193733333345,
+     "max_ms": 54.98214399999968,
+     "resolution": "gaps under 1 ms after the 1 ms probe period are not detected"
+    },
+    "policy": "orch",
+    "seeds": 2
+   },
+   "mobility_speed": {
+    "value": 120.0,
+    "detail": {
+     "runs": 2
+    },
+    "policy": "orch",
+    "seeds": 2
+   },
+   "user_rate_dl": {
+    "value": 4.4912,
+    "detail": {
+     "users": 60,
+     "median_mbps": 98.0224
+    },
+    "policy": "orch",
+    "seeds": 2
+   },
+   "user_se5_dl": {
+    "value": 0.011228,
+    "policy": "orch",
+    "seeds": 2
+   },
+   "avg_se_dl": {
+    "value": 2.2133066666666665,
+    "detail": {
+     "network_mbps": 2655.968
+    },
+    "policy": "orch",
+    "seeds": 2
+   },
+   "area_capacity_dl": {
+    "value": 0.025557075911973287,
+    "detail": {
+     "area_m2_per_cell": 34641.0
+    },
+    "policy": "orch",
+    "seeds": 2
+   },
+   "reliability_load_dl": {
+    "value": 0.0,
+    "detail": {
+     "packets": 108000,
+     "within_1ms": 0,
+     "failure_rate_upper95": 1.005014834854237,
+     "latency": {
+      "n": 96404,
+      "mean_ms": 13.925459835691402,
+      "p50_ms": 11.93,
+      "p99_ms": 50.01,
+      "p99999_ms": 50.01
+     }
+    },
+    "policy": "orch",
+    "seeds": 2
+   },
+   "connection_density": {
+    "value": 100000000.0,
+    "detail": {
+     "reports": 2609,
+     "delivered_frac": 1.0,
+     "density_tested": 100000000.0,
+     "note": "traffic volume of that density; random access not simulated"
+    },
+    "policy": "orch",
+    "seeds": 2
+   },
+   "user_rate_ul": {
+    "value": 5.152,
+    "detail": {
+     "users": 60,
+     "median_mbps": 85.7024
+    },
+    "policy": "orch",
+    "seeds": 2
+   },
+   "user_se5_ul": {
+    "value": 0.01288,
+    "policy": "orch",
+    "seeds": 2
+   },
+   "avg_se_ul": {
+    "value": 2.1952186666666664,
+    "detail": {
+     "network_mbps": 2634.2624
+    },
+    "policy": "orch",
+    "seeds": 2
+   },
+   "peak_rate_dl": {
+    "value": 1768.3232,
+    "detail": {
+     "measured": true
+    },
+    "policy": "orch",
+    "seeds": 2
+   },
+   "peak_se_dl": {
+    "value": 4.420808,
+    "policy": "orch",
+    "seeds": 2
+   },
+   "peak_rate_ul": {
+    "value": 1751.5306666666668,
+    "detail": {
+     "measured": true
+    },
+    "policy": "orch",
+    "seeds": 2
+   },
+   "peak_se_ul": {
+    "value": 4.378826666666667,
+    "policy": "orch",
+    "seeds": 2
+   },
+   "bandwidth": {
+    "value": 400,
+    "policy": "-"
+   }
+  },
+  "6g-fr3": {
+   "up_latency_embb_dl": {
+    "value": 0.663811,
+    "detail": {
+     "n": 10000,
+     "mean_ms": 0.663811,
+     "p50_ms": 0.51,
+     "p99_ms": 3.5,
+     "p99999_ms": 4.5
+    },
+    "policy": "orch",
+    "seeds": 2
+   },
+   "up_latency_embb_ul": {
+    "value": 1.4364210000000004,
+    "detail": {
+     "n": 10000,
+     "mean_ms": 1.4364210000000004,
+     "p50_ms": 0.5700000000000001,
+     "p99_ms": 13.08,
+     "p99999_ms": 26.97
+    },
+    "policy": "orch",
+    "seeds": 2
+   },
+   "up_latency_urllc_dl": {
+    "value": 0.4541820499999999,
+    "detail": {
+     "n": 200000,
+     "mean_ms": 0.4541820499999999,
+     "p50_ms": 0.42,
+     "p99_ms": 0.86,
+     "p99999_ms": 5.8
+    },
+    "policy": "orch",
+    "seeds": 2
+   },
+   "reliability_dl": {
+    "value": 0.993415,
+    "detail": {
+     "packets": 200000,
+     "within_1ms": 198683,
+     "failures": 1317,
+     "failure_rate_upper95": 0.0068884893182762155
+    },
+    "policy": "orch",
+    "seeds": 2
+   },
+   "up_latency_urllc_ul": {
+    "value": 1.4098776666666635,
+    "detail": {
+     "n": 30000,
+     "mean_ms": 1.4098776666666635,
+     "p50_ms": 0.6,
+     "p99_ms": 17.56,
+     "p99999_ms": 50.01
+    },
+    "policy": "orch",
+    "seeds": 2
+   },
+   "reliability_ul": {
+    "value": 0.8361333333333333,
+    "detail": {
+     "packets": 30000,
+     "within_1ms": 25084,
+     "failures": 4916,
+     "failure_rate_upper95": 0.1677445948926888
+    },
+    "policy": "orch",
+    "seeds": 2
+   },
+   "mobility_interruption": {
+    "value": 63.49107200000003,
+    "detail": {
+     "handovers": 131,
+     "mean_ms": 21.09603328244273,
+     "max_ms": 63.49107200000003,
+     "resolution": "gaps under 1 ms after the 1 ms probe period are not detected"
+    },
+    "policy": "orch",
+    "seeds": 2
+   },
+   "mobility_speed": {
+    "value": 120.0,
+    "detail": {
+     "runs": 2
+    },
+    "policy": "orch",
+    "seeds": 2
+   },
+   "user_rate_dl": {
+    "value": 23.2624,
+    "detail": {
+     "users": 60,
+     "median_mbps": 69.72
+    },
+    "policy": "orch",
+    "seeds": 2
+   },
+   "user_se5_dl": {
+    "value": 0.058156,
+    "policy": "orch",
+    "seeds": 2
+   },
+   "avg_se_dl": {
+    "value": 1.768578,
+    "detail": {
+     "network_mbps": 2122.2936
+    },
+    "policy": "orch",
+    "seeds": 2
+   },
+   "area_capacity_dl": {
+    "value": 0.020421789209318437,
+    "detail": {
+     "area_m2_per_cell": 34641.0
+    },
+    "policy": "orch",
+    "seeds": 2
+   },
+   "reliability_load_dl": {
+    "value": 0.0,
+    "detail": {
+     "packets": 108000,
+     "within_1ms": 0,
+     "failure_rate_upper95": 1.005014834854237,
+     "latency": {
+      "n": 97610,
+      "mean_ms": 13.364886794385887,
+      "p50_ms": 11.94,
+      "p99_ms": 35.39,
+      "p99999_ms": 50.01
+     }
+    },
+    "policy": "orch",
+    "seeds": 2
+   },
+   "connection_density": {
+    "value": 100000000.0,
+    "detail": {
+     "reports": 2609,
+     "delivered_frac": 0.9961671138367191,
+     "density_tested": 100000000.0,
+     "note": "traffic volume of that density; random access not simulated"
+    },
+    "policy": "orch",
+    "seeds": 2
+   },
+   "user_rate_ul": {
+    "value": 10.8528,
+    "detail": {
+     "users": 60,
+     "median_mbps": 88.8384
+    },
+    "policy": "orch",
+    "seeds": 2
+   },
+   "user_se5_ul": {
+    "value": 0.027132,
+    "policy": "orch",
+    "seeds": 2
+   },
+   "avg_se_ul": {
+    "value": 2.1758006666666674,
+    "detail": {
+     "network_mbps": 2610.9608000000003
+    },
+    "policy": "orch",
+    "seeds": 2
+   },
+   "peak_rate_dl": {
+    "value": 1768.3232,
+    "detail": {
+     "measured": true
+    },
+    "policy": "orch",
+    "seeds": 2
+   },
+   "peak_se_dl": {
+    "value": 4.420808,
+    "policy": "orch",
+    "seeds": 2
+   },
+   "peak_rate_ul": {
+    "value": 1742.5706666666667,
+    "detail": {
+     "measured": true
+    },
+    "policy": "orch",
+    "seeds": 2
+   },
+   "peak_se_ul": {
+    "value": 4.356426666666667,
+    "policy": "orch",
+    "seeds": 2
+   },
+   "bandwidth": {
+    "value": 400,
+    "policy": "-"
+   }
+  }
+ },
+ "by_policy": {
+  "5g-fr1|orch": {
+   "user_rate_dl": {
+    "value": 1.904,
+    "detail": {
+     "users": 60,
+     "median_mbps": 8.456
+    }
+   },
+   "user_se5_dl": {
+    "value": 0.01904
+   },
+   "avg_se_dl": {
+    "value": 0.978264,
+    "detail": {
+     "network_mbps": 293.4792
+    }
+   },
+   "area_capacity_dl": {
+    "value": 0.0028240062353858146,
+    "detail": {
+     "area_m2_per_cell": 34641.0
+    }
+   },
+   "reliability_load_dl": {
+    "value": 0.6642592592592592,
+    "detail": {
+     "packets": 108000,
+     "within_1ms": 71740,
+     "failure_rate_upper95": 0.33865038764644606,
+     "latency": {
+      "n": 96647,
+      "mean_ms": 3.74241637091685,
+      "p50_ms": 0.84,
+      "p99_ms": 50.01,
+      "p99999_ms": 50.01
+     }
+    }
+   },
+   "connection_density": {
+    "value": 100000000.0,
+    "detail": {
+     "reports": 2609,
+     "delivered_frac": 0.9965504024530472,
+     "density_tested": 100000000.0,
+     "note": "traffic volume of that density; random access not simulated"
+    }
+   },
+   "user_rate_ul": {
+    "value": 1.0528,
+    "detail": {
+     "users": 60,
+     "median_mbps": 12.3312
+    }
+   },
+   "user_se5_ul": {
+    "value": 0.010528
+   },
+   "avg_se_ul": {
+    "value": 1.342544,
+    "detail": {
+     "network_mbps": 402.7632
+    }
+   }
+  },
+  "5g-fr1|shared": {
+   "user_rate_dl": {
+    "value": 3.7408,
+    "detail": {
+     "users": 60,
+     "median_mbps": 12.2976
+    }
+   },
+   "user_se5_dl": {
+    "value": 0.037408
+   },
+   "avg_se_dl": {
+    "value": 1.27008,
+    "detail": {
+     "network_mbps": 381.024
+    }
+   },
+   "area_capacity_dl": {
+    "value": 0.003666406858924396,
+    "detail": {
+     "area_m2_per_cell": 34641.0
+    }
+   },
+   "reliability_load_dl": {
+    "value": 0.37355555555555553,
+    "detail": {
+     "packets": 108000,
+     "within_1ms": 40344,
+     "failure_rate_upper95": 0.6304155288627099,
+     "latency": {
+      "n": 106981,
+      "mean_ms": 6.717690103850242,
+      "p50_ms": 1.1,
+      "p99_ms": 50.01,
+      "p99999_ms": 50.01
+     }
+    }
+   },
+   "connection_density": {
+    "value": 100000000.0,
+    "detail": {
+     "reports": 2609,
+     "delivered_frac": 0.9988501341510158,
+     "density_tested": 100000000.0,
+     "note": "traffic volume of that density; random access not simulated"
+    }
+   }
+  },
+  "5g-fr2|orch": {
+   "user_rate_dl": {
+    "value": 4.4912,
+    "detail": {
+     "users": 60,
+     "median_mbps": 98.0224
+    }
+   },
+   "user_se5_dl": {
+    "value": 0.011228
+   },
+   "avg_se_dl": {
+    "value": 2.2133066666666665,
+    "detail": {
+     "network_mbps": 2655.968
+    }
+   },
+   "area_capacity_dl": {
+    "value": 0.025557075911973287,
+    "detail": {
+     "area_m2_per_cell": 34641.0
+    }
+   },
+   "reliability_load_dl": {
+    "value": 0.0,
+    "detail": {
+     "packets": 108000,
+     "within_1ms": 0,
+     "failure_rate_upper95": 1.005014834854237,
+     "latency": {
+      "n": 96404,
+      "mean_ms": 13.925459835691402,
+      "p50_ms": 11.93,
+      "p99_ms": 50.01,
+      "p99999_ms": 50.01
+     }
+    }
+   },
+   "connection_density": {
+    "value": 100000000.0,
+    "detail": {
+     "reports": 2609,
+     "delivered_frac": 1.0,
+     "density_tested": 100000000.0,
+     "note": "traffic volume of that density; random access not simulated"
+    }
+   },
+   "user_rate_ul": {
+    "value": 5.152,
+    "detail": {
+     "users": 60,
+     "median_mbps": 85.7024
+    }
+   },
+   "user_se5_ul": {
+    "value": 0.01288
+   },
+   "avg_se_ul": {
+    "value": 2.1952186666666664,
+    "detail": {
+     "network_mbps": 2634.2624
+    }
+   }
+  },
+  "5g-fr2|shared": {
+   "user_rate_dl": {
+    "value": 3.0912,
+    "detail": {
+     "users": 60,
+     "median_mbps": 98.2688
+    }
+   },
+   "user_se5_dl": {
+    "value": 0.007728
+   },
+   "avg_se_dl": {
+    "value": 2.4363966666666665,
+    "detail": {
+     "network_mbps": 2923.676
+    }
+   },
+   "area_capacity_dl": {
+    "value": 0.02813309854411439,
+    "detail": {
+     "area_m2_per_cell": 34641.0
+    }
+   },
+   "reliability_load_dl": {
+    "value": 0.0,
+    "detail": {
+     "packets": 108000,
+     "within_1ms": 0,
+     "failure_rate_upper95": 1.005014834854237,
+     "latency": {
+      "n": 95890,
+      "mean_ms": 13.936017937219795,
+      "p50_ms": 11.99,
+      "p99_ms": 49.64,
+      "p99999_ms": 50.01
+     }
+    }
+   },
+   "connection_density": {
+    "value": 100000000.0,
+    "detail": {
+     "reports": 2609,
+     "delivered_frac": 0.9996167113836719,
+     "density_tested": 100000000.0,
+     "note": "traffic volume of that density; random access not simulated"
+    }
+   }
+  },
+  "6g-fr3|orch": {
+   "user_rate_dl": {
+    "value": 23.2624,
+    "detail": {
+     "users": 60,
+     "median_mbps": 69.72
+    }
+   },
+   "user_se5_dl": {
+    "value": 0.058156
+   },
+   "avg_se_dl": {
+    "value": 1.768578,
+    "detail": {
+     "network_mbps": 2122.2936
+    }
+   },
+   "area_capacity_dl": {
+    "value": 0.020421789209318437,
+    "detail": {
+     "area_m2_per_cell": 34641.0
+    }
+   },
+   "reliability_load_dl": {
+    "value": 0.0,
+    "detail": {
+     "packets": 108000,
+     "within_1ms": 0,
+     "failure_rate_upper95": 1.005014834854237,
+     "latency": {
+      "n": 97610,
+      "mean_ms": 13.364886794385887,
+      "p50_ms": 11.94,
+      "p99_ms": 35.39,
+      "p99999_ms": 50.01
+     }
+    }
+   },
+   "connection_density": {
+    "value": 100000000.0,
+    "detail": {
+     "reports": 2609,
+     "delivered_frac": 0.9961671138367191,
+     "density_tested": 100000000.0,
+     "note": "traffic volume of that density; random access not simulated"
+    }
+   },
+   "user_rate_ul": {
+    "value": 10.8528,
+    "detail": {
+     "users": 60,
+     "median_mbps": 88.8384
+    }
+   },
+   "user_se5_ul": {
+    "value": 0.027132
+   },
+   "avg_se_ul": {
+    "value": 2.1758006666666674,
+    "detail": {
+     "network_mbps": 2610.9608000000003
+    }
+   }
+  },
+  "6g-fr3|shared": {
+   "user_rate_dl": {
+    "value": 15.0192,
+    "detail": {
+     "users": 60,
+     "median_mbps": 70.392
+    }
+   },
+   "user_se5_dl": {
+    "value": 0.037548
+   },
+   "avg_se_dl": {
+    "value": 1.7504293333333332,
+    "detail": {
+     "network_mbps": 2100.5152
+    }
+   },
+   "area_capacity_dl": {
+    "value": 0.020212226359901077,
+    "detail": {
+     "area_m2_per_cell": 34641.0
+    }
+   },
+   "reliability_load_dl": {
+    "value": 0.0,
+    "detail": {
+     "packets": 108000,
+     "within_1ms": 0,
+     "failure_rate_upper95": 1.005014834854237,
+     "latency": {
+      "n": 97728,
+      "mean_ms": 15.98464390962664,
+      "p50_ms": 12.06,
+      "p99_ms": 50.01,
+      "p99999_ms": 50.01
+     }
+    }
+   },
+   "connection_density": {
+    "value": 100000000.0,
+    "detail": {
+     "reports": 2609,
+     "delivered_frac": 1.0,
+     "density_tested": 100000000.0,
+     "note": "traffic volume of that density; random access not simulated"
+    }
+   }
+  }
+ },
+ "requirements_imt2020": {
+  "peak_rate_dl": [
+   "Peak data rate, DL",
+   20000.0,
+   "Mbit/s",
+   ">="
+  ],
+  "peak_rate_ul": [
+   "Peak data rate, UL",
+   10000.0,
+   "Mbit/s",
+   ">="
+  ],
+  "peak_se_dl": [
+   "Peak spectral efficiency, DL",
+   30.0,
+   "bit/s/Hz",
+   ">="
+  ],
+  "peak_se_ul": [
+   "Peak spectral efficiency, UL",
+   15.0,
+   "bit/s/Hz",
+   ">="
+  ],
+  "user_rate_dl": [
+   "User experienced data rate (5th pct), DL",
+   100.0,
+   "Mbit/s",
+   ">="
+  ],
+  "user_rate_ul": [
+   "User experienced data rate (5th pct), UL",
+   50.0,
+   "Mbit/s",
+   ">="
+  ],
+  "user_se5_dl": [
+   "5th percentile user spectral efficiency, DL",
+   0.225,
+   "bit/s/Hz",
+   ">="
+  ],
+  "user_se5_ul": [
+   "5th percentile user spectral efficiency, UL",
+   0.15,
+   "bit/s/Hz",
+   ">="
+  ],
+  "avg_se_dl": [
+   "Average spectral efficiency, DL",
+   7.8,
+   "bit/s/Hz/TRxP",
+   ">="
+  ],
+  "avg_se_ul": [
+   "Average spectral efficiency, UL",
+   5.4,
+   "bit/s/Hz/TRxP",
+   ">="
+  ],
+  "area_capacity_dl": [
+   "Area traffic capacity, DL",
+   10.0,
+   "Mbit/s/m2",
+   ">="
+  ],
+  "up_latency_embb_dl": [
+   "User plane latency eMBB, DL (mean, unloaded)",
+   4.0,
+   "ms",
+   "<="
+  ],
+  "up_latency_embb_ul": [
+   "User plane latency eMBB, UL (mean, unloaded)",
+   4.0,
+   "ms",
+   "<="
+  ],
+  "up_latency_urllc_dl": [
+   "User plane latency URLLC, DL (mean, unloaded)",
+   1.0,
+   "ms",
+   "<="
+  ],
+  "up_latency_urllc_ul": [
+   "User plane latency URLLC, UL (mean, unloaded)",
+   1.0,
+   "ms",
+   "<="
+  ],
+  "cp_latency": [
+   "Control plane latency (idle to active)",
+   20.0,
+   "ms",
+   "<="
+  ],
+  "reliability_dl": [
+   "Reliability: 32 B within 1 ms, DL",
+   0.99999,
+   "success prob.",
+   ">="
+  ],
+  "reliability_ul": [
+   "Reliability: 32 B within 1 ms, UL",
+   0.99999,
+   "success prob.",
+   ">="
+  ],
+  "reliability_load_dl": [
+   "Reliability under full eMBB load, DL",
+   0.99999,
+   "success prob.",
+   ">="
+  ],
+  "connection_density": [
+   "Connection density",
+   1000000.0,
+   "devices/km2",
+   ">="
+  ],
+  "mobility_interruption": [
+   "Mobility interruption time",
+   0.0,
+   "ms",
+   "<="
+  ],
+  "mobility_speed": [
+   "Mobility (highest speed tested)",
+   500.0,
+   "km/h",
+   ">="
+  ],
+  "bandwidth": [
+   "Bandwidth",
+   100.0,
+   "MHz",
+   ">="
+  ]
+ },
+ "targets_imt2030_m2160": {
+  "peak_rate_dl": [
+   50000.0,
+   200000.0
+  ],
+  "user_rate_dl": [
+   300.0,
+   500.0
+  ],
+  "avg_se_dl": [
+   11.7,
+   23.4
+  ],
+  "user_se5_dl": [
+   0.3375,
+   0.675
+  ],
+  "area_capacity_dl": [
+   30.0,
+   50.0
+  ],
+  "connection_density": [
+   1000000.0,
+   100000000.0
+  ],
+  "up_latency_urllc_dl": [
+   1.0,
+   0.1
+  ],
+  "up_latency_urllc_ul": [
+   1.0,
+   0.1
+  ],
+  "reliability_dl": [
+   0.99999,
+   0.9999999
+  ],
+  "reliability_ul": [
+   0.99999,
+   0.9999999
+  ],
+  "reliability_load_dl": [
+   0.99999,
+   0.9999999
+  ],
+  "mobility_speed": [
+   500.0,
+   1000.0
+  ]
+ }
+}

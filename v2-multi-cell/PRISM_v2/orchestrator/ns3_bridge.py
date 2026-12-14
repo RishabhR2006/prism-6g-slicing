@@ -17,6 +17,7 @@ Runs inside WSL (needs only the Python standard library):
     python3 ns3_bridge.py --policy orch --scenario in_contract --seed 1 --cells 3 --out <dir>
 """
 import argparse
+import collections
 import json
 import os
 import subprocess
@@ -59,6 +60,19 @@ def carrier_for(numerology=2, bandwidth_mhz=100):
     c.update({"bandwidth_mhz": bandwidth_mhz, "scs_khz": scs_khz, "slot_ms": 1.0 / 2 ** numerology,
               "re_per_prb_slot": n_rb * 12})
     return c
+
+
+# --radioProfile of the ns-3 scenario -> (numerology, bandwidth MHz); must match prism-slice-5g.cc
+RADIO_PROFILES = {"v1": (2, 100), "5g-fr1": (2, 100), "5g-fr2": (3, 400), "6g-fr3": (3, 400)}
+
+
+def _arg(extra, name):
+    """Last value of --name=value in the extra ns-3 arguments (ns-3's CommandLine: last one wins)."""
+    val = None
+    for a in extra:
+        if a.startswith(f"--{name}="):
+            val = a.split("=", 1)[1]
+    return val
 
 
 def configure_carrier(carrier=None):
@@ -129,13 +143,39 @@ def full_lifecycle_events(specs):
             (47.0, deactivate("eMBB-1")), (47.5, deallocate("eMBB-1"))]
 
 
-LIFECYCLES = {"scenario": lifecycle_events, "full": full_lifecycle_events}
+def autonomous_events(specs):
+    """The scenario without the tenant's teardown requests: tenant C's traffic ends at 100 s and the
+    autonomy agent (autonomy.py) has to detect the idle slice and tear it down on its own."""
+    return [e for e in lifecycle_events(specs) if e[0] < EMBB2_WINDOW[1]]
+
+
+FLASH_REQUEST_S = 50.0   # inside the eMBB-1 flash crowd (ramp 40-55 s, peak until 70 s)
+
+
+def flash_admission_events(specs):
+    """Tenant C asks for its slice during the eMBB-1 flash crowd instead of before it. Its contracted
+    guarantee still fits (R6 accepts), but the running slices' forecast demand leaves no room, so
+    predictive admission (R6b) - or the anomaly guard R6c - decides the request."""
+    ev = [e for e in lifecycle_events(specs) if e[0] != EMBB2_WINDOW[0]]
+
+    def add_tenant_c(o, t):
+        if o.allocate_nsi(specs["eMBB-2"], t):
+            o.activate_nsi("eMBB-2", t)
+
+    return sorted(ev + [(FLASH_REQUEST_S, add_tenant_c)], key=lambda e: e[0])
+
+
+LIFECYCLES = {"scenario": lifecycle_events, "full": full_lifecycle_events,
+              "autonomous": autonomous_events, "flash_admission": flash_admission_events}
 
 
 def control_loop(kpi_path, ctrl_path, orch, specs, log, lifecycle="scenario", monitor=None,
-                 event_scale=1.0):
+                 event_scale=1.0, agent=None, lag_periods=0):
+    """lag_periods > 0: each quota set reaches the RAN `lag_periods` control periods after it was
+    computed (E2/O1 reconfiguration delay); the ACTIVE list is applied at once."""
     events = sorted(scale_events(LIFECYCLES[lifecycle](specs), event_scale), key=lambda e: e[0])
     li = 0
+    pending = collections.deque()
     with open(kpi_path, "r") as kin, open(ctrl_path, "w") as cout:
         for line in kin:
             msg = json.loads(line)
@@ -151,25 +191,32 @@ def control_loop(kpi_path, ctrl_path, orch, specs, log, lifecycle="scenario", mo
                 # multi-cell: one quota set per cell
                 per_cell = orch.control_step(t, kpis, cells) if kpis else [{} for _ in cells]
                 active = sorted(orch.active().keys())
-                reply = "ACTIVE " + ",".join(active) + " QUOTA " + " ".join(
+                quota_part = " ".join(
                     f"CQ {i} " + " ".join(f"{n}={q:.6f}" for n, q in qc.items())
                     for i, qc in enumerate(per_cell))
                 log.append({"t": t, "quotas_per_cell": per_cell, "active": active})
             else:
                 quotas = orch.control_step(t, kpis) if kpis else {}
                 active = sorted(orch.active().keys())
-                reply = "ACTIVE " + ",".join(active) + " QUOTA " + " ".join(
-                    f"{n}={q:.6f}" for n, q in quotas.items())
+                quota_part = " ".join(f"{n}={q:.6f}" for n, q in quotas.items())
                 log.append({"t": t, "quotas": quotas, "active": active})
-            cout.write(reply + "\n")
+            pending.append(quota_part)
+            while len(pending) > lag_periods + 1:
+                pending.popleft()
+            cout.write("ACTIVE " + ",".join(active) + " QUOTA " + pending[0] + "\n")
             cout.flush()
+            alarms = []
             if monitor is not None and kpis:
-                # anomaly monitor (v2): watches the active slices' network KPIs, never changes quotas
-                monitor.update(t, {n: kpis[n] for n in active if n in kpis})
+                # anomaly monitor: watches the active slices' network KPIs
+                alarms = monitor.update(t, {n: kpis[n] for n in active if n in kpis})
+            if agent is not None:
+                # v2.1 closed loop: alarms act on margins/admission; idle slices are torn down
+                agent.on_alarms(t, alarms)
+                agent.observe(t, kpis, cells)
 
 
 def run(policy, scenario, seed, out_dir, sim_time=120.0, predictive=True, extra=None, lifecycle="scenario",
-        score_against=None, cells=1, numerology=2, event_scale=1.0):
+        score_against=None, cells=1, numerology=2, event_scale=1.0, autonomy=False, lag_ms=0.0):
     """policy: shared | static | priority | orch | orch_reactive (orchestrator without forecast) |
     orch_v1 (v1 controller: v1 forecasters, v1 RLC buffer). cells > 1 = v2 multi-cell network."""
     os.makedirs(out_dir, exist_ok=True)
@@ -182,9 +229,20 @@ def run(policy, scenario, seed, out_dir, sim_time=120.0, predictive=True, extra=
         policy = "orch"
         forecaster_file = V1_FORECASTERS
         extra = extra + [f"--bufferKb={V1_BUFFER_KB}"]   # later value wins in ns-3's CommandLine
+    profile = _arg(extra, "radioProfile")
+    bandwidth_mhz = 100
+    if profile is not None:
+        if profile not in RADIO_PROFILES:
+            raise ValueError(f"unknown --radioProfile {profile}")
+        numerology, bandwidth_mhz = RADIO_PROFILES[profile]
+    if _arg(extra, "numerology") is not None:
+        numerology = int(_arg(extra, "numerology"))
+    if _arg(extra, "bandwidth") is not None:
+        bandwidth_mhz = float(_arg(extra, "bandwidth")) / 1e6
     args = [binary, f"--policy={policy}", f"--scenario={scenario}", f"--simTime={sim_time}",
             f"--outDir={out_dir}", f"--RngRun={seed}", f"--nCells={cells}",
-            f"--numerology={numerology}", f"--eventScale={event_scale}"] + extra
+            f"--numerology={numerology}", f"--eventScale={event_scale}"] + [
+                a for a in extra if not a.startswith("--numerology=")]
     t0 = time.time()
     stderr_path = os.path.join(out_dir, "ns3_stderr.txt")
     if policy != "orch":
@@ -192,7 +250,7 @@ def run(policy, scenario, seed, out_dir, sim_time=120.0, predictive=True, extra=
             rc = subprocess.call(args, stdout=subprocess.DEVNULL, stderr=err, cwd=out_dir)
         return {"rc": rc, "wall_s": time.time() - t0}
 
-    carrier = carrier_for(numerology)
+    carrier = carrier_for(numerology, bandwidth_mhz)
     configure_carrier(carrier)
     from orchestrator import SliceOrchestrator
     specs = slice_profiles.catalogue()
@@ -203,8 +261,15 @@ def run(policy, scenario, seed, out_dir, sim_time=120.0, predictive=True, extra=
         orch = MultiCellOrchestrator(cells, **kw)
     else:
         orch = SliceOrchestrator(**kw)
+    from ts28531 import ProvisioningMnS
+    orch = ProvisioningMnS(orch)   # TS 28.531 provisioning + TS 28.541 managed objects around the engine
     from anomaly_monitor import AnomalyMonitor
     monitor = AnomalyMonitor()
+    agent = None
+    if autonomy:
+        from autonomy import AutonomyAgent
+        agent = AutonomyAgent(orch)
+    lag_periods = int(round(lag_ms / 100.0))
     tmp = tempfile.mkdtemp(prefix="prism_fifo_")
     kpi_path, ctrl_path = os.path.join(tmp, "kpi"), os.path.join(tmp, "ctrl")
     os.mkfifo(kpi_path)
@@ -215,7 +280,7 @@ def run(policy, scenario, seed, out_dir, sim_time=120.0, predictive=True, extra=
         proc = subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=err, cwd=out_dir)
         try:
             control_loop(kpi_path, ctrl_path, orch, specs, ctrl_log, lifecycle, monitor=monitor,
-                         event_scale=event_scale)
+                         event_scale=event_scale, agent=agent, lag_periods=lag_periods)
         finally:
             rc = proc.wait()
     os.remove(kpi_path)
@@ -249,6 +314,9 @@ def run(policy, scenario, seed, out_dir, sim_time=120.0, predictive=True, extra=
                       "examples": orch.audit_violations[:10]},
             "admission": {n: s.spec.guaranteed_prb() for n, s in orch.slices.items()},
             "anomalies": monitor.report(),
+            "actuation_lag_ms": lag_periods * 100.0,
+            "autonomy": agent.report() if agent else None,
+            "ts28531": orch.report(),
             "control": ctrl_log,
         }, f)
     return {"rc": rc, "wall_s": time.time() - t0}
@@ -271,12 +339,16 @@ def main():
     ap.add_argument("--lifecycle", default="scenario", choices=sorted(LIFECYCLES),
                     help="scenario = 120 s multi-tenant timeline; full = create/scale/teardown of every "
                          "slice type (use --simTime 48)")
+    ap.add_argument("--autonomy", action="store_true",
+                    help="v2.1 closed loop: anomaly alarms act on margins/admission, idle slices torn down")
+    ap.add_argument("--actuationLagMs", type=float, default=0.0,
+                    help="delay before a quota set reaches the RAN (multiple of the 100 ms period)")
     ap.add_argument("--out", required=True)
     ap.add_argument("extra", nargs="*", help="extra ns-3 arguments, e.g. --cellRadius=150")
     a = ap.parse_args()
     r = run(a.policy, a.scenario, a.seed, a.out, a.simTime, predictive=not a.reactive, extra=a.extra,
             lifecycle=a.lifecycle, score_against=a.scoreAgainst, cells=a.cells, numerology=a.numerology,
-            event_scale=a.eventScale)
+            event_scale=a.eventScale, autonomy=a.autonomy, lag_ms=a.actuationLagMs)
     print(json.dumps(r))
     sys.exit(r["rc"])
 

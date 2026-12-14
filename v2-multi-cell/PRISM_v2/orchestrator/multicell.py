@@ -73,8 +73,10 @@ class MultiCellOrchestrator:
         tot = {k: sum(d[k] for d in per_cell) for k in ("committed", "need", "limit", "projected")}
         static_ok = tot["committed"] + tot["need"] <= tot["limit"]
         predictive_ok = tot["projected"] + tot["need"] <= tot["limit"]
-        ok = static_ok and (predictive_ok or not self.predictive)
-        return dict(tot, static_ok=static_ok, predictive_ok=predictive_ok, ok=ok, per_cell=per_cell)
+        guard = any(d.get("guard") for d in per_cell)   # R6c, set network-wide by autonomy.py
+        ok = static_ok and (predictive_ok or not (self.predictive or guard))
+        return dict(tot, static_ok=static_ok, predictive_ok=predictive_ok, guard=guard, ok=ok,
+                    per_cell=per_cell)
 
     def allocate_nsi(self, spec, t_s):
         net = self.admission_decision(spec)
@@ -86,6 +88,9 @@ class MultiCellOrchestrator:
             why = "contracted guarantees do not fit the network (R6)"
         elif not net["predictive_ok"] and self.predictive:
             why = "forecast demand of running slices leaves no room in the network (R6b)"
+        elif not net["predictive_ok"] and net["guard"]:
+            why = ("admission guard during a confirmed demand anomaly; forecast demand leaves no room "
+                   f"(R6c: {self.cells[0].admission_guard['reason']})")
         else:
             why = ""
         e = {"t_s": round(t_s, 3), "operation": "allocateNsi", "slice": spec.name,
@@ -113,19 +118,19 @@ class MultiCellOrchestrator:
         self.events.append(e)
         return ok
 
-    def _broadcast(self, op, name, t_s):
+    def _broadcast(self, op, name, t_s, **kw):
         for c in self.cells:
-            getattr(c, op)(name, t_s)
+            getattr(c, op)(name, t_s, **kw)
         self.events.append(dict(self.cells[0].events[-1], note="applied in every cell"))
 
     def activate_nsi(self, name, t_s):
         self._broadcast("activate_nsi", name, t_s)
 
-    def deactivate_nsi(self, name, t_s):
-        self._broadcast("deactivate_nsi", name, t_s)
+    def deactivate_nsi(self, name, t_s, **kw):
+        self._broadcast("deactivate_nsi", name, t_s, **kw)
 
-    def deallocate_nsi(self, name, t_s):
-        self._broadcast("deallocate_nsi", name, t_s)
+    def deallocate_nsi(self, name, t_s, **kw):
+        self._broadcast("deallocate_nsi", name, t_s, **kw)
 
     # ── control ──────────────────────────────────────────────────────────
     @staticmethod

@@ -8,6 +8,23 @@
  * to the closest gNB and hand over between NR cells (ns-3 Threshold mode, `hoSinrDiff`).
  * Slice contracts are network-wide: v1 per-cell GBR x nCells.
  * --numerology=3 (120 kHz SCS, 0.125 ms slots) is an optional 6G-style short-slot profile.
+ * --radioProfile selects a standards-aligned carrier (defaults below; explicit options still win):
+ *   v1      n78 3.5 GHz, 100 MHz, numerology 2, 64-QAM MCS table (the v1/v2 campaign carrier)
+ *   5g-fr1  n78 3.5 GHz, 100 MHz, numerology 2, 256-QAM MCS table (TS 38.214 table 2)
+ *   5g-fr2  n257 28 GHz, 400 MHz (largest NR FR2 channel), numerology 3, 256-QAM, ISD 200 m
+ *           dense-urban micro layer (ITU-R M.2412 style)
+ *   6g-fr3  7 GHz, 400 MHz DL channel (3GPP Rel-20 6G study assumptions: ~7 GHz, up to 400 MHz
+ *           per DL channel), numerology 3 (assumption: 6G numerology is still under study),
+ *           256-QAM. A study-phase profile, not a 6G specification.
+ * --traffic selects the workload: scenario (the 120 s slicing scenario) or one of the KPI
+ * profiles used for the IMT-2020 / IMT-2030 evaluation (kpi.json):
+ *   kpi-latency  unloaded: URLLC controllers + 32 B probes every 1 ms, DL and UL
+ *                (user-plane latency, reliability, mobility interruption)
+ *   kpi-load     full-buffer eMBB (--kpiEmbbUes per cell, --direction dl|ul) next to URLLC
+ *                controllers and mMTC reports at --mmtcDensityPerKm2 (5th-percentile user rate,
+ *                spectral efficiency, area traffic capacity, URLLC under load, connection density)
+ *   kpi-peak     one full-buffer eMBB UE 20 m from each gNB (peak data rate, peak SE)
+ * --ueSpeedKmh moves the eMBB-1 UEs (random walk) for the mobility KPIs.
  * --eventScale compresses the scenario's event times (tenant C, flash crowd, IoT storm, URLLC
  * burst) by that factor, so a short run still exercises every event. It is a ROBUSTNESS TEST
  * setting - results of a compressed run are not comparable with the 120 s scenario.
@@ -221,6 +238,22 @@ InitialControl()
     }
 }
 
+std::string
+ArgValue(int argc, char* argv[], const std::string& name, const std::string& def)
+{
+    std::string key = "--" + name + "=";
+    std::string val = def;
+    for (int i = 1; i < argc; ++i)
+    {
+        std::string a = argv[i];
+        if (a.rfind(key, 0) == 0)
+        {
+            val = a.substr(key.size()); // the last occurrence wins, as in ns-3's CommandLine
+        }
+    }
+    return val;
+}
+
 Vector
 RandomInDisc(Ptr<UniformRandomVariable> u, Vector c, double rMin, double rMax, double z)
 {
@@ -314,6 +347,45 @@ main(int argc, char* argv[])
     // --endcSwitchBack (Threshold / NoAuto), which keeps single-cell runs byte-identical to v1.
     std::string handoverMode = "";
 
+    // ── standards profiles (see the header comment) ──
+    std::string radioProfile = ArgValue(argc, argv, "radioProfile", "v1");
+    std::string traffic = "scenario";
+    uint32_t mcsTable = 1;          // 1 = 64-QAM (ns-3 MmWaveEesmIrT1), 2 = 256-QAM (MmWaveEesmIrT2)
+    double ueSpeedKmh = 0.0;
+    double fullBufferMbps = 0.0;    // per UE; 0 = 1.3 x the carrier's peak rate / active UEs
+    uint32_t kpiEmbbUes = 10;       // eMBB UEs per cell in kpi-load (M.2412 dense urban: 10 per TRxP)
+    std::string direction = "dl";
+    double kpiStartS = 1.0;
+    double mmtcDensityPerKm2 = 1e8; // IMT-2030 upper range (IMT-2020 minimum: 1e6)
+    if (radioProfile == "5g-fr1")
+    {
+        mcsTable = 2;
+    }
+    else if (radioProfile == "5g-fr2")
+    {
+        centerFreq = 28e9;
+        bandwidth = 400e6;
+        numerology = 3;
+        mcsTable = 2;
+        gnbTxPower = 40.0;      // 33 dBm / 80 MHz (M.2412 30 GHz micro) scaled to 400 MHz
+        gnbNoiseFigure = 7.0;
+        ueAntennas = 16;
+        cellRadius = 100.0;
+    }
+    else if (radioProfile == "6g-fr3")
+    {
+        centerFreq = 7e9;
+        bandwidth = 400e6;
+        numerology = 3;
+        mcsTable = 2;
+        gnbTxPower = 47.0;      // same power spectral density as the v1 n78 carrier (41 dBm / 100 MHz)
+        cellRadius = 100.0;
+    }
+    else
+    {
+        NS_ABORT_MSG_IF(radioProfile != "v1", "--radioProfile must be v1, 5g-fr1, 5g-fr2 or 6g-fr3");
+    }
+
     CommandLine cmd(__FILE__);
     cmd.AddValue("policy", "shared | static | priority | orch", policy);
     cmd.AddValue("scenario", "in_contract | stress", scenario);
@@ -355,7 +427,39 @@ main(int argc, char* argv[])
                  "NR-to-NR handover mode: Threshold | FixedTtt | DynamicTtt | NoAuto "
                  "(empty = from --endcSwitchBack, the v1 behaviour)",
                  handoverMode);
+    cmd.AddValue("radioProfile", "v1 | 5g-fr1 | 5g-fr2 | 6g-fr3 (carrier defaults, see header)", radioProfile);
+    cmd.AddValue("mcsTable", "MCS/CQI table: 1 = 64-QAM, 2 = 256-QAM", mcsTable);
+    cmd.AddValue("traffic", "scenario | kpi-latency | kpi-load | kpi-peak", traffic);
+    cmd.AddValue("ueSpeedKmh", "speed of the eMBB-1 UEs (random walk), 0 = static", ueSpeedKmh);
+    cmd.AddValue("fullBufferMbps", "offered rate per full-buffer UE (0 = automatic)", fullBufferMbps);
+    cmd.AddValue("kpiEmbbUes", "full-buffer eMBB UEs per cell in kpi-load", kpiEmbbUes);
+    cmd.AddValue("direction", "full-buffer direction in kpi-load / kpi-peak: dl | ul", direction);
+    cmd.AddValue("kpiStartS", "start of the KPI measurement window (s)", kpiStartS);
+    cmd.AddValue("mmtcDensityPerKm2", "mMTC device density whose reports are generated in kpi-load",
+                 mmtcDensityPerKm2);
     cmd.Parse(argc, argv);
+    NS_ABORT_MSG_IF(mcsTable != 1 && mcsTable != 2, "--mcsTable must be 1 or 2");
+    NS_ABORT_MSG_IF(traffic != "scenario" && traffic != "kpi-latency" && traffic != "kpi-load" &&
+                        traffic != "kpi-peak",
+                    "--traffic must be scenario, kpi-latency, kpi-load or kpi-peak");
+    NS_ABORT_MSG_IF(direction != "dl" && direction != "ul", "--direction must be dl or ul");
+    NS_ABORT_MSG_IF(ueSpeedKmh < 0, "--ueSpeedKmh must be >= 0");
+    const bool kpiTraffic = traffic != "scenario";
+    if (traffic == "kpi-load")
+    {
+        nEmbb1 = kpiEmbbUes;
+        nEmbb2 = 1; // idle (tenant C is not part of the KPI workload)
+    }
+    else if (traffic == "kpi-latency" || traffic == "kpi-peak")
+    {
+        nEmbb1 = 1; // the probe / peak UE
+        nEmbb2 = 1;
+        nMiot = 1;
+        if (traffic == "kpi-peak")
+        {
+            nUrllc = 1;
+        }
+    }
     NS_ABORT_MSG_IF(nCells < 1 || nCells > 7, "--nCells must be between 1 and 7");
     NS_ABORT_MSG_IF(numerology != 2 && numerology != 3, "--numerology must be 2 or 3");
     NS_ABORT_MSG_IF(nUrllc == 0 || nEmbb1 == 0 || nMiot == 0 || nEmbb2 == 0,
@@ -442,6 +546,12 @@ main(int argc, char* argv[])
     Config::SetDefault("ns3::MmWavePointToPointEpcHelper::S1uLinkDelay", TimeValue(MilliSeconds(coreDelayMs)));
     Config::SetDefault("ns3::MmWavePointToPointEpcHelper::X2LinkDelay", TimeValue(Seconds(0)));
     Config::SetDefault("ns3::McEnbPdcp::perPckToLTE", DoubleValue(perPckToLte));
+    {
+        // the AMC (CQI -> MCS, TB sizes) and the PHY error model must use the same MCS table
+        TypeId em = TypeId::LookupByName(mcsTable == 2 ? "ns3::MmWaveEesmIrT2" : "ns3::MmWaveEesmIrT1");
+        Config::SetDefault("ns3::MmWaveAmc::ErrorModelType", TypeIdValue(em));
+        Config::SetDefault("ns3::MmWaveSpectrumPhy::ErrorModelType", TypeIdValue(em));
+    }
     // parse again so explicit --ns3::Class::Attribute=value options override the defaults above
     cmd.Parse(argc, argv);
 
@@ -476,7 +586,8 @@ main(int argc, char* argv[])
     NetDeviceContainer internetDevices = p2ph.Install(pgw, remoteHost);
     Ipv4AddressHelper ipv4h;
     ipv4h.SetBase("1.0.0.0", "255.0.0.0");
-    ipv4h.Assign(internetDevices);
+    Ipv4InterfaceContainer internetIfs = ipv4h.Assign(internetDevices);
+    const Ipv4Address remoteHostAddr = internetIfs.GetAddress(1);
     Ipv4StaticRoutingHelper ipv4RoutingHelper;
     ipv4RoutingHelper.GetStaticRouting(remoteHost->GetObject<Ipv4>())
         ->AddNetworkRouteTo(Ipv4Address("7.0.0.0"), Ipv4Mask("255.0.0.0"), 1);
@@ -528,7 +639,7 @@ main(int argc, char* argv[])
 
     Ptr<UniformRandomVariable> posRv = CreateObject<UniformRandomVariable>();
     posRv->SetStream(1000);
-    Ptr<ListPositionAllocator> uePos = CreateObject<ListPositionAllocator>();
+    std::vector<Vector> uePosList(nUes);
     std::vector<uint32_t> ueHome(nUes, 0);
     for (size_t g = 0; g < groups.size(); ++g)
     {
@@ -537,14 +648,58 @@ main(int argc, char* argv[])
             for (uint32_t k = 0; k < groups[g].count; ++k)
             {
                 ueHome[ueIndex(g, c, k)] = c;
-                uePos->Add(RandomInDisc(posRv, gnbPos[c], 15.0, cellRadius, 1.5));
+                Vector p = RandomInDisc(posRv, gnbPos[c], 15.0, cellRadius, 1.5);
+                if (traffic == "kpi-peak" && g == 1)
+                {
+                    p = Vector(gnbPos[c].x + 20.0, gnbPos[c].y, 1.5); // peak-rate UE close to its gNB
+                }
+                uePosList[ueIndex(g, c, k)] = p;
             }
+        }
+    }
+    // eMBB-1 UEs move with --ueSpeedKmh (random walk inside the network area); all others are static
+    double xMin = 1e9, xMax = -1e9, yMin = 1e9, yMax = -1e9;
+    for (auto& p : gnbPos)
+    {
+        xMin = std::min(xMin, p.x - cellRadius);
+        xMax = std::max(xMax, p.x + cellRadius);
+        yMin = std::min(yMin, p.y - cellRadius);
+        yMax = std::max(yMax, p.y + cellRadius);
+    }
+    // Static UEs are installed through MobilityHelper exactly as before: its constructor creates a
+    // random position allocator, which takes random-stream numbers; dropping it would shift every
+    // later stream (channel included) and change all default runs.
+    Ptr<ListPositionAllocator> uePos = CreateObject<ListPositionAllocator>();
+    NodeContainer staticUes;
+    for (uint32_t u = 0; u < nUes; ++u)
+    {
+        bool moving = ueSpeedKmh > 0 && u >= groupOffset[1] && u < groupOffset[1] + nEmbb1 * nCells;
+        if (moving)
+        {
+            Ptr<RandomWalk2dMobilityModel> m = CreateObject<RandomWalk2dMobilityModel>();
+            std::ostringstream speed;
+            speed << "ns3::ConstantRandomVariable[Constant=" << ueSpeedKmh / 3.6 << "]";
+            m->SetAttribute("Mode", StringValue("Time"));
+            m->SetAttribute("Time", TimeValue(Seconds(1.0)));
+            m->SetAttribute("Speed", StringValue(speed.str()));
+            m->SetAttribute("Bounds", RectangleValue(Rectangle(xMin, xMax, yMin, yMax)));
+            Vector p = uePosList[u];
+            p.x = std::min(std::max(p.x, xMin), xMax);
+            p.y = std::min(std::max(p.y, yMin), yMax);
+            m->SetPosition(p);
+            m->AssignStreams(7000 + u);
+            ueNodes.Get(u)->AggregateObject(m);
+        }
+        else
+        {
+            uePos->Add(uePosList[u]);
+            staticUes.Add(ueNodes.Get(u));
         }
     }
     MobilityHelper ueMob;
     ueMob.SetMobilityModel("ns3::ConstantPositionMobilityModel");
     ueMob.SetPositionAllocator(uePos);
-    ueMob.Install(ueNodes);
+    ueMob.Install(staticUes);
 
     NetDeviceContainer lteDevs = mmwaveHelper->InstallLteEnbDevice(lteNodes);
     NetDeviceContainer gnbDevs = mmwaveHelper->InstallEnbDevice(gnbNodes);
@@ -628,6 +783,7 @@ main(int argc, char* argv[])
         sink->SetStartTime(Seconds(0));
     }
     const double trafficStart = 0.5; // after attachment
+    const uint32_t kMaxPayloadBytes = 1400;
     auto addApp = [&](uint32_t u, SliceTrafficApp::Mode mode, uint32_t bytes, double param, double start, double stop) {
         Ptr<SliceTrafficApp> app = CreateObject<SliceTrafficApp>();
         app->Configure(InetSocketAddress(ueIp.GetAddress(u), port), ueSlice[u], mode, bytes, param);
@@ -638,9 +794,94 @@ main(int argc, char* argv[])
         app->SetStopTime(Seconds(std::min(stop, g_simTime)));
     };
 
-    // All traffic is downlink (edge server -> UE). Every cell carries the full v1 traffic mix on
-    // its own UEs (cell c's copy of each slice uses that cell's UEs of the slice).
-    for (uint32_t c = 0; c < nCells; ++c)
+    // uplink traffic (KPI profiles only): UE -> edge server, received by a sink on the remote host
+    if (kpiTraffic)
+    {
+        Ptr<prism::SliceSinkApp> sink = CreateObject<prism::SliceSinkApp>();
+        sink->SetPort(port);
+        remoteHost->AddApplication(sink);
+        sink->SetStartTime(Seconds(0));
+    }
+    auto addUlApp = [&](uint32_t u, SliceTrafficApp::Mode mode, uint32_t bytes, double param, double start,
+                        double stop) {
+        Ptr<SliceTrafficApp> app = CreateObject<SliceTrafficApp>();
+        app->Configure(InetSocketAddress(remoteHostAddr, port), ueSlice[u], mode, bytes, param);
+        app->SetImsi(ueImsi[u]);
+        app->SetUplink(true);
+        stream += app->AssignStreams(stream);
+        ueNodes.Get(u)->AddApplication(app);
+        app->SetStartTime(Seconds(std::max(start, trafficStart)));
+        app->SetStopTime(Seconds(std::min(stop, g_simTime)));
+    };
+    // full-buffer rate per UE: 1.3 x the carrier's peak rate over the UEs sharing it, so every UE
+    // stays backlogged (peak spectral efficiency ~6.4 bit/s/Hz with 256-QAM, ~4.8 with 64-QAM, after
+    // the 2 control symbols per slot)
+    const double carrierPeakMbps = bandwidth / 1e6 * (mcsTable == 2 ? 6.4 : 4.8);
+    auto fbRate = [&](uint32_t uesSharing) {
+        return fullBufferMbps > 0 ? fullBufferMbps : 1.3 * carrierPeakMbps / std::max<uint32_t>(1, uesSharing);
+    };
+    auto addFullBuffer = [&](uint32_t u, double mbps) {
+        if (direction == "ul")
+        {
+            addUlApp(u, SliceTrafficApp::CBR, kMaxPayloadBytes, mbps, 0, g_simTime);
+        }
+        else
+        {
+            addApp(u, SliceTrafficApp::CBR, kMaxPayloadBytes, mbps, 0, g_simTime);
+        }
+    };
+    // mMTC reports for the connection-density KPI (M.2412 traffic model: one 32 B message per device
+    // every 2 h, Poisson). The area is the hexagonal cell of the layout (ISD), or the disc of radius
+    // cellRadius with one cell. Devices are aggregated on the gateway UEs: the traffic volume is the
+    // one of that device density, the per-device random access is not simulated (ideal RRC).
+    const double cellAreaKm2 = (nCells > 1 ? std::sqrt(3.0) / 2.0 * isd * isd : M_PI * cellRadius * cellRadius) / 1e6;
+    const double mmtcReportsPerS = mmtcDensityPerKm2 * cellAreaKm2 / 7200.0;
+
+    for (uint32_t c = 0; kpiTraffic && c < nCells; ++c)
+    {
+        if (traffic == "kpi-latency")
+        {
+            // URLLC: the 40 controllers (32 B every 2 ms) DL, plus one 32 B UL report every 1 ms per UE
+            for (uint32_t d = 0; d < 40; ++d)
+            {
+                addApp(ueIndex(0, c, d % nUrllc), SliceTrafficApp::PERIODIC, 32, 0.002, 0, g_simTime);
+            }
+            for (uint32_t k = 0; k < nUrllc; ++k)
+            {
+                addUlApp(ueIndex(0, c, k), SliceTrafficApp::PERIODIC, 32, 0.001, 0, g_simTime);
+            }
+            // eMBB user-plane latency probe: small packets every 1 ms, both directions
+            addApp(ueIndex(1, c, 0), SliceTrafficApp::PERIODIC, 32, 0.001, 0, g_simTime);
+            addUlApp(ueIndex(1, c, 0), SliceTrafficApp::PERIODIC, 32, 0.001, 0, g_simTime);
+        }
+        else if (traffic == "kpi-load")
+        {
+            for (uint32_t k = 0; k < nEmbb1; ++k)
+            {
+                addFullBuffer(ueIndex(1, c, k), fbRate(nEmbb1));
+            }
+            for (uint32_t d = 0; d < 40; ++d)
+            {
+                addApp(ueIndex(0, c, d % nUrllc), SliceTrafficApp::PERIODIC, 32, 0.002, 0, g_simTime);
+            }
+            for (uint32_t k = 0; k < nUrllc; ++k)
+            {
+                addUlApp(ueIndex(0, c, k), SliceTrafficApp::PERIODIC, 32, 0.001, 0, g_simTime);
+            }
+            for (uint32_t k = 0; k < nMiot; ++k)
+            {
+                addUlApp(ueIndex(2, c, k), SliceTrafficApp::POISSON, 32, mmtcReportsPerS / nMiot, 0, g_simTime);
+            }
+        }
+        else // kpi-peak
+        {
+            addFullBuffer(ueIndex(1, c, 0), fbRate(1));
+        }
+    }
+
+    // All scenario traffic is downlink (edge server -> UE). Every cell carries the full v1 traffic mix
+    // on its own UEs (cell c's copy of each slice uses that cell's UEs of the slice).
+    for (uint32_t c = 0; !kpiTraffic && c < nCells; ++c)
     {
         // URLLC-1: 40 controllers (32 B every 2 ms) on nUrllc UEs; alarm burst 90-92 s: 50 devices
         // at 1 ms (stress: 150 devices -> breaches the contract)
@@ -677,6 +918,14 @@ main(int argc, char* argv[])
         }
     }
 
+    if (kpiTraffic)
+    {
+        reg.kpiEnabled = true;
+        reg.kpiStartS = kpiStartS;
+        reg.kpiEndS = g_simTime - 0.1; // packets generated later may still be in flight at the end
+        NS_ABORT_MSG_IF(reg.kpiEndS <= kpiStartS, "--simTime must exceed --kpiStartS + 0.1 s");
+    }
+
     // ── control loop ──
     if (reg.policy == prism::Policy::ORCHESTRATED)
     {
@@ -703,6 +952,16 @@ main(int argc, char* argv[])
         std::ofstream cl(outDir + "/cells.jsonl");
         cl << reg.CellsJsonLines();
     }
+    {
+        // video frame delay and frame jitter (new file; the other outputs are unchanged)
+        std::ofstream fr(outDir + "/frames.jsonl");
+        fr << reg.FramesJsonLines();
+    }
+    if (kpiTraffic)
+    {
+        std::ofstream kpi(outDir + "/kpi.json");
+        kpi << reg.KpiJson() << "\n";
+    }
     std::ofstream tot(outDir + "/totals.json");
     tot << reg.TotalsJson(std::max(1.0, g_simTime - SliceRegistry::kFinalizeS));
     std::ofstream meta(outDir + "/meta.json");
@@ -717,6 +976,18 @@ main(int argc, char* argv[])
          << ",\"bufferKb\":" << bufferKb
          << ",\"endcSwitchBack\":" << (endcSwitchBack ? "true" : "false") << ",\"outageDb\":" << outageDb
          << ",\"dataSymPerSlot\":" << reg.dataSymPerSlot << ",\"slotS\":" << reg.slotS;
+    if (radioProfile != "v1" || kpiTraffic || mcsTable != 1)
+    {
+        // standards-evaluation runs (v1/v2 campaign meta.json is unchanged)
+        meta << ",\"radioProfile\":\"" << radioProfile << "\",\"mcsTable\":" << mcsTable << ",\"traffic\":\""
+             << traffic << "\",\"direction\":\"" << direction << "\",\"ueSpeedKmh\":" << ueSpeedKmh
+             << ",\"gnbNoiseFigureDb\":" << gnbNoiseFigure << ",\"carrierPeakMbpsNominal\":" << carrierPeakMbps
+             << ",\"fullBufferMbpsPerUe\":"
+             << (traffic == "kpi-load" ? fbRate(nEmbb1) : traffic == "kpi-peak" ? fbRate(1) : 0.0)
+             << ",\"kpiEmbbUesPerCell\":" << (traffic == "kpi-load" ? nEmbb1 : 0)
+             << ",\"mmtcDensityPerKm2\":" << (traffic == "kpi-load" ? mmtcDensityPerKm2 : 0.0)
+             << ",\"cellAreaKm2\":" << cellAreaKm2;
+    }
     if (g_eventScale != 1.0)
     {
         meta << ",\"eventScale\":" << g_eventScale; // compressed timeline: robustness test only

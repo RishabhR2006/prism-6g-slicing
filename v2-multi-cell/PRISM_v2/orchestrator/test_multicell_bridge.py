@@ -99,6 +99,8 @@ def main():
     ns3_bridge.configure_carrier()
     specs = slice_profiles.catalogue()
     orch = MultiCellOrchestrator(N_CELLS, predictive=True)
+    from ts28531 import ProvisioningMnS
+    orch = ProvisioningMnS(orch)  # as in ns3_bridge.run()
     tmp = tempfile.mkdtemp(prefix="prism_mc_test_")
     kpi, ctrl = os.path.join(tmp, "kpi"), os.path.join(tmp, "ctrl")
     os.mkfifo(kpi)
@@ -153,6 +155,15 @@ def main():
     for i, c in enumerate(orch.cells):
         if "URLLC-2" in c.slices:
             failures.append(f"cell {i} holds a URLLC-2 instance")
+    # TS 28.531 layer (the bridge wraps every orchestrator in it): managed objects at the end
+    states = {o["dn"]: (o["attributes"]["administrativeState"], o["attributes"]["operationalState"])
+              for o in orch.nrm() if o["class"] == "NetworkSlice"}
+    want = {f"NetworkSlice={n}": ("UNLOCKED", "ENABLED") for n in ("URLLC-1", "eMBB-1", "MIoT-1")}
+    if states != want:
+        failures.append(f"NRM at the end {states}, expected {want}")
+    if not any(n["notificationType"] == "notifyMOIDeletion" and n["objectInstance"] == "NetworkSlice=eMBB-2"
+               for n in orch.notifications):
+        failures.append("no notifyMOIDeletion for tenant C's network slice")
     if orch.audit_violations:
         failures.append(f"rule audit: {len(orch.audit_violations)} violations, e.g. {orch.audit_violations[:2]}")
     if monitor.error:
