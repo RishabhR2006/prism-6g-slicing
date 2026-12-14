@@ -215,6 +215,23 @@ def control_loop(kpi_path, ctrl_path, orch, specs, log, lifecycle="scenario", mo
                 agent.observe(t, kpis, cells)
 
 
+# autonomy modes (v2.2): which of the two closed loops of autonomy.py are on.
+#   full      both (the v2.1 behaviour of --autonomy)
+#   alarms    anomaly alarms act on margin and admission; no autonomous teardown
+#   teardown  idle slices are torn down; alarms do not act
+AUTONOMY_MODES = {"full": {}, "alarms": {"teardown": False}, "teardown": {"anomaly_actions": False}}
+
+
+def autonomy_mode(autonomy):
+    """False/None -> None (no agent); True -> 'full' (v2.1); or one of AUTONOMY_MODES."""
+    if not autonomy:
+        return None
+    mode = "full" if autonomy is True else autonomy
+    if mode not in AUTONOMY_MODES:
+        raise ValueError(f"unknown autonomy mode {autonomy!r} (choose from {sorted(AUTONOMY_MODES)})")
+    return mode
+
+
 def run(policy, scenario, seed, out_dir, sim_time=120.0, predictive=True, extra=None, lifecycle="scenario",
         score_against=None, cells=1, numerology=2, event_scale=1.0, autonomy=False, lag_ms=0.0):
     """policy: shared | static | priority | orch | orch_reactive (orchestrator without forecast) |
@@ -266,9 +283,10 @@ def run(policy, scenario, seed, out_dir, sim_time=120.0, predictive=True, extra=
     from anomaly_monitor import AnomalyMonitor
     monitor = AnomalyMonitor()
     agent = None
-    if autonomy:
+    mode = autonomy_mode(autonomy)
+    if mode:
         from autonomy import AutonomyAgent
-        agent = AutonomyAgent(orch)
+        agent = AutonomyAgent(orch, **AUTONOMY_MODES[mode])
     lag_periods = int(round(lag_ms / 100.0))
     tmp = tempfile.mkdtemp(prefix="prism_fifo_")
     kpi_path, ctrl_path = os.path.join(tmp, "kpi"), os.path.join(tmp, "ctrl")
@@ -341,6 +359,8 @@ def main():
                          "slice type (use --simTime 48)")
     ap.add_argument("--autonomy", action="store_true",
                     help="v2.1 closed loop: anomaly alarms act on margins/admission, idle slices torn down")
+    ap.add_argument("--autonomyMode", choices=sorted(AUTONOMY_MODES), default=None,
+                    help="v2.2: switch on only one closed loop (alarms or teardown); full = --autonomy")
     ap.add_argument("--actuationLagMs", type=float, default=0.0,
                     help="delay before a quota set reaches the RAN (multiple of the 100 ms period)")
     ap.add_argument("--out", required=True)
@@ -348,7 +368,7 @@ def main():
     a = ap.parse_args()
     r = run(a.policy, a.scenario, a.seed, a.out, a.simTime, predictive=not a.reactive, extra=a.extra,
             lifecycle=a.lifecycle, score_against=a.scoreAgainst, cells=a.cells, numerology=a.numerology,
-            event_scale=a.eventScale, autonomy=a.autonomy, lag_ms=a.actuationLagMs)
+            event_scale=a.eventScale, autonomy=a.autonomyMode or a.autonomy, lag_ms=a.actuationLagMs)
     print(json.dumps(r))
     sys.exit(r["rc"])
 

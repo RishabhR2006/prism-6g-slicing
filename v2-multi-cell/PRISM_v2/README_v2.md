@@ -101,7 +101,9 @@ run gives byte-identical `windows.jsonl`, `totals.json`, `meta.json` and `cells.
 
 Results (`IMT_COMPLIANCE.md`, `MOBILITY.md`; summary in `STANDARDS_5G_6G.md`): eMBB user-plane
 latency passes on all three profiles; URLLC downlink latency passes at 3.5 GHz (0.77 ms) and 7 GHz
-(0.45 ms) on one cell; connection density and bandwidth pass. Peak rate, spectral efficiencies,
+(0.45 ms) on one cell; bandwidth passes; connection density passes as a traffic calculation
+(report traffic of 10⁸ devices/km² carried by gateway UEs; devices and random access are not
+simulated one by one). Peak rate, spectral efficiencies,
 user rate, 99.999 % reliability, uplink URLLC latency and mobility fail, for the simulator limits
 listed there (one spatial layer, grant-based uplink, 3 cells, hard handover). Moving UEs hand over
 more than static ones at 120 km/h, but static UEs also hand over 1–3 times per second; a 110 ms
@@ -124,10 +126,10 @@ Results (56 runs, single cell, scenario compressed 4× to 31 s, seeds 1–8; 1�
 | Hypothesis | Outcome |
 |---|---|
 | H1 forecast beats reactive under a 300 ms actuation lag | **Not met.** 1.67 % vs 1.69 % SLA violations, difference −0.01 pp, 95 % interval [−0.22, +0.20]; the no-lag control also shows no difference |
-| H2 predictive admission decides inside the flash crowd | **Met.** R6b rejected tenant C in 4 of 4 seeds where the contracted guarantees would have fit; the reactive orchestrator accepted it. Running-slice violations 12.5–20 s: 0–2.2 % vs 0.4–1.8 % (no protection effect) |
+| H2 predictive admission decides inside the flash crowd | **Met (decides; no measured benefit).** R6b rejected tenant C in 4 of 4 seeds where the contracted guarantees would have fit; the reactive orchestrator accepted it. Running-slice violations 12.5–20 s: 0–2.2 % vs 0.4–1.8 % (no protection effect) |
 | H3 autonomous teardown | **Met.** In all 16 runs eMBB-2 was deactivated at 28.2 s and deallocated at 30.2 s (traffic stopped at 25.0 s), with TS 28.532 notifications; no other slice was touched |
-| H4 anomaly alarms change margin and admission | **Partly met.** Alarms raised a margin and switched on R6c in 8 of 8 runs. Benefit on the reactive orchestrator not significant (−0.03 pp); on the forecasting orchestrator the closed loop improved all 8 seeds (−0.15 pp, [−0.23, −0.06], Wilcoxon p = 0.008) |
-| H5 eMBB-1 jitter ≤ 5 ms at frame level | **Not met.** 57–61 % of windows within 5 ms (packet-level metric: 52–57 %) |
+| H4 anomaly alarms change margin and admission | **Wiring met; pre-registered benefit not met.** Alarms raised a margin and switched on R6c in 8 of 8 runs. Benefit on the reactive orchestrator (the pre-registered test) not significant (−0.03 pp). Extra comparison, not pre-registered: on the forecasting orchestrator the closed loop improved all 8 seeds (−0.15 pp, [−0.23, −0.06], Wilcoxon p = 0.008), but those runs also tore tenant C's slice down autonomously while the comparison runs did not; v2.2 (`../../v2.2-combined/`) repeats it as a planned test |
+| H5 eMBB-1 jitter ≤ 5 ms at frame level | **Not met.** 57–61 % of windows within 5 ms (packet-level metric: 52–57 %). These runs used the 4 MB v1 RLC buffer, not v2's 384 kB (item 15); v2.2 repeats the check with 384 kB |
 
 ## Known characteristics (recorded, not hidden)
 

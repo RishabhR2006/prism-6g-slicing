@@ -1,0 +1,33 @@
+# PRISM v2.2 (combined) work log
+
+## Status (14 Dec 2026)
+
+- **Prepared, pre-registered, NOT run.** No v2.2 result exists.
+- Folder: `C:\Users\risha\Downloads\PRISM_v2.2_combined` = GitHub `main` at `5d91adc` (v1.1 + Ishaan's
+  v2.1) plus local branch `combined-v2.2`. Nothing pushed.
+- Simulator for v2.2: `~/prism_v22/ns-3-mmwave-oran` in WSL (copied from the Sep 2026 sources in
+  `~/drytest/prism_v2`, built by `build.sh`). Older installs untouched.
+- Next: push `COMBINED_PREREG.md` to GitHub (date proof), then `bash run.sh core` (about 15–20 h).
+
+## Timeline
+
+- 14 Dec: Ishaan pushed v2.1 (128 runs, 31 s compressed, raw results not in the repo). Review found:
+  H4's gain came from a comparison outside its pre-registration and mixed with an autonomous-teardown
+  difference; H2 "met" means R6b decides, with no measured benefit; the density "pass" is a traffic
+  calculation; the milestone runs used the 4 MB v1 RLC buffer, not v2's 384 kB.
+- 14 Dec: v2.2 prepared:
+  - `ns3_bridge.py`: `autonomy` modes `full` (= v2.1 `--autonomy`), `alarms`, `teardown`; CLI
+    `--autonomyMode`. Default runs unchanged.
+  - `combined_campaign.py` (C1–C5, E1; plans core 32 / all 64 runs; 120 s, 8 seeds, 384 kB buffer).
+  - `combined_report.py` (rules of `COMBINED_PREREG.md`; "not run" / "incomplete" when runs are missing).
+  - `test_combined.py`: 8 tests OK; v2.1's test_autonomy, test_ts28531, test_slice_priorities still OK.
+  - `paper/verify_paper_numbers.py` in this copy: 86 of 86.
+  - Wording fixed in README_v2.md (H2, H4, H5 buffer note, density) and top README (v2.2 line).
+  - MANIFEST.sha256 updated (58 files).
+
+## Next steps
+
+1. Push the pre-registration (and this branch) to GitHub before any run.
+2. `bash run.sh core` in Ubuntu; `bash status.sh` to watch.
+3. `bash collect.sh`; commit the results and `runs/`.
+4. If C1 holds: the first measured gain from an AI feature; then consider `run.sh all`.
