@@ -4,13 +4,13 @@
 
 - **Prepared, pre-registered, NOT run.** No v2.2 result exists.
 - Folder: `C:\Users\risha\Downloads\PRISM_v2.2_combined` = GitHub `main` at `5d91adc` (v1.1 + Ishaan's
-  v2.1) plus local branch `combined-v2.2`. Nothing pushed.
+  v2.1) plus branch `v2.2`, pushed to GitHub 14 Dec with pull request #1 for review (main untouched).
 - Simulator for v2.2: `~/prism_v22/ns-3-mmwave-oran` in WSL (copied from the Sep 2026 sources in
   `~/drytest/prism_v2`, built by `build.sh`). Older installs untouched.
   **BUILD OK 14 Dec 18:45** (binary sha256 953429d11a9174c3, program sources c6a3d885e39dacd3);
   `--PrintHelp` lists bufferKb/nCells/numerology/eventScale/radioProfile; the 7 prism-slice sources
   match the repository. No simulation has been run.
-- Next: push `COMBINED_PREREG.md` to GitHub (date proof), then `bash run.sh core` (about 15–20 h).
+- Next: friend's review on pull request #1, then `bash run.sh core` (about 15–20 h).
 
 ## Timeline
 
@@ -36,7 +36,7 @@
 
 ## Next steps
 
-1. Push the pre-registration (and this branch) to GitHub before any run.
+1. Done 14 Dec: pre-registration on GitHub (branch v2.2, pull request #1). Wait for the review.
 2. `bash run.sh core` in Ubuntu; `bash status.sh` to watch.
 3. `bash collect.sh`; commit the results and `runs/`.
 4. If C1 holds: the first measured gain from an AI feature; then consider `run.sh all`.
