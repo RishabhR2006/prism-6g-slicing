@@ -6,3 +6,5 @@
 *.pkl binary
 *.npy binary
 *.parquet binary
+# Windows batch files need CRLF line endings
+*.cmd text eol=crlf

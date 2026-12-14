@@ -438,15 +438,15 @@ def main(argv=None):
               "backoff_levels": list(F.BACKOFF_LEVELS), "backoff_allowed": allowed,
               "margin_range": [F.MARGIN_MIN, F.MARGIN_MAX], "meta": meta,
               "selftest": {"x": xs.tolist(), "y": ys.tolist()}}
-    with open(os.path.join(a.out, "policy.json"), "w") as f:
+    with open(os.path.join(a.out, "policy.json"), "w", newline="\n") as f:
         json.dump(policy, f)
-    with open(os.path.join(a.out, "outcome_model.json"), "w") as f:
+    with open(os.path.join(a.out, "outcome_model.json"), "w", newline="\n") as f:
         json.dump({"feature_version": F.FEATURE_VERSION, "outputs": ["violation_logit", "sym_share", "served_ratio"],
                    "members": [export_mlp(m, ["relu", "relu", "linear"]) for m in models]}, f)
-    with open(os.path.join(a.out, "validation.json"), "w") as f:
+    with open(os.path.join(a.out, "validation.json"), "w", newline="\n") as f:
         json.dump({"meta": meta, "outcome_validation": rep, "policy_vs_recorded": cmp,
                    "fixed_backoff_scores": bscores, "runs": run_list}, f, indent=1)
-    with open(os.path.join(a.out, "train_log.txt"), "w") as f:
+    with open(os.path.join(a.out, "train_log.txt"), "w", newline="\n") as f:
         f.write("\n".join(lines) + "\n")
     log(f"saved to {a.out} in {time.time() - t0:.0f} s")
     return policy, rep, cmp
