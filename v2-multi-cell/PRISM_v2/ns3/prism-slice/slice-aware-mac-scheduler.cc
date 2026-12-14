@@ -259,6 +259,14 @@ SliceAwareMacScheduler::SliceOf(uint16_t rnti)
 }
 
 int
+SliceAwareMacScheduler::UrllcBackoff() const
+{
+    // the orchestrator's run-time choice (v2.2 AI), else the UrllcMcsBackoff attribute
+    int o = prism::SliceRegistry::Get().urllcMcsBackoffOverride;
+    return o >= 0 ? o : static_cast<int>(m_urllcMcsBackoff);
+}
+
+int
 SliceAwareMacScheduler::DelayCriticalReserve(int symAvail)
 {
     auto& reg = prism::SliceRegistry::Get();
@@ -288,7 +296,7 @@ SliceAwareMacScheduler::DelayCriticalReserve(int symAvail)
             continue;
         }
         int mcs = m_fixedMcsDl ? m_mcsDefaultDl : m_amc->GetMcsFromCqi(cqi);
-        mcs = std::max(0, mcs - int(m_urllcMcsBackoff));
+        mcs = std::max(0, mcs - UrllcBackoff());
         unsigned tb = 0;
         reserve += CalcMinTbSizeNumSym(mcs, bytes + m_rlcHdrSize + m_subHdrSize + 10, tb);
         if (reserve >= symAvail)
@@ -1659,11 +1667,11 @@ SliceAwareMacScheduler::DoSchedTriggerReq(
                     {
                         itUeInfo->second.m_dlMcs = m_amc->GetMcsFromCqi(cqi); // get MCS
                         int sl = SliceOf(itRlcBuf->m_rnti);
-                        if (m_urllcMcsBackoff > 0 && sl >= 0 &&
+                        if (UrllcBackoff() > 0 && sl >= 0 &&
                             prism::SliceRegistry::Get().slices[sl].type == "URLLC")
                         {
                             itUeInfo->second.m_dlMcs = static_cast<uint8_t>(
-                                std::max(0, int(itUeInfo->second.m_dlMcs) - int(m_urllcMcsBackoff)));
+                                std::max(0, int(itUeInfo->second.m_dlMcs) - UrllcBackoff()));
                         }
                     }
 

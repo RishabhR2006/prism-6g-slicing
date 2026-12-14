@@ -1,6 +1,11 @@
-# PRISM v2.2: the v2.1 features, tested the v1.1 way
+# PRISM v2.2: the v2.1 features, tested the v1.1 way, and an AI decision-maker
 
 **Status (14 Dec 2026): prepared and pre-registered, not run.** No v2.2 result exists yet.
+
+**New: an AI decides.** A learned policy now chooses every slice's provisioning margin and
+URLLC's link protection every 100 ms. The rules R1–R7 stay as a safety shield and are audited in
+every period. Design, evidence and the pre-registered tests A0–A5 are in `AI_PREREG.md`; the
+summary is below.
 
 v1.1 and v2.1 each did something the other did not:
 
@@ -25,6 +30,12 @@ v1.1 and v2.1 each did something the other did not:
 - `ns3_bridge.py --autonomyMode alarms|teardown`: switches on one closed loop of `autonomy.py` alone.
   `--autonomy` (both loops) and every default run are unchanged.
 - `build.sh`, `run.sh`, `status.sh`, `stop.sh`, `collect.sh`: the WSL commands below.
+- AI (`AI_PREREG.md`): `../v2-multi-cell/PRISM_v2/orchestrator/prism_ai/` (features, plain-Python
+  inference, the controller, data loader, training), `models/ai/` (preliminary model, trained on
+  v1/v1.1), `ai_report.py` (tests A0–A5), `test_ai.py` (16 checks without ns-3), and the scripts
+  `ai_smoke.sh`, `ai_train.cmd` (Windows), `gap1_memory.sh`. The simulator accepts the URLLC MCS
+  back-off in every control period (`PARAM urllcMcsBackoff=v`) and sends five more KPIs online.
+  Every single-cell orchestrated run now logs its online KPIs (`kpi_log.jsonl`).
 
 | Test | Plan | Runs | Question |
 |---|---|---|---|
@@ -37,8 +48,15 @@ v1.1 and v2.1 each did something the other did not:
 | S1 | all runs | – | Does the orchestrator follow 3GPP slice management (TS 28.531/28.532/28.541), and are its decisions fast enough for the O-RAN near-RT loop? |
 | S2 | all runs | – | URLLC/eMBB delay under load against the 4G, 5G and 6G targets (pass rules for 5G and 6G URLLC) |
 | E1 | extended | 4 | 6G-style 0.125 ms slots, first look (seed 1, no pass rule) |
+| A0 | after ai_collect | – | Does the outcome model predict URLLC misses on held-out seeds (AUC ≥ 0.70)? |
+| A1 | ai_eval | 32 | Does the AI have fewer SLA violations than the rule-based orchestrator? (primary) |
+| A2 | ai_eval | (same) | Fewer in-contract URLLC misses? |
+| A3 | ai_eval | 16 more | Does the gain come from adapting, not from the best fixed setting? |
+| A4 | ai_eval | (same) | eMBB throughput not more than 2 % lower |
+| A5 | ai_eval | (same) | 0 rule violations, 0 AI faults, decision p99 ≤ 10 ms |
 
-`core` = 32 runs, `all` = 64 runs (a configuration shared by two tests runs once).
+`core` = 32 runs, `all` = 64 runs (a configuration shared by two tests runs once); `ai_collect` = 16,
+`ai_eval` = 48 (new seeds 21–28, never used in training).
 
 ## How to run (inside Ubuntu / WSL)
 
@@ -51,10 +69,22 @@ bash stop.sh           # stops this campaign only; run.sh continues it later
 bash collect.sh        # afterwards: COMBINED_RESULTS.md + the small result files in runs/
 ```
 
+The AI, in this order (the evaluation refuses to start before step 4):
+
+```
+bash ai_smoke.sh       # optional, ~30 min: two 10 s runs check that ns-3 applies the AI's decisions
+bash run.sh ai_collect # 16 runs with randomised decisions: the AI's training data (~8-10 h)
+bash collect.sh        # copies them into runs/
+ai_train.cmd           # on Windows (double-click or from cmd): trains and tests the AI (~5-15 min)
+bash run.sh ai_eval    # 48 runs on new seeds: AI vs rules vs best fixed setting (~1-1.5 days)
+bash collect.sh        # also writes AI_RESULTS.md
+```
+
 Time on this laptop (4 cores, 7 GB for WSL), from the v1.1 campaign's speed: `core` about 15–20
 hours, `all` about 1.5–2 days. Keep the laptop plugged in and awake and the Ubuntu window open.
 
-Before starting, push `COMBINED_PREREG.md` to GitHub, so its date shows that the rules came first.
+Before starting, push `COMBINED_PREREG.md` and `AI_PREREG.md` to GitHub, so their dates show that
+the rules came first.
 
 ## Afterwards
 

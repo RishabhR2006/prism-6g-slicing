@@ -89,7 +89,10 @@ ApplyControlLine(const std::string& line)
 {
     // "ACTIVE name,name QUOTA name=v name=v"                      (one quota set for every cell)
     // "ACTIVE name,name QUOTA CQ 0 name=v name=v CQ 1 name=v ..."  (per-cell quotas, v2)
+    // optional "... PARAM urllcMcsBackoff=v" (v2.2 AI: URLLC link protection for the next period;
+    // a line without it restores the --urllcMcsBackoff value)
     auto& reg = SliceRegistry::Get();
+    reg.urllcMcsBackoffOverride = -1;
     std::istringstream in(line);
     std::string tok;
     std::string mode;
@@ -103,7 +106,7 @@ ApplyControlLine(const std::string& line)
     }
     while (in >> tok)
     {
-        if (tok == "ACTIVE" || tok == "QUOTA")
+        if (tok == "ACTIVE" || tok == "QUOTA" || tok == "PARAM")
         {
             mode = tok;
             continue;
@@ -145,6 +148,18 @@ ApplyControlLine(const std::string& line)
                     reg.quotaSym[s] = std::stod(tok.substr(eq + 1));
                 }
             }
+        }
+        else if (mode == "PARAM")
+        {
+            auto eq = tok.find('=');
+            NS_ABORT_MSG_IF(eq == std::string::npos || tok.substr(0, eq) != "urllcMcsBackoff",
+                            "orchestrator sent an unknown parameter '" << tok << "' in: " << line);
+            std::string v = tok.substr(eq + 1);
+            char* end = nullptr;
+            long b = std::strtol(v.c_str(), &end, 10);
+            NS_ABORT_MSG_IF(v.empty() || *end != '\0' || b < 0 || b > 20,
+                            "orchestrator sent an invalid URLLC MCS back-off '" << v << "' in: " << line);
+            reg.urllcMcsBackoffOverride = static_cast<int>(b);
         }
         else if (mode == "CQ")
         {
@@ -519,6 +534,7 @@ main(int argc, char* argv[])
     Config::SetDefault("ns3::MmWaveHelper::Scheduler", StringValue("ns3::SliceAwareMacScheduler"));
     Config::SetDefault("ns3::SliceAwareMacScheduler::HarqEnabled", BooleanValue(true));
     Config::SetDefault("ns3::SliceAwareMacScheduler::UrllcMcsBackoff", UintegerValue(urllcMcsBackoff));
+    SliceRegistry::Get().urllcMcsBackoffDefault = static_cast<int>(urllcMcsBackoff);
     Config::SetDefault("ns3::MmWavePhyMacCommon::Numerology",
                        EnumValue(numerology == 3 ? MmWavePhyMacCommon::NrNumerology3
                                                  : MmWavePhyMacCommon::NrNumerology2));

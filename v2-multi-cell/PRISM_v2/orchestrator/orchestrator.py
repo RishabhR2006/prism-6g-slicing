@@ -68,7 +68,7 @@ class SliceInstance:
 
 class SliceOrchestrator:
     def __init__(self, predictive=True, log=None, forecasters="trained", targets="design",
-                 score_against="design", forecaster_file=None):
+                 score_against="design", forecaster_file=None, ai=None):
         """predictive=False gives the reactive baseline (measured demand only).
         forecasters="trained" loads the per-slice-type models (models/slice_forecasters.json);
         "holt" uses double exponential smoothing for every slice.
@@ -76,7 +76,10 @@ class SliceOrchestrator:
         (SliceSpec.sixg, e.g. URLLC 0.5 ms); "contract" uses the 5G ServiceProfile values.
         score_against selects the latency target of the SLA score that drives each slice's
         provisioning margin: "design" (the 6G-oriented target) or "contract" (the SLA itself).
-        SLA compliance is always reported against the contract."""
+        SLA compliance is always reported against the contract.
+        ai: optional prism_ai.controller.AIController (v2.2). When given, its per-slice provisioning
+        margin replaces the headroom heuristic; rules R1-R7 still turn needs into quotas and the
+        audit still checks every period."""
         self.n_prb = CARRIER["n_prb"]
         self.slices: Dict[str, SliceInstance] = {}
         self.predictive = predictive
@@ -94,6 +97,8 @@ class SliceOrchestrator:
         self.audit_checks = 0
         self.step_ms: List[float] = []  # wall-clock decision time per control period
         self.admission_guard = None     # R6c: {"until": t, "reason": ...} while an anomaly is confirmed
+        self.ai = ai                    # v2.2 AI decision-maker (None = rule-based margins)
+        self.ai_last = None             # its decision for the current period
 
     # ── Lifecycle (TS 28.531) ─────────────────────────────────────────────
     def _expected_prb(self, s: "SliceInstance") -> float:
@@ -233,6 +238,8 @@ class SliceOrchestrator:
         t0 = time.perf_counter()
         act = self.active()
         need, guar, cap, floor, diag = {}, {}, {}, {}, {}
+        ai = self.ai.decide(t_s, kpis, list(act)) if self.ai is not None and kpis else None
+        self.ai_last = ai
         for name, s in act.items():
             k = kpis.get(name, {})
             pol, prof = s.spec.policy, s.spec.profile
@@ -263,7 +270,11 @@ class SliceOrchestrator:
             slot_s = CARRIER["slot_ms"] / 1e3
             lat_target = self._latency_target(s)
             drain_slots = max(1.0, lat_target / CARRIER["slot_ms"])   # clear backlog within the target
-            demand_term = (demand * slot_s / bpp) * s.headroom
+            margin = s.headroom
+            ai_margin = ai is not None and ai["margins"].get(name) is not None
+            if ai_margin:
+                margin = ai["margins"][name]    # the AI's provisioning margin; R1-R7 apply below
+            demand_term = (demand * slot_s / bpp) * margin
             backlog_term = s.backlog_ewma / bpp / drain_slots
             n = demand_term + backlog_term
             cap[name] = pol.max_share * self.n_prb
@@ -273,8 +284,10 @@ class SliceOrchestrator:
             guar[name] = min(need[name], s.spec.guaranteed_prb_at(bpp))
             diag[name] = {"measured_mbps": measured / 1e6, "forecast_mbps": forecast / 1e6,
                           "forecast_used": self.predictive and forecast > measured + 1e-9,
-                          "headroom_raised": s.headroom > prev_headroom + 1e-12, "sla_score": score,
-                          "backlog_dominant": backlog_term > demand_term, "capped": n > cap[name] + 1e-9}
+                          "headroom_raised": not ai_margin and s.headroom > prev_headroom + 1e-12,
+                          "sla_score": score,
+                          "backlog_dominant": backlog_term > demand_term, "capped": n > cap[name] + 1e-9,
+                          "margin": margin, "ai_margin": ai_margin}
 
         raw = self._allocate(act, need, guar, cap)
         quotas = self._rate_limit(act, raw, guar)
@@ -287,7 +300,8 @@ class SliceOrchestrator:
                           details={"measured_demand_mbps": round(d["measured_mbps"], 3),
                                    "forecast_demand_mbps": round(d["forecast_mbps"], 3),
                                    "need_prb": round(need[name], 3), "guaranteed_prb": round(guar[name], 3),
-                                   "sla_score": round(d["sla_score"], 3)})
+                                   "sla_score": round(d["sla_score"], 3),
+                                   "margin": round(d["margin"], 3), "ai_margin": d["ai_margin"]})
             act[name].quota = q
         self._audit(t_s, act, raw, quotas, need, guar, cap)
         self.step_ms.append((time.perf_counter() - t0) * 1e3)
@@ -313,6 +327,8 @@ class SliceOrchestrator:
             reasons.append("need capped at max share (R5)")
         if raw_q + 1e-9 < need_q:
             reasons.append("contention: higher-priority guarantees served first (R2-R4)")
+        if d.get("ai_margin"):
+            reasons.insert(0, f"AI policy: provisioning margin {d['margin']:.2f}")
         return "; ".join(reasons)
 
     def _allocate(self, act, need, guar, cap):

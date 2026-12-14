@@ -1,0 +1,20 @@
+44 runs, 186384 examples (135552 training, 50832 held out: seeds [6, 7, 8, 107, 108]), loaded in 9 s
+URLLC back-off levels in the training data: {2: 0, 4: 37728, 6: 0, 8: 0, 10: 0} -> allowed [4]
+outcome ensemble: 5 x MLP 35-128-128-3
+  member 0: 14 epochs, best validation loss 0.0344
+  member 1: 14 epochs, best validation loss 0.0343
+  member 2: 14 epochs, best validation loss 0.0342
+  member 3: 15 epochs, best validation loss 0.0341
+  member 4: 14 epochs, best validation loss 0.0344
+held-out: AUC 0.938 (persistence 0.722), avg precision 0.508 vs base rate 0.0118, Brier 0.00682 vs 0.01166
+  URLLC: AUC 0.799 (persistence 0.713), 571 violations in 14148
+  eMBB: AUC 0.823 (persistence 0.5), 10 violations in 22536
+  MIoT: AUC 0.94 (persistence 0.868), 19 violations in 14148
+  per run: actual 600 vs predicted 641.2 violations, mean abs error 9.2, correlation 0.9598597302947632
+policy: MLP 32-48-48-6, lam 1.0, beta_sym 0.1, beta_quota 0.001
+  policy epoch 10: predicted reward on held-out seeds -0.01928
+  policy epoch 20: predicted reward on held-out seeds -0.01927
+  policy epoch 30: predicted reward on held-out seeds -0.01928
+  policy epoch 40: predicted reward on held-out seeds -0.01927
+held-out, model-predicted violation rate: recorded actions 0.0126, policy 0.0128 (actual 0.0118)
+best fixed URLLC back-off by the model: 4 {'4': -0.06551404297351837}

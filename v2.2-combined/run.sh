@@ -3,11 +3,15 @@
 #   bash run.sh core        C1 alarms + C2 admission, 32 runs (about 15-20 hours on this laptop)
 #   bash run.sh extended    the other tests, 32 more runs
 #   bash run.sh all         everything, 64 runs (about 1.5-2 days)
+#   bash run.sh ai_collect  AI training data: 16 runs with randomised decisions (about 8-10 hours)
+#   bash run.sh ai_eval     AI vs rules vs best fixed back-off, 48 runs on new seeds (about 1-1.5 days);
+#                           only after ai_collect, collect.sh and ai_train.cmd (see AI_PREREG.md)
 # Optional: WORKERS=6 bash run.sh core   (simulations at the same time; default 8)
 # Finished runs are skipped, so the same command continues an interrupted campaign.
 set -uo pipefail
 PLAN="${1:-}"
-case "$PLAN" in core|extended|all) ;; *) echo "usage: bash run.sh core | extended | all"; exit 1 ;; esac
+case "$PLAN" in core|extended|all|ai_collect|ai_eval) ;;
+  *) echo "usage: bash run.sh core | extended | all | ai_collect | ai_eval"; exit 1 ;; esac
 W="${WORKERS:-8}"
 WORK="${WORK:-$HOME/prism_v22}"
 NS3="$WORK/ns-3-mmwave-oran"
@@ -25,8 +29,14 @@ done
 # run from a copy, so editing the Windows folder during the campaign cannot change running code
 rm -rf "$CODE.new" && cp -r "$SRC" "$CODE.new" && rm -rf "$CODE" && mv "$CODE.new" "$CODE"
 mkdir -p "$WORK/runs"
-( cd "$CODE/orchestrator" && python3 -B test_combined.py > "$WORK/runs/selftest.log" 2>&1 ) \
+( cd "$CODE/orchestrator" && python3 -B test_combined.py > "$WORK/runs/selftest.log" 2>&1 \
+    && python3 -B test_ai.py >> "$WORK/runs/selftest.log" 2>&1 ) \
   || { tail -20 "$WORK/runs/selftest.log"; echo "Self-test failed: not starting."; exit 1; }
+if [ "$PLAN" = "ai_eval" ]; then
+  ( cd "$CODE/orchestrator" && python3 -B combined_campaign.py --plan ai_eval --dry-run --out "$WORK/runs" ) \
+    | grep -q "ai_eval refused" && { ( cd "$CODE/orchestrator" && python3 -B combined_campaign.py --plan ai_eval \
+    --dry-run --out "$WORK/runs" | sed -n '1,6p' ); echo "Not starting (see AI_PREREG.md)."; exit 1; }
+fi
 cd "$CODE/orchestrator"
 NS3_ROOT="$NS3" nohup python3 combined_campaign.py --plan "$PLAN" --workers "$W" --out "$WORK/runs" \
   >> "$WORK/runs/console.log" 2>&1 &

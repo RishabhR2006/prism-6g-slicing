@@ -13,7 +13,13 @@ for d in "$WORK"/runs/*/*/seed*/; do
   for f in meta.json totals.json orchestrator.json windows.jsonl frames.jsonl run.json; do
     [ -f "$d$f" ] && cp "$d$f" "$HERE/runs/$rel"
   done
+  # v2.2 AI: the online KPI log is the training data (compressed; every single-cell orchestrated run)
+  [ -f "${d}kpi_log.jsonl" ] && gzip -c "${d}kpi_log.jsonl" > "$HERE/runs/${rel}kpi_log.jsonl.gz"
   n=$((n + 1))
 done
-cp "$WORK/runs/plan.json" "$WORK/runs/campaign.log" "$HERE/runs/" 2> /dev/null || true
+cp "$WORK"/runs/plan*.json "$WORK/runs/campaign.log" "$HERE/runs/" 2> /dev/null || true
+if ls "$WORK"/runs/*/ai_nr2/seed* > /dev/null 2>&1; then
+  python3 "$HERE/../v2-multi-cell/PRISM_v2/orchestrator/ai_report.py" --root "$WORK/runs" --out "$HERE/AI_RESULTS.md" > /dev/null
+  echo "AI report: $HERE/AI_RESULTS.md"
+fi
 echo "copied $n runs to $HERE/runs ($(du -sh "$HERE/runs" | cut -f1)); report: $HERE/COMBINED_RESULTS.md"

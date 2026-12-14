@@ -10,7 +10,12 @@
   **BUILD OK 14 Dec 18:45** (binary sha256 953429d11a9174c3, program sources c6a3d885e39dacd3);
   `--PrintHelp` lists bufferKb/nCells/numerology/eventScale/radioProfile; the 7 prism-slice sources
   match the repository. No simulation has been run.
-- Next: friend's review on pull request #1, then `bash run.sh core` (about 15–20 h).
+- **AI decision-maker built (14 Dec, night), NOT run** (see `AI_PREREG.md`, section below). Rebuilt
+  with the run-time URLLC back-off + 5 online KPIs: **BUILD OK 14 Dec 19:59** (binary sha256
+  c0b4600ade3548bb, program sources 5e82af1e1864e3d7; previous fingerprint kept in
+  `~/prism_v22/build_fingerprint_before_ai.txt`). Default runs unchanged (no PARAM = old back-off).
+- Next: friend's review; optionally `bash ai_smoke.sh` (~30 min); then `bash run.sh ai_collect`
+  (~8-10 h) and/or `bash run.sh core` (~15-20 h). Nothing starts without the user's go-ahead.
 
 ## Timeline
 
@@ -40,3 +45,50 @@
 2. `bash run.sh core` in Ubuntu; `bash status.sh` to watch.
 3. `bash collect.sh`; commit the results and `runs/`.
 4. If C1 holds: the first measured gain from an AI feature; then consider `run.sh all`.
+
+## AI decision-maker (started 14 Dec, night) - PLAN, nothing run
+
+User: "make it genuinely AI driven, don't compromise, don't fake anything"; "build the AI and keep it
+ready, don't run the simulation yet"; also address Ishaan's docs/GAPS_AND_FIXES.md.
+
+Facts from the 62 recorded runs (v1 + v1.1): orchestrator misses 1.2-1.3 % of slice-windows; 96 % of
+its misses are URLLC-1 latency misses. URLLC miss rate: orch 4.1 %, priority 4.6 %, static 14 %, no
+slicing 95 %. 45 % of URLLC windows miss during the alarm burst (90-92 s, demand x2.6), 3.7 % at
+other times. Recorded runs never tried large standing URLLC reserves, so their effect is not in data.
+
+Design:
+1. AI provisioner: deep-RL policy (PPO, torch) decides every active slice's provisioning margin every
+   100 ms (replaces the hand-written headroom rule); rules R1-R7 stay as the safety shield (audited).
+   Plain-Python inference in the bridge (no numpy in WSL).
+2. Digital twin: learned outcome model (ensemble) from ns-3 windows; exogenous traffic/channel traces
+   replayed with randomisation; validated on held-out runs (per-window accuracy + rule-based replay
+   vs real ns-3 violation rates). Ensemble disagreement penalised in training (stay in data support).
+3. Online KPI message extended (symbol use, HARQ retx share, unserved UE slots) so the AI sees the
+   URLLC radio signals live; bridge logs the online KPIs for exact training data.
+4. Pipeline: ai_collect (exploration runs, seeds 101-108) -> retrain on v2.2 data -> ai_eval
+   (orch_ai vs orch, NEW seeds 21-28, pre-registered). Training seeds never used for evaluation.
+
+### AI decision-maker: what was built (14 Dec, night; nothing run)
+
+- Ishaan pushed `docs/GAPS_AND_FIXES.md` to main (de7b69b, based on the cleaned history, noreply
+  email); merged into v2.2; a "Response in v2.2" table appended at its end.
+- ns-3 (C++): `PARAM urllcMcsBackoff=v` in the control line sets URLLC's MCS back-off for the next
+  period (line without it = `--urllcMcsBackoff`, so old runs behave the same); online KPI message +
+  `served_bps`, `sym_share`, `retx_sym_share`, `unserved_ue_slots_per_slot`, `in_contract`,
+  `mcs_backoff`; windows.jsonl + `mcs_backoff` for URLLC. Compiled, no warnings.
+- Python `orchestrator/prism_ai/`: features (fs1, 32 state + 3 action), plain-Python MLP, controller
+  (modes ai / explore with logged probabilities, fail-safe counted as a fault), data loader
+  (kpi_log or windows.jsonl), train.py (5-net outcome ensemble + policy, pessimism, support mask),
+  smoke_check.py. orchestrator.py: AI margin replaces the headroom heuristic when given; rules and
+  audit unchanged. ns3_bridge.py: `--ai ai|explore`, PARAM with the quotas (same lag), kpi_log.jsonl
+  for every single-cell orch run, `ai` block in orchestrator.json.
+- Campaign: plans `ai_collect` (16 runs, seeds 101-108) and `ai_eval` (48 runs, seeds 21-28: ai_nr2,
+  orch_nr2, fixedbo_nr2); ai_eval refuses the preliminary model, eval seeds in training, or a failed
+  A0 gate. `ai_report.py` (A0-A5), scripts ai_smoke.sh, ai_train.cmd, gap1_memory.sh; gap 2
+  diagnosis runs in kpi_campaign.py + diag_report.py.
+- Preliminary model (v1/v1.1 data, 44 runs, 186,384 examples, held-out seeds 6-8): URLLC AUC 0.799
+  (persistence 0.713); per-run violations predicted 641 vs actual 600 (corr 0.96); policy predicts
+  no gain (1.28 % vs 1.26 %) because the old data only have back-off 4. Copy in models/ai_v0_preliminary.
+- Checks: test_ai 16/16, test_combined 12/12, test_autonomy 11, test_slice_priorities 16,
+  test_ts28531 12, bridge FIFO tests PASS (WSL), mutation check PASS - on Windows and WSL (no numpy);
+  paper numbers 86/86; decision time with AI p99 1.79 ms (WSL, synthetic KPIs); MANIFEST 72 files OK.

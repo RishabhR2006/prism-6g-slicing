@@ -105,6 +105,7 @@ class SliceAwareMacScheduler : public MmWaveMacScheduler
     void AllocateBySlice(UeMap& ueInfo, int symAvail);
     template <typename UeMap>
     void ReportSlot(const UeMap& ueInfo);
+    int UrllcBackoff() const; // MCS back-off for URLLC UEs now (run-time override or attribute)
     int DelayCriticalReserve(int symAvail);
     bool RetxFits(uint16_t rnti, int numSym, int symAvail);
     /* Lay out the slot's DL data transmissions with delay-critical UEs first, whether the

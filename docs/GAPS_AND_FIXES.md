@@ -133,3 +133,15 @@ From `v2-multi-cell/PRISM_v2/IMT_COMPLIANCE.md` and `STANDARDS_5G_6G.md`:
 3. Gap 5, pre-registered.
 4. Gap 6 is waiting for the v2.2 results (`v2.2-combined/`).
 5. Gap 7 and the 5G-LENA port are larger projects.
+
+## Response in v2.2 (14 December 2026): prepared, nothing run yet
+
+| Gap | What v2.2 now has | Still needed |
+|---|---|---|
+| 1. 3-cell run out of memory | `v2.2-combined/gap1_memory.sh`: peak memory (GNU time) of a 10 s 3-cell run with the 4 MB and the 384 kB RLC buffer, one at a time, and the largest output files | running it (about 1–2 h); switching off unused trace files needs a check of which files the mmWave module writes |
+| 2. URLLC about 10× slower on 3 cells | four opt-in diagnosis runs in `kpi_campaign.py`, each switching one suspected cause off: `diag-noho` (`--handoverMode=NoAuto`), `diag-staticchan` (channel and LOS state never redrawn), `diag-lowoutage` (`--outageDb=-15`), `diag-all`; `diag_report.py` puts them next to `latency` and `latency-1cell` | running them (`--profiles 5g-fr1 --tests latency latency-1cell diag-noho diag-staticchan diag-lowoutage diag-all`); logging the NR/LTE path of late packets needs C++ work |
+| 3. URLLC under full eMBB load | the URLLC MCS back-off can now be set in every 100 ms period (`PARAM urllcMcsBackoff=v` in the control line), and `ai_collect` tries 2, 4, 6, 8 and 10 | splitting late packets' delay into queueing / HARQ / RLC (C++); mini-slot reservation |
+| 4. 99.999 % within 1 ms, stalls | unchanged; `--rlcAm=false` (UM RLC, all bearers) and `--numerology=3` already exist | runs |
+| 5. AI shows no benefit | the AI now makes the decisions and aims at the cause: every 100 ms a learned policy picks each slice's margin and URLLC's link protection, trained against a model that predicts next-period SLA misses (held-out URLLC AUC 0.80 on the v1/v1.1 runs, 0.71 for "same as now"); rules R1–R7 stay as an audited shield; tests A0–A5 pre-registered on new seeds (`v2.2-combined/AI_PREREG.md`) | `ai_collect` (16 runs), training, `ai_eval` (48 runs) |
+| 6. eMBB-1 frame jitter | unchanged: waits for C6 | |
+| 7. O-RAN E2 | the AI controller is a self-contained plain-Python module (`prism_ai/controller.py`, one call per control period) that an xApp could host | the xApp |
