@@ -3,8 +3,8 @@
 ## Status (14 Dec 2026)
 
 - **Prepared, pre-registered, NOT run.** No v2.2 result exists.
-- Folder: `C:\Users\risha\Downloads\PRISM_v2.2_combined` = GitHub `main` at `5d91adc` (v1.1 + Ishaan's
-  v2.1) plus branch `v2.2`, pushed to GitHub 14 Dec with pull request #1 for review (main untouched).
+- Folder: `C:\Users\risha\Downloads\PRISM_v2.2_combined` = GitHub `main` (v1.1 + Ishaan's
+  v2.1, history cleaned 14 Dec; now at de7b69b with GAPS_AND_FIXES.md) plus branch `v2.2`, pushed to GitHub 14 Dec with pull request #1 for review (main untouched).
 - Simulator for v2.2: `~/prism_v22/ns-3-mmwave-oran` in WSL (copied from the Sep 2026 sources in
   `~/drytest/prism_v2`, built by `build.sh`). Older installs untouched.
   **BUILD OK 14 Dec 18:45** (binary sha256 953429d11a9174c3, program sources c6a3d885e39dacd3);
