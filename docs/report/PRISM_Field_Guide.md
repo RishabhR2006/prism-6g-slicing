@@ -572,7 +572,7 @@ v1 left one question open: does forecasting itself reduce broken promises? Three
 
 > **Key point.** The gain comes from the closed-loop rules acting every 100 ms, not from forecasting. Forecasting can only help where misses come from allocation lag, for example a tenant asking for a slice in the middle of a surge, and no such scenario has been tested yet.
 
-The full results are written up as an IEEE-format paper, 'AI-Driven Dynamic Network Slicing in 6G', and a 14-slide final presentation.
+The full results are written up as an IEEE-format paper, 'AI-Driven Dynamic Network Slicing in 6G', and a 16-slide final presentation.
 
 ## 25. The large-scale campaign
 

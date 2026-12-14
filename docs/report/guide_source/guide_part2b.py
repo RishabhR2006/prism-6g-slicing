@@ -176,7 +176,7 @@ PART2B = [
         "Forecasting can only help where misses come from allocation lag, for example a tenant asking "
         "for a slice in the middle of a surge, and no such scenario has been tested yet."),
     P("The full results are written up as an IEEE-format paper, 'AI-Driven Dynamic Network Slicing "
-      "in 6G', and a 14-slide final presentation."),
+      "in 6G', and a 16-slide final presentation."),
 
     H2("25. The large-scale campaign"),
     P("v2 repeats the whole experiment at the size of the August study — 3 cells, 51 UEs — with the AI "
