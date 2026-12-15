@@ -137,3 +137,14 @@ too.
   no simulation with it has run yet. Step 0 checks it in about half an hour. Without the new
   `PARAM` the simulator behaves as before: a control line without it restores `--urllcMcsBackoff`.
 - Single cell only. Multi-cell AI and an O-RAN E2/xApp deployment are later work.
+
+## Changes after the start
+
+- 15 December 2026, 10:40 (after training, before `ai_eval`): one check in `test_ai.py`
+  (`test_ai_mode_runs_the_loop`) assumed that the AI always sends back-off 4, which was true only for
+  the preliminary model (the only level in the v1/v1.1 data). It failed with the trained model and
+  was replaced by a stricter check: every control line carries exactly the back-off the AI decided.
+  No change to the design, the data, the model, the seeds or the pass rules.
+- Validation seeds: of 6, 7, 8, 107, 108 only 107 and 108 exist among the v2.2 runs (the `core` plan
+  with seeds 6-8 has not been run), so A0 was computed on seeds 107 and 108 (4 runs), as the
+  training command specifies.

@@ -1,10 +1,10 @@
 {
  "meta": {
-  "created": "2026-12-14T20:10:50",
+  "created": "2026-12-15T10:40:02",
   "feature_version": "fs1",
-  "runs": 44,
-  "examples": 186384,
-  "training_examples": 135552,
+  "runs": 16,
+  "examples": 67792,
+  "training_examples": 50844,
   "heldout_seeds": [
    6,
    7,
@@ -12,18 +12,18 @@
    107,
    108
   ],
-  "data_sha256": "eced5dd9227bab31",
-  "trained_on_v22_collect": false,
-  "explored_examples": 0,
+  "data_sha256": "4b0a361dc8fbbd81",
+  "trained_on_v22_collect": true,
+  "explored_examples": 67792,
   "all_seeds": [
-   1,
-   2,
-   3,
-   4,
-   5,
-   6,
-   7,
-   8
+   101,
+   102,
+   103,
+   104,
+   105,
+   106,
+   107,
+   108
   ],
   "excluded_seeds": [
    21,
@@ -36,13 +36,13 @@
    28
   ],
   "backoff_support": {
-   "2": 0,
-   "4": 37728,
-   "6": 0,
-   "8": 0,
-   "10": 0
+   "2": 1352,
+   "4": 8406,
+   "6": 1374,
+   "8": 1524,
+   "10": 1492
   },
-  "best_fixed_backoff": 4,
+  "best_fixed_backoff": 10,
   "hyper": {
    "ensemble": 5,
    "hidden": 128,
@@ -63,38 +63,38 @@
   "torch": "2.15.0+cpu"
  },
  "outcome_validation": {
-  "examples": 50832,
-  "violations": 600,
+  "examples": 16948,
+  "violations": 358,
   "by_type": {
    "URLLC": {
-    "examples": 14148,
-    "violations": 571,
-    "auc": 0.798819330672417,
-    "avg_precision": 0.5048593156636749,
-    "base_rate": 0.04035906121134758,
-    "brier": 0.023466777056455612,
-    "brier_base_rate": 0.038730207830667496,
-    "persistence_auc": 0.7125307982607343
+    "examples": 4716,
+    "violations": 343,
+    "auc": 0.7374006542932746,
+    "avg_precision": 0.4148601048768684,
+    "base_rate": 0.0727311298251152,
+    "brier": 0.04973209649324417,
+    "brier_base_rate": 0.06744131445884705,
+    "persistence_auc": 0.6541459352680342
    },
    "eMBB": {
-    "examples": 22536,
-    "violations": 10,
-    "auc": 0.8233951877830064,
-    "avg_precision": 0.00374530471008411,
-    "base_rate": 0.0004437344614416361,
-    "brier": 0.0004494508320931345,
-    "brier_base_rate": 0.0004435375449247658,
-    "persistence_auc": 0.49988901713575423
+    "examples": 7516,
+    "violations": 13,
+    "auc": 0.977516685633439,
+    "avg_precision": 0.7509945465827819,
+    "base_rate": 0.0017296434380114079,
+    "brier": 0.0005530835478566587,
+    "brier_base_rate": 0.0017266516806557775,
+    "persistence_auc": 0.8844821045940598
    },
    "MIoT": {
-    "examples": 14148,
-    "violations": 19,
-    "auc": 0.9403876312623161,
-    "avg_precision": 0.8021046748784433,
-    "base_rate": 0.0013429459650069475,
-    "brier": 0.0003305625286884606,
-    "brier_base_rate": 0.0013411424588412046,
-    "persistence_auc": 0.8682441115883346
+    "examples": 4716,
+    "violations": 2,
+    "auc": 0.4944845142129826,
+    "avg_precision": 0.008832958812463858,
+    "base_rate": 0.00042408821173012257,
+    "brier": 0.0004239952249918133,
+    "brier_base_rate": 0.00042390835005789995,
+    "persistence_auc": 0.7498939329656343
    }
   },
   "calibration": [
@@ -103,250 +103,178 @@
      0,
      0.005
     ],
-    "n": 36378,
-    "predicted": 0.00020122852583881468,
-    "observed": 0.0003573588328436017
+    "n": 12151,
+    "predicted": 0.00017387974367011338,
+    "observed": 0.000329191010678187
    },
    {
     "bin": [
      0.005,
      0.01
     ],
-    "n": 1370,
-    "predicted": 0.008875302039086819,
-    "observed": 0.006569343153387308
+    "n": 49,
+    "predicted": 0.007207968272268772,
+    "observed": 0.0
    },
    {
     "bin": [
      0.01,
      0.02
     ],
-    "n": 3917,
-    "predicted": 0.01532051246613264,
-    "observed": 0.012509573251008987
+    "n": 280,
+    "predicted": 0.015452099032700062,
+    "observed": 0.014285714365541935
    },
    {
     "bin": [
      0.02,
      0.05
     ],
-    "n": 7702,
-    "predicted": 0.029863517731428146,
-    "observed": 0.02804466336965561
+    "n": 1710,
+    "predicted": 0.03572801500558853,
+    "observed": 0.035087719559669495
    },
    {
     "bin": [
      0.05,
      0.1
     ],
-    "n": 1084,
-    "predicted": 0.06502386927604675,
-    "observed": 0.049815498292446136
+    "n": 2495,
+    "predicted": 0.06735130399465561,
+    "observed": 0.0677354708313942
    },
    {
     "bin": [
      0.1,
      0.2
     ],
-    "n": 97,
-    "predicted": 0.12475894391536713,
-    "observed": 0.06185567006468773
+    "n": 135,
+    "predicted": 0.12199068069458008,
+    "observed": 0.08148147910833359
    },
    {
     "bin": [
      0.2,
      0.5
     ],
-    "n": 34,
-    "predicted": 0.2944992184638977,
-    "observed": 0.23529411852359772
+    "n": 18,
+    "predicted": 0.31181013584136963,
+    "observed": 0.2777777910232544
    },
    {
     "bin": [
      0.5,
      1.0
     ],
-    "n": 250,
-    "predicted": 0.9562599062919617,
-    "observed": 0.9800000190734863
+    "n": 110,
+    "predicted": 0.930568277835846,
+    "observed": 0.9545454382896423
    }
   ],
   "per_run": [
    {
-    "run": "v1.1-milestones/runs/in_contract/orch/seed6",
-    "examples": 4236,
-    "violations_actual": 14,
-    "violations_predicted": 32.02947235107422
-   },
-   {
-    "run": "v1.1-milestones/runs/in_contract/orch/seed7",
-    "examples": 4236,
-    "violations_actual": 50,
-    "violations_predicted": 53.85365295410156
-   },
-   {
-    "run": "v1.1-milestones/runs/in_contract/orch/seed8",
-    "examples": 4236,
-    "violations_actual": 67,
-    "violations_predicted": 60.40911102294922
-   },
-   {
-    "run": "v1.1-milestones/runs/in_contract/orch_reactive/seed6",
-    "examples": 4236,
-    "violations_actual": 6,
-    "violations_predicted": 26.189748764038086
-   },
-   {
-    "run": "v1.1-milestones/runs/in_contract/orch_reactive/seed7",
-    "examples": 4236,
-    "violations_actual": 55,
-    "violations_predicted": 48.50895690917969
-   },
-   {
-    "run": "v1.1-milestones/runs/in_contract/orch_reactive/seed8",
-    "examples": 4236,
-    "violations_actual": 47,
-    "violations_predicted": 50.652767181396484
-   },
-   {
-    "run": "v1.1-milestones/runs/stress/orch/seed6",
-    "examples": 4236,
-    "violations_actual": 42,
-    "violations_predicted": 51.91451644897461
-   },
-   {
-    "run": "v1.1-milestones/runs/stress/orch/seed7",
-    "examples": 4236,
-    "violations_actual": 56,
-    "violations_predicted": 61.55589294433594
-   },
-   {
-    "run": "v1.1-milestones/runs/stress/orch/seed8",
-    "examples": 4236,
+    "run": "v2.2-combined/runs/in_contract/explore_nr2/seed107",
+    "examples": 4237,
     "violations_actual": 87,
-    "violations_predicted": 78.58061218261719
+    "violations_predicted": 88.94232177734375
    },
    {
-    "run": "v1.1-milestones/runs/stress/orch_reactive/seed6",
-    "examples": 4236,
-    "violations_actual": 41,
-    "violations_predicted": 51.59494400024414
+    "run": "v2.2-combined/runs/in_contract/explore_nr2/seed108",
+    "examples": 4237,
+    "violations_actual": 74,
+    "violations_predicted": 79.78465270996094
    },
    {
-    "run": "v1.1-milestones/runs/stress/orch_reactive/seed7",
-    "examples": 4236,
-    "violations_actual": 58,
-    "violations_predicted": 61.864845275878906
+    "run": "v2.2-combined/runs/stress/explore_nr2/seed107",
+    "examples": 4237,
+    "violations_actual": 112,
+    "violations_predicted": 93.9674072265625
    },
    {
-    "run": "v1.1-milestones/runs/stress/orch_reactive/seed8",
-    "examples": 4236,
-    "violations_actual": 77,
-    "violations_predicted": 64.0096435546875
+    "run": "v2.2-combined/runs/stress/explore_nr2/seed108",
+    "examples": 4237,
+    "violations_actual": 85,
+    "violations_predicted": 97.67845916748047
    }
   ],
   "overall": {
-   "auc": 0.9379656228433403,
-   "avg_precision": 0.5080747566267391,
-   "base_rate": 0.011803587898612022,
-   "brier": 0.006822741590440273,
-   "brier_base_rate": 0.011664263904094696,
-   "persistence_auc": 0.7217550565376653,
-   "sym_share_mae": 0.013052830472588539,
-   "served_ratio_mae": 0.01905655674636364
+   "auc": 0.9263415061236997,
+   "avg_precision": 0.42767102914425714,
+   "base_rate": 0.021123437210917473,
+   "brier": 0.014201858080923557,
+   "brier_base_rate": 0.020677238702774048,
+   "persistence_auc": 0.6804299217742397,
+   "sym_share_mae": 0.011585481464862823,
+   "served_ratio_mae": 0.01711956225335598
   },
   "per_run_summary": {
-   "runs": 12,
-   "mean_abs_error": 9.178959687550863,
-   "actual_total": 600.0,
-   "predicted_total": 641.1641635894775,
-   "correlation": 0.9598597302947632
+   "runs": 4,
+   "mean_abs_error": 9.609506607055664,
+   "actual_total": 358.0,
+   "predicted_total": 360.37284088134766,
+   "correlation": 0.5780309106940337
   }
  },
  "policy_vs_recorded": {
-  "recorded_reward": -0.019103603437542915,
-  "policy_reward": -0.019270282238721848,
-  "recorded_pred_violation_rate": 0.012613397091627121,
-  "policy_pred_violation_rate": 0.012777636758983135,
-  "actual_violation_rate": 0.011803588290840416,
+  "recorded_reward": -0.032310403883457184,
+  "policy_reward": -0.026061683893203735,
+  "recorded_pred_violation_rate": 0.021263442933559418,
+  "policy_pred_violation_rate": 0.015900256112217903,
+  "actual_violation_rate": 0.02112343639367477,
   "by_type": {
    "URLLC": {
-    "recorded_quota_mean": 1.47682785987854,
-    "policy_quota_mean": 1.2805087566375732,
-    "policy_margin_mean": 5.975205421447754,
-    "recorded_pred_violation": 0.043501295149326324,
-    "policy_pred_violation": 0.04417039826512337,
+    "recorded_quota_mean": 1.2942945957183838,
+    "policy_quota_mean": 1.0930864810943604,
+    "policy_margin_mean": 2.197030544281006,
+    "recorded_pred_violation": 0.07375150918960571,
+    "policy_pred_violation": 0.054502956569194794,
     "policy_backoff_counts": {
-     "2": 0,
-     "4": 14148,
-     "6": 0,
-     "8": 0,
-     "10": 0
+     "2": 209,
+     "4": 0,
+     "6": 302,
+     "8": 322,
+     "10": 3883
     }
    },
    "eMBB": {
-    "recorded_quota_mean": 4.668105602264404,
-    "policy_quota_mean": 3.842184543609619,
-    "policy_margin_mean": 1.1535626649856567,
-    "recorded_pred_violation": 0.0004499246715568006,
-    "policy_pred_violation": 0.00039587734499946237
+    "recorded_quota_mean": 5.33988094329834,
+    "policy_quota_mean": 4.914282321929932,
+    "policy_margin_mean": 1.454325795173645,
+    "recorded_pred_violation": 0.0016415509162470698,
+    "policy_pred_violation": 0.0016252333298325539
    },
    "MIoT": {
-    "recorded_quota_mean": 0.24000002443790436,
-    "policy_quota_mean": 0.24039600789546967,
-    "policy_margin_mean": 2.324364423751831,
-    "recorded_pred_violation": 0.0011003916151821613,
-    "policy_pred_violation": 0.0011074721114709973
+    "recorded_quota_mean": 0.23999999463558197,
+    "policy_quota_mean": 0.2509758770465851,
+    "policy_margin_mean": 5.575196743011475,
+    "recorded_pred_violation": 4.7242028813343495e-05,
+    "policy_pred_violation": 4.798775989911519e-05
    }
   }
  },
  "fixed_backoff_scores": {
-  "4": -0.06551404297351837
+  "2": -0.12829722464084625,
+  "4": -0.11502182483673096,
+  "6": -0.10528335720300674,
+  "8": -0.09952261298894882,
+  "10": -0.0972551703453064
  },
  "runs": [
-  "v1-single-cell/reports/ns3_reference/runs/in_contract/orch/seed1",
-  "v1-single-cell/reports/ns3_reference/runs/in_contract/orch/seed2",
-  "v1-single-cell/reports/ns3_reference/runs/in_contract/orch/seed3",
-  "v1-single-cell/reports/ns3_reference/runs/in_contract/orch_reactive/seed1",
-  "v1-single-cell/reports/ns3_reference/runs/in_contract/orch_reactive/seed2",
-  "v1-single-cell/reports/ns3_reference/runs/in_contract/orch_reactive/seed3",
-  "v1-single-cell/reports/ns3_reference/runs/stress/orch/seed1",
-  "v1-single-cell/reports/ns3_reference/runs/stress/orch/seed2",
-  "v1-single-cell/reports/ns3_reference/runs/stress/orch/seed3",
-  "v1-single-cell/reports/ns3_reference/runs/stress/orch_reactive/seed1",
-  "v1-single-cell/reports/ns3_reference/runs/stress/orch_reactive/seed2",
-  "v1-single-cell/reports/ns3_reference/runs/stress/orch_reactive/seed3",
-  "v1.1-milestones/runs/in_contract/orch/seed1",
-  "v1.1-milestones/runs/in_contract/orch/seed2",
-  "v1.1-milestones/runs/in_contract/orch/seed3",
-  "v1.1-milestones/runs/in_contract/orch/seed4",
-  "v1.1-milestones/runs/in_contract/orch/seed5",
-  "v1.1-milestones/runs/in_contract/orch/seed6",
-  "v1.1-milestones/runs/in_contract/orch/seed7",
-  "v1.1-milestones/runs/in_contract/orch/seed8",
-  "v1.1-milestones/runs/in_contract/orch_reactive/seed1",
-  "v1.1-milestones/runs/in_contract/orch_reactive/seed2",
-  "v1.1-milestones/runs/in_contract/orch_reactive/seed3",
-  "v1.1-milestones/runs/in_contract/orch_reactive/seed4",
-  "v1.1-milestones/runs/in_contract/orch_reactive/seed5",
-  "v1.1-milestones/runs/in_contract/orch_reactive/seed6",
-  "v1.1-milestones/runs/in_contract/orch_reactive/seed7",
-  "v1.1-milestones/runs/in_contract/orch_reactive/seed8",
-  "v1.1-milestones/runs/stress/orch/seed1",
-  "v1.1-milestones/runs/stress/orch/seed2",
-  "v1.1-milestones/runs/stress/orch/seed3",
-  "v1.1-milestones/runs/stress/orch/seed4",
-  "v1.1-milestones/runs/stress/orch/seed5",
-  "v1.1-milestones/runs/stress/orch/seed6",
-  "v1.1-milestones/runs/stress/orch/seed7",
-  "v1.1-milestones/runs/stress/orch/seed8",
-  "v1.1-milestones/runs/stress/orch_reactive/seed1",
-  "v1.1-milestones/runs/stress/orch_reactive/seed2",
-  "v1.1-milestones/runs/stress/orch_reactive/seed3",
-  "v1.1-milestones/runs/stress/orch_reactive/seed4",
-  "v1.1-milestones/runs/stress/orch_reactive/seed5",
-  "v1.1-milestones/runs/stress/orch_reactive/seed6",
-  "v1.1-milestones/runs/stress/orch_reactive/seed7",
-  "v1.1-milestones/runs/stress/orch_reactive/seed8"
+  "v2.2-combined/runs/in_contract/explore_nr2/seed101",
+  "v2.2-combined/runs/in_contract/explore_nr2/seed102",
+  "v2.2-combined/runs/in_contract/explore_nr2/seed103",
+  "v2.2-combined/runs/in_contract/explore_nr2/seed104",
+  "v2.2-combined/runs/in_contract/explore_nr2/seed105",
+  "v2.2-combined/runs/in_contract/explore_nr2/seed106",
+  "v2.2-combined/runs/in_contract/explore_nr2/seed107",
+  "v2.2-combined/runs/in_contract/explore_nr2/seed108",
+  "v2.2-combined/runs/stress/explore_nr2/seed101",
+  "v2.2-combined/runs/stress/explore_nr2/seed102",
+  "v2.2-combined/runs/stress/explore_nr2/seed103",
+  "v2.2-combined/runs/stress/explore_nr2/seed104",
+  "v2.2-combined/runs/stress/explore_nr2/seed105",
+  "v2.2-combined/runs/stress/explore_nr2/seed106",
+  "v2.2-combined/runs/stress/explore_nr2/seed107",
+  "v2.2-combined/runs/stress/explore_nr2/seed108"
  ]
 }

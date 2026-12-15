@@ -239,7 +239,10 @@ class BridgeLoop(unittest.TestCase):
     def test_ai_mode_runs_the_loop(self):
         lines, decided, klog, log = self.run_loop("ai", 0)
         self.assertTrue(all(b in (None, *F.BACKOFF_LEVELS) for b in decided))
-        self.assertTrue(any(l.endswith("PARAM urllcMcsBackoff=4") for l in lines))
+        # every period's control line carries exactly the back-off the AI decided (any trained model)
+        sent = [int(m.group(1)) if (m := re.search(r"PARAM urllcMcsBackoff=(\d+)$", ln)) else None for ln in lines]
+        self.assertEqual(sent, decided)
+        self.assertTrue(any(s is not None for s in sent))
 
 
 class DataLoader(unittest.TestCase):

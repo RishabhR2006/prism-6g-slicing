@@ -1,20 +1,20 @@
-44 runs, 186384 examples (135552 training, 50832 held out: seeds [6, 7, 8, 107, 108]), loaded in 9 s
-URLLC back-off levels in the training data: {2: 0, 4: 37728, 6: 0, 8: 0, 10: 0} -> allowed [4]
+16 runs, 67792 examples (50844 training, 16948 held out: seeds [6, 7, 8, 107, 108]), loaded in 6 s
+URLLC back-off levels in the training data: {2: 1352, 4: 8406, 6: 1374, 8: 1524, 10: 1492} -> allowed [2, 4, 6, 8, 10]
 outcome ensemble: 5 x MLP 35-128-128-3
-  member 0: 14 epochs, best validation loss 0.0344
-  member 1: 14 epochs, best validation loss 0.0343
-  member 2: 14 epochs, best validation loss 0.0342
-  member 3: 15 epochs, best validation loss 0.0341
-  member 4: 14 epochs, best validation loss 0.0344
-held-out: AUC 0.938 (persistence 0.722), avg precision 0.508 vs base rate 0.0118, Brier 0.00682 vs 0.01166
-  URLLC: AUC 0.799 (persistence 0.713), 571 violations in 14148
-  eMBB: AUC 0.823 (persistence 0.5), 10 violations in 22536
-  MIoT: AUC 0.94 (persistence 0.868), 19 violations in 14148
-  per run: actual 600 vs predicted 641.2 violations, mean abs error 9.2, correlation 0.9598597302947632
+  member 0: 39 epochs, best validation loss 0.0602
+  member 1: 23 epochs, best validation loss 0.0615
+  member 2: 35 epochs, best validation loss 0.0612
+  member 3: 35 epochs, best validation loss 0.0607
+  member 4: 27 epochs, best validation loss 0.0622
+held-out: AUC 0.926 (persistence 0.680), avg precision 0.428 vs base rate 0.0211, Brier 0.01420 vs 0.02068
+  URLLC: AUC 0.737 (persistence 0.654), 343 violations in 4716
+  eMBB: AUC 0.978 (persistence 0.884), 13 violations in 7516
+  MIoT: AUC 0.494 (persistence 0.75), 2 violations in 4716
+  per run: actual 358 vs predicted 360.4 violations, mean abs error 9.6, correlation 0.5780309106940337
 policy: MLP 32-48-48-6, lam 1.0, beta_sym 0.1, beta_quota 0.001
-  policy epoch 10: predicted reward on held-out seeds -0.01928
-  policy epoch 20: predicted reward on held-out seeds -0.01927
-  policy epoch 30: predicted reward on held-out seeds -0.01928
-  policy epoch 40: predicted reward on held-out seeds -0.01927
-held-out, model-predicted violation rate: recorded actions 0.0126, policy 0.0128 (actual 0.0118)
-best fixed URLLC back-off by the model: 4 {'4': -0.06551404297351837}
+  policy epoch 10: predicted reward on held-out seeds -0.02619
+  policy epoch 20: predicted reward on held-out seeds -0.02612
+  policy epoch 30: predicted reward on held-out seeds -0.02610
+  policy epoch 40: predicted reward on held-out seeds -0.02607
+held-out, model-predicted violation rate: recorded actions 0.0213, policy 0.0159 (actual 0.0211)
+best fixed URLLC back-off by the model: 10 {'2': -0.12829722464084625, '4': -0.11502182483673096, '6': -0.10528335720300674, '8': -0.09952261298894882, '10': -0.0972551703453064}
