@@ -285,3 +285,10 @@ Design:
 - 19:30: PR #1 title and description updated (owner: "do whatever you can until 10 pm"): status,
   AI results table, links to AI_RESULTS / AI_EXPLORATORY / COMBINED_RESULTS / comparison PDF; the
   combined C1-C5 / E1 part marked as prepared, not run. Owner then asked to push: pushed.
+- 19:45 (16 Dec): milestone-8 test PREPARED, not run (owner: "do whatever you can until 10 pm"):
+  `AI_REACTIVE_PREREG.md` (R1 SLA violation rate, R2 in-contract URLLC misses, R3 eMBB no harm;
+  AI arm = the ai_eval ai_nr2 runs, reused and disclosed); config `reactive_nr2` (= orch_nr2 with
+  policy orch_reactive), plan `ai_reactive` (32 jobs, 16 done, 16 to run), `ai_reactive_report.py`,
+  run.sh / collect.sh support, 3 new checks in test_ai.py (21/21 OK on Windows and in WSL),
+  test_combined OK, dry run lists 16 reactive runs to do, report says "incomplete" now.
+  MANIFEST-OK. Not started: CPU kept free for the owner's video calls; needs ~11 h on 8 workers.

@@ -13,6 +13,9 @@ plans (C1–C5, E1) have not been run; C6 and S1/S2 are judged on the 64 runs th
 Side-by-side comparison of v1.1, v2.1 and v2.2 (milestones, results, flaws, final verdict):
 `docs/report/PRISM_v1.1_vs_v2.1_vs_v2.2.pdf`.
 
+**Prepared, not run (16 Dec 2026):** the AI against the *reactive* orchestrator, the comparison
+milestone 8 names (`AI_REACTIVE_PREREG.md`; plan `ai_reactive`, 16 new runs, about 11 hours).
+
 **New: an AI decides.** A learned policy now chooses every slice's provisioning margin and
 URLLC's link protection every 100 ms. The rules R1–R7 stay as a safety shield and are audited in
 every period. Design, evidence and the pre-registered tests A0–A5 are in `AI_PREREG.md`; the
@@ -65,6 +68,7 @@ v1.1 and v2.1 each did something the other did not:
 | A3 | ai_eval | 16 more | Does the gain come from adapting, not from the best fixed setting? |
 | A4 | ai_eval | (same) | eMBB throughput not more than 2 % lower |
 | A5 | ai_eval | (same) | 0 rule violations, 0 AI faults, decision p99 ≤ 10 ms |
+| R1–R3 | ai_reactive | 16 new | AI vs the reactive orchestrator (milestone 8); the ai_eval AI runs are reused |
 
 `core` = 32 runs, `all` = 64 runs (a configuration shared by two tests runs once); `ai_collect` = 16,
 `ai_eval` = 48 (new seeds 21–28, never used in training).

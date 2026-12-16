@@ -295,6 +295,18 @@ class CampaignPlans(unittest.TestCase):
         for plan, n in (("core", 32), ("extended", 40), ("all", 64)):
             self.assertEqual(len(cc.plan_jobs(plan)), n)
 
+    def test_reactive_plan_adds_only_the_reactive_runs(self):
+        jobs = cc.plan_jobs("ai_reactive")
+        self.assertEqual(len(jobs), 32)
+        self.assertEqual({c for _, c, _ in jobs}, {"ai_nr2", "reactive_nr2"})
+        self.assertEqual({s for _, _, s in jobs}, set(range(21, 29)))
+        self.assertTrue(set((sc, s) for sc, c, s in jobs if c == "ai_nr2")
+                        <= set((sc, s) for sc, c, s in cc.plan_jobs("ai_eval") if c == "ai_nr2"))
+        r, o = dict(cc.CONFIGS["reactive_nr2"]), dict(cc.CONFIGS["orch_nr2"])
+        self.assertEqual(r.pop("policy"), "orch_reactive")
+        self.assertEqual(o.pop("policy"), "orch")
+        self.assertEqual(r, o)
+
     def test_eval_refuses_the_preliminary_model(self):
         info = cc.ai_policy_info()
         if not info["trained_on_v22_collect"]:
@@ -334,6 +346,30 @@ class Report(unittest.TestCase):
         self.assertEqual(sum(f"| stress/seed{s} |" in md for s in range(21, 29)), 8)
         self.assertIn("8 AI runs, 1 failing", md)
         self.assertIn("| stress/seed28 | 0 | 0 | 12.00 | NO |", md)
+
+
+
+class ReactiveReport(unittest.TestCase):
+    """ai_reactive_report gives the milestone-8 verdict that AI_REACTIVE_PREREG.md defines."""
+
+    def test_milestone_mapping(self):
+        import ai_reactive_report as rr
+        t = lambda met, partly: {"met": met, "partly": partly}  # noqa: E731
+        self.assertEqual(rr.milestone({"R1": t(True, True), "R3": t(True, False)}), "met")
+        self.assertEqual(rr.milestone({"R1": t(False, True), "R3": t(True, False)}), "partly met")
+        self.assertEqual(rr.milestone({"R1": t(False, False), "R3": t(True, False)}), "not met")
+        self.assertEqual(rr.milestone({"R1": t(True, True), "R3": t(False, False)}), "not met")
+        self.assertEqual(rr.milestone({"R1": t(None, False), "R3": t(True, False)}), "incomplete")
+
+    def test_no_runs_is_incomplete(self):
+        import tempfile
+        import ai_reactive_report as rr
+        from compare_seeds import violation_rate
+        with tempfile.TemporaryDirectory() as d:
+            R = {"R1": rr.improvement(d, violation_rate), "R2": rr.improvement(d, violation_rate),
+                 "R3": rr.no_harm(d)}
+            self.assertEqual(rr.milestone(R), "incomplete")
+            self.assertIn("**incomplete**", rr.to_md(R))
 
 
 if __name__ == "__main__":

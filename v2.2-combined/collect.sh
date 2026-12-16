@@ -22,4 +22,9 @@ if ls "$WORK"/runs/*/ai_nr2/seed* > /dev/null 2>&1; then
   python3 "$HERE/../v2-multi-cell/PRISM_v2/orchestrator/ai_report.py" --root "$WORK/runs" --out "$HERE/AI_RESULTS.md" > /dev/null
   echo "AI report: $HERE/AI_RESULTS.md"
 fi
+if ls "$WORK"/runs/*/reactive_nr2/seed* > /dev/null 2>&1; then
+  python3 "$HERE/../v2-multi-cell/PRISM_v2/orchestrator/ai_reactive_report.py" --root "$WORK/runs" \
+    --out "$HERE/AI_REACTIVE_RESULTS.md" > /dev/null
+  echo "AI vs reactive report: $HERE/AI_REACTIVE_RESULTS.md"
+fi
 echo "copied $n runs to $HERE/runs ($(du -sh "$HERE/runs" | cut -f1)); report: $HERE/COMBINED_RESULTS.md"

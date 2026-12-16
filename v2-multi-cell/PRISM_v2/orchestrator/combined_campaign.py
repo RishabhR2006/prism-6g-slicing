@@ -18,6 +18,9 @@ Plans:
               8 NEW seeds (21-28) x 2 scenarios x 3 configurations                    48 runs
               (refuses to start unless models/ai/policy.json was trained on ai_collect data and
               passed the A0 validation gate; see v2.2-combined/AI_PREREG.md)
+  ai_reactive the AI vs the reactive orchestrator (rules without forecasting) on the ai_eval seeds
+              21-28: 16 new reactive_nr2 runs; the ai_nr2 runs of ai_eval are reused, not re-run
+              (v2.2-combined/AI_REACTIVE_PREREG.md; same refusal rule as ai_eval)    16 new runs
 
 Output: <out>/<scenario>/<config>/seed<N>/ (windows.jsonl, frames.jsonl, orchestrator.json, totals.json,
 meta.json, run.json). A configuration shared by two tests is run once. Finished runs are skipped, so an
@@ -65,6 +68,8 @@ CONFIGS = {
                             ai="ai"),
     "fixedbo_nr2":     dict(policy="orch", lifecycle="scenario", lag_ms=0.0, autonomy=False, numerology=2,
                             fixed_backoff=True),
+    # milestone 8 (AI_REACTIVE_PREREG.md): the rules without forecasting, otherwise exactly orch_nr2
+    "reactive_nr2":    dict(policy="orch_reactive", lifecycle="scenario", lag_ms=0.0, autonomy=False, numerology=2),
 }
 
 # test -> (plan, [(scenario, config, seeds)]); the report pairs the configurations by seed
@@ -82,9 +87,11 @@ TESTS = {
                                        for cfg in ("ai_nr2", "orch_nr2")]),
     "A3_adaptivity":      ("ai_eval", [(sc, cfg, SEEDS_EVAL) for sc in ("in_contract", "stress")
                                        for cfg in ("ai_nr2", "fixedbo_nr2")]),
+    "R1_ai_vs_reactive":  ("ai_reactive", [(sc, cfg, SEEDS_EVAL) for sc in ("in_contract", "stress")
+                                           for cfg in ("ai_nr2", "reactive_nr2")]),
 }
 PLANS = {"core": ["core"], "extended": ["extended"], "all": ["core", "extended"],
-         "ai_collect": ["ai_collect"], "ai_eval": ["ai_eval"]}
+         "ai_collect": ["ai_collect"], "ai_eval": ["ai_eval"], "ai_reactive": ["ai_reactive"]}
 
 
 def job_dir(out, scenario, config, seed):
@@ -172,10 +179,10 @@ def main():
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--dry-run", action="store_true", help="list the runs and exit; nothing is started")
     a = ap.parse_args()
-    if a.plan == "ai_eval":
+    if a.plan in ("ai_eval", "ai_reactive"):
         info = ai_policy_info()
         if info["problems"]:
-            print("ai_eval refused:\n  " + "\n  ".join(info["problems"]))
+            print(f"{a.plan} refused:\n  " + "\n  ".join(info["problems"]))
             if not a.dry_run:
                 sys.exit(2)
     jobs = plan_jobs(a.plan)
@@ -194,7 +201,7 @@ def main():
                    "buffer": BUFFER, "lag_ms": LAG_MS, "configs": CONFIGS, "tests": TESTS,
                    "jobs": jobs, "started": time.strftime("%Y-%m-%d %H:%M:%S"),
                    "ns3_root": os.environ.get("NS3_ROOT"),
-                   "ai_policy": ai_policy_info() if a.plan == "ai_eval" else None}, f, indent=1)
+                   "ai_policy": ai_policy_info() if a.plan in ("ai_eval", "ai_reactive") else None}, f, indent=1)
     log = open(os.path.join(a.out, "campaign.log"), "a")
     t0 = time.time()
     with Pool(a.workers) as pool:
