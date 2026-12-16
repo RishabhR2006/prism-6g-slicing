@@ -99,7 +99,7 @@ def main():
     md = to_md(R)
     print(md)
     if a.out:
-        with open(a.out, "w") as f:
+        with open(a.out, "w", encoding="utf-8") as f:
             f.write(md)
         with open(os.path.splitext(a.out)[0] + ".json", "w") as f:
             json.dump(R, f, indent=1)

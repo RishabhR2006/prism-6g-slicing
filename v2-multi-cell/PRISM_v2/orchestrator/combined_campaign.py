@@ -21,6 +21,9 @@ Plans:
   ai_reactive the AI vs the reactive orchestrator (rules without forecasting) on the ai_eval seeds
               21-28: 16 new reactive_nr2 runs; the ai_nr2 runs of ai_eval are reused, not re-run
               (v2.2-combined/AI_REACTIVE_PREREG.md; same refusal rule as ai_eval)    16 new runs
+  gap4        Ishaan's gap 4 (URLLC 99.999 % within 1 ms): the rules with UM RLC and with 0.125 ms
+              slots on seeds 21-28; the orch_nr2 runs of ai_eval are reused
+              (v2.2-combined/GAP4_PREREG.md)                                          32 new runs
 
 Output: <out>/<scenario>/<config>/seed<N>/ (windows.jsonl, frames.jsonl, orchestrator.json, totals.json,
 meta.json, run.json). A configuration shared by two tests is run once. Finished runs are skipped, so an
@@ -70,6 +73,9 @@ CONFIGS = {
                             fixed_backoff=True),
     # milestone 8 (AI_REACTIVE_PREREG.md): the rules without forecasting, otherwise exactly orch_nr2
     "reactive_nr2":    dict(policy="orch_reactive", lifecycle="scenario", lag_ms=0.0, autonomy=False, numerology=2),
+    # gap 4 (GAP4_PREREG.md): orch_nr2 with unacknowledged-mode RLC (--rlcAm=false, all bearers)
+    "orch_um_nr2":     dict(policy="orch", lifecycle="scenario", lag_ms=0.0, autonomy=False, numerology=2,
+                            rlc_am=False),
 }
 
 # test -> (plan, [(scenario, config, seeds)]); the report pairs the configurations by seed
@@ -89,9 +95,12 @@ TESTS = {
                                        for cfg in ("ai_nr2", "fixedbo_nr2")]),
     "R1_ai_vs_reactive":  ("ai_reactive", [(sc, cfg, SEEDS_EVAL) for sc in ("in_contract", "stress")
                                            for cfg in ("ai_nr2", "reactive_nr2")]),
+    "G4_urllc_1ms":       ("gap4", [(sc, cfg, SEEDS_EVAL) for sc in ("in_contract", "stress")
+                                    for cfg in ("orch_nr2", "orch_um_nr2", "orch_nr3")]),
 }
 PLANS = {"core": ["core"], "extended": ["extended"], "all": ["core", "extended"],
-         "ai_collect": ["ai_collect"], "ai_eval": ["ai_eval"], "ai_reactive": ["ai_reactive"]}
+         "ai_collect": ["ai_collect"], "ai_eval": ["ai_eval"], "ai_reactive": ["ai_reactive"],
+         "gap4": ["gap4"]}
 
 
 def job_dir(out, scenario, config, seed):
@@ -155,6 +164,8 @@ def one(job):
         return job, "skipped", 0.0
     c = CONFIGS[config]
     extra = [BUFFER]
+    if c.get("rlc_am") is False:
+        extra.append("--rlcAm=false")
     ai_info = {}
     if c.get("fixed_backoff"):
         b = ai_policy_info()["best_fixed_backoff"]

@@ -307,6 +307,19 @@ class CampaignPlans(unittest.TestCase):
         self.assertEqual(o.pop("policy"), "orch")
         self.assertEqual(r, o)
 
+    def test_gap4_plan_reuses_the_rule_runs_and_adds_um_and_short_slots(self):
+        jobs = cc.plan_jobs("gap4")
+        self.assertEqual(len(jobs), 48)
+        self.assertEqual({c for _, c, _ in jobs}, {"orch_nr2", "orch_um_nr2", "orch_nr3"})
+        self.assertEqual({s for _, _, s in jobs}, set(range(21, 29)))
+        um, o = dict(cc.CONFIGS["orch_um_nr2"]), dict(cc.CONFIGS["orch_nr2"])
+        self.assertIs(um.pop("rlc_am"), False)
+        self.assertEqual(um, o)
+        n3 = dict(cc.CONFIGS["orch_nr3"])
+        self.assertEqual(n3.pop("numerology"), 3)
+        o.pop("numerology")
+        self.assertEqual(n3, o)
+
     def test_eval_refuses_the_preliminary_model(self):
         info = cc.ai_policy_info()
         if not info["trained_on_v22_collect"]:
@@ -370,6 +383,47 @@ class ReactiveReport(unittest.TestCase):
                  "R3": rr.no_harm(d)}
             self.assertEqual(rr.milestone(R), "incomplete")
             self.assertIn("**incomplete**", rr.to_md(R))
+
+
+
+class Gap4Report(unittest.TestCase):
+    """gap4_report gives the verdicts that GAP4_PREREG.md defines."""
+
+    def test_verdicts(self):
+        import gap4_report as g
+        v = lambda g1, partly, g2, g4: {"G1": {"met": g1, "partly": partly}, "G2": {"met": g2},  # noqa: E731
+                                         "G4": {"met": g4}}
+        self.assertEqual(g.verdict(v(None, False, None, None)), "incomplete")
+        self.assertTrue(g.verdict(v(True, True, True, False)).startswith("harms"))
+        self.assertTrue(g.verdict(v(False, False, True, True)).startswith("reaches the 5G target"))
+        self.assertTrue(g.verdict(v(True, True, False, True)).startswith("improves URLLC within 1 ms in both"))
+        self.assertTrue(g.verdict(v(False, True, False, True)).startswith("improves URLLC within 1 ms in one"))
+        self.assertEqual(g.verdict(v(False, False, False, True)), "no improvement")
+
+    def test_no_runs_is_incomplete(self):
+        import tempfile
+        import gap4_report as g
+        with tempfile.TemporaryDirectory() as d:
+            R = g.judge(d)
+            self.assertEqual({R["variants"][k]["verdict"] for k in g.VARIANTS}, {"incomplete"})
+            self.assertIn("**Verdict: incomplete**", g.to_md(R))
+
+    def test_only_the_um_runs_get_the_rlc_switch(self):
+        import tempfile
+        from unittest import mock
+        seen = {}
+
+        def fake_run(policy, scenario, seed, out_dir, *args, **kw):
+            os.makedirs(out_dir, exist_ok=True)
+            seen[os.path.basename(os.path.dirname(out_dir))] = (kw["extra"], kw["numerology"])
+            return {"rc": 0, "wall_s": 0.0}
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(cc.ns3_bridge, "run", fake_run):
+            for cfg in ("orch_nr2", "orch_um_nr2", "orch_nr3"):
+                cc.one((d, "stress", cfg, 21))
+        self.assertIn("--rlcAm=false", seen["orch_um_nr2"][0])
+        self.assertNotIn("--rlcAm=false", seen["orch_nr2"][0])
+        self.assertNotIn("--rlcAm=false", seen["orch_nr3"][0])
+        self.assertEqual([seen[c][1] for c in ("orch_nr2", "orch_um_nr2", "orch_nr3")], [2, 2, 3])
 
 
 if __name__ == "__main__":

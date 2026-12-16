@@ -14,7 +14,9 @@ Side-by-side comparison of v1.1, v2.1 and v2.2 (milestones, results, flaws, fina
 `docs/report/PRISM_v1.1_vs_v2.1_vs_v2.2.pdf`.
 
 **Prepared, not run (16 Dec 2026):** the AI against the *reactive* orchestrator, the comparison
-milestone 8 names (`AI_REACTIVE_PREREG.md`; plan `ai_reactive`, 16 new runs, about 11 hours).
+milestone 8 names (`AI_REACTIVE_PREREG.md`; plan `ai_reactive`, 16 new runs, about 11 hours), and
+Ishaan's gap 4, URLLC 99.999 % within 1 ms with UM RLC or 0.125 ms slots (`GAP4_PREREG.md`; plan
+`gap4`, 32 new runs, roughly 1–1.5 days).
 
 **New: an AI decides.** A learned policy now chooses every slice's provisioning margin and
 URLLC's link protection every 100 ms. The rules R1–R7 stay as a safety shield and are audited in
@@ -69,6 +71,7 @@ v1.1 and v2.1 each did something the other did not:
 | A4 | ai_eval | (same) | eMBB throughput not more than 2 % lower |
 | A5 | ai_eval | (same) | 0 rule violations, 0 AI faults, decision p99 ≤ 10 ms |
 | R1–R3 | ai_reactive | 16 new | AI vs the reactive orchestrator (milestone 8); the ai_eval AI runs are reused |
+| G1–G4 | gap4 | 32 new | UM RLC and 0.125 ms slots vs the rules: URLLC within 1 ms, the 99.999 % target, stalls, no harm |
 
 `core` = 32 runs, `all` = 64 runs (a configuration shared by two tests runs once); `ai_collect` = 16,
 `ai_eval` = 48 (new seeds 21–28, never used in training).

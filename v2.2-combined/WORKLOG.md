@@ -277,18 +277,26 @@ Design:
   (built from make_comparison3_final.js by colourize.py).
 - 19:17: PR #1 comment edited to link the comparison PDF; PDF opened for the owner in Chrome.
   (Times of the two entries above corrected to 19:12 / 19:16.)
-- 19:25: owner: no green/red cells; mark only the last column where the latest version is best. Done
+- 19:19: owner: no green/red cells; mark only the last column where the latest version is best. Done
   (scratchpad bestcol.py -> make_comparison3_best.js): no cell fills except the last column, light
   teal where v2.2 is best or joint best (results: 8 rows; flaws: 6 rows); last columns renamed
   "Best" / "Best on this point" and the flaws table now names the best version per point. Desktop
   and docs/report copies replaced (5 pages each, checked by eye).
-- 19:30: PR #1 title and description updated (owner: "do whatever you can until 10 pm"): status,
+- 19:20: PR #1 title and description updated (owner: "do whatever you can until 10 pm"): status,
   AI results table, links to AI_RESULTS / AI_EXPLORATORY / COMBINED_RESULTS / comparison PDF; the
   combined C1-C5 / E1 part marked as prepared, not run. Owner then asked to push: pushed.
-- 19:45 (16 Dec): milestone-8 test PREPARED, not run (owner: "do whatever you can until 10 pm"):
+- 19:23 (16 Dec): milestone-8 test PREPARED, not run (owner: "do whatever you can until 10 pm"):
   `AI_REACTIVE_PREREG.md` (R1 SLA violation rate, R2 in-contract URLLC misses, R3 eMBB no harm;
   AI arm = the ai_eval ai_nr2 runs, reused and disclosed); config `reactive_nr2` (= orch_nr2 with
   policy orch_reactive), plan `ai_reactive` (32 jobs, 16 done, 16 to run), `ai_reactive_report.py`,
   run.sh / collect.sh support, 3 new checks in test_ai.py (21/21 OK on Windows and in WSL),
   test_combined OK, dry run lists 16 reactive runs to do, report says "incomplete" now.
   MANIFEST-OK. Not started: CPU kept free for the owner's video calls; needs ~11 h on 8 workers.
+- 19:28: (times of the three entries above corrected to the commit times 19:19 / 19:20 / 19:23.)
+  Gap 4 test PREPARED, not run: `GAP4_PREREG.md` (G1 URLLC late-or-lost vs the rules, G2 the 99.999 %
+  target, G3 stalls >= 100 ms reported, G4 no harm to SLA rate / eMBB); configs `orch_um_nr2`
+  (= orch_nr2 + --rlcAm=false) and `orch_nr3` on seeds 21-28, baseline = the ai_eval orch_nr2 runs
+  (reused, disclosed); plan `gap4` (48 jobs, 16 done, 32 to run); `gap4_report.py`; run.sh /
+  collect.sh support; test_ai 25/25 OK on Windows and in WSL (a mocked run checks that only the UM
+  runs get --rlcAm=false). PDCP duplication checked in the ns-3 source: McEnbPdcp sends each packet
+  over one leg only, so that fix cannot be tried. Not started (CPU kept free; roughly 1-1.5 days).

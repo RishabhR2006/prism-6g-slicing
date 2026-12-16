@@ -8,12 +8,14 @@
 #                           only after ai_collect, collect.sh and ai_train.cmd (see AI_PREREG.md)
 #   bash run.sh ai_reactive AI vs the reactive orchestrator (milestone 8): 16 new runs on the ai_eval
 #                           seeds, about 11 hours (see AI_REACTIVE_PREREG.md)
+#   bash run.sh gap4        Ishaan's gap 4: the rules with UM RLC and with 0.125 ms slots, 32 new runs,
+#                           roughly 1-1.5 days (see GAP4_PREREG.md)
 # Optional: WORKERS=6 bash run.sh core   (simulations at the same time; default 8)
 # Finished runs are skipped, so the same command continues an interrupted campaign.
 set -uo pipefail
 PLAN="${1:-}"
-case "$PLAN" in core|extended|all|ai_collect|ai_eval|ai_reactive) ;;
-  *) echo "usage: bash run.sh core | extended | all | ai_collect | ai_eval | ai_reactive"; exit 1 ;; esac
+case "$PLAN" in core|extended|all|ai_collect|ai_eval|ai_reactive|gap4) ;;
+  *) echo "usage: bash run.sh core | extended | all | ai_collect | ai_eval | ai_reactive | gap4"; exit 1 ;; esac
 W="${WORKERS:-8}"
 WORK="${WORK:-$HOME/prism_v22}"
 NS3="$WORK/ns-3-mmwave-oran"
