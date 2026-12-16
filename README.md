@@ -4,7 +4,7 @@
 
 - **What it is:** a network-slice orchestrator for 5G NR that re-divides the radio between URLLC, eMBB and mMTC slices every 100 ms, measured inside the ns-3 (ns-O-RAN) simulator.
 - **Key result (v1, one cell):** windows where a slice missed its contract drop from 25.8 % with no slicing to 0.93 % (1.47 % under stress); 99.9 % of URLLC packets arrive within 1 ms.
-- **Status (Dec 2026):** v1 validated (19/20 checklist items). v1.1 adds LSTM/Transformer forecasters, an admission-control survey and an 8-seed statistical test. Forecasting showed **no significant SLA gain** over the reactive orchestrator ([v1.1-milestones/](v1.1-milestones/)). The results are written up as an IEEE-format paper ([paper/](paper/)) with a 16-slide final presentation ([docs/report/](docs/report/)). v2 (3 cells, 51 users, handovers) is built and verified; its full-scale campaign ran out of memory and was stopped. The v2.1 campaigns (128 runs) did complete: predictive admission, autonomous slice lifecycle (TS 28.531) and anomaly actions, plus 5G/6G KPI and mobility tests ([v2-multi-cell/PRISM_v2/README_v2.md](v2-multi-cell/PRISM_v2/README_v2.md), sections H and I).
+- **Status (Dec 2026):** v1 validated (19/20 checklist items). v1.1 adds LSTM/Transformer forecasters, an admission-control survey and an 8-seed statistical test. Forecasting showed **no significant SLA gain** over the reactive orchestrator ([v1.1-milestones/](v1.1-milestones/)). The results are written up as an IEEE-format paper ([paper/](paper/)) with a 17-slide final presentation ([docs/report/](docs/report/)). v2 (3 cells, 51 users, handovers) is built and verified; its full-scale campaign ran out of memory and was stopped. The v2.1 campaigns (128 runs) did complete: predictive admission, autonomous slice lifecycle (TS 28.531) and anomaly actions, plus 5G/6G KPI and mobility tests ([v2-multi-cell/PRISM_v2/README_v2.md](v2-multi-cell/PRISM_v2/README_v2.md), sections H and I).
 - **Start here:** the paper in [paper/](paper/), then [Reproducing](#reproducing) below, or `v2-multi-cell/HOW_TO_RUN.txt` for v2.
 - **Built with:** ns-3 / C++, Python. Samsung Research × Amrita University Bangalore collaboration.
 
@@ -75,8 +75,9 @@ these scenarios: the forecasters and predictive admission. Table: `v1.1-mileston
 - [`paper/`](paper/): the IEEE-format paper *AI-Driven Dynamic Network Slicing in 6G* (LaTeX, five
   figures, an Overleaf zip), plus `verify_paper_numbers.py`, which recomputes all 86 simulation
   numbers in the paper from the raw runs in this repository, and `make_figures.py`.
-- [`docs/report/PRISM_Final_Presentation.pptx`](docs/report/): the 16-slide final presentation:
-  the paper's results plus two slides on v2.1 (milestone tests, 5G/6G requirements).
+- [`docs/report/PRISM_Final_Presentation.pptx`](docs/report/): the 17-slide final presentation:
+  the paper's results, two slides on v2.1 (milestone tests, 5G/6G requirements) and one on the
+  v2.2 learned AI (results on the `v2.2` branch, pull request #1).
 
 ### What v2 adds
 
@@ -111,7 +112,7 @@ v1.1-milestones/   v1 + LSTM/Transformer forecasters, admission-control survey, 
                    (32 runs) and the final worklet milestone table
 paper/             the IEEE-format paper, its figures and the scripts that rebuild and check them
 v2-multi-cell/     HOW_TO_RUN.txt + PRISM_v2/ (code, friend-facing scripts, models)
-docs/report/       final report (Dec 2026: v1, v1.1 and v2.1), final presentation (16 slides, Dec 2026),
+docs/report/       final report (Dec 2026: v1, v1.1 and v2.1), final presentation (17 slides, Dec 2026),
                    study guide (.docx/.html) and the same text as a field guide (.md); guide_source/
                    regenerates the guide
 docs/dev_notes/    development notes for v1 and v2: faults found, decisions and their measurements
