@@ -148,3 +148,22 @@ too.
 - Validation seeds: of 6, 7, 8, 107, 108 only 107 and 108 exist among the v2.2 runs (the `core` plan
   with seeds 6-8 has not been run), so A0 was computed on seeds 107 and 108 (4 runs), as the
   training command specifies.
+- Interim looks, at the owner's request, read only: 15 December 2026, 21:25 (10 of 48 runs done)
+  and 16 December 2026, about 09:30 (32 of 48 done: every `ai_nr2` and `orch_nr2` run). `ai_report.py`
+  was printed to the screen; no file was written. Nothing was changed or stopped because of them:
+  not the design, the model, the seeds, the runs or the pass rules.
+- 16 December 2026, during `ai_eval` (no run affected): `ai_report.py` corrected in two places.
+  (1) The A5 section listed at most 3 failing runs; it now lists every AI run in a table.
+  (2) The conclusion could add "its gain comes from adapting the URLLC protection" when A1 and A3
+  were met even if A4 or A5 were not; it now does so only if A1, A4, A5 and A3 are all met, as the
+  Claims paragraph above says. The tests and their pass rules are unchanged. Two checks added to
+  `test_ai.py` (class `Report`).
+- 16 December 2026, 19:00: `ai_eval` finished (48 of 48 runs, all exit code 0). `collect.sh` wrote
+  `AI_RESULTS.md`; the same report recomputed from the copies in `runs/` is identical. A1 partly met,
+  A2 partly met, A3 not met, A4 met, A5 not met; conclusion: no claim that the AI improves on the
+  rules. `COMBINED_RESULTS.md` S1 is now "not met" for the same reason as A5 (slowest decision p99
+  11.17 ms, in an AI run; 0 problems in the 3GPP checks).
+- Added after the results: `orchestrator/ai_explain.py` and `AI_EXPLORATORY.md`, an exploratory look
+  at why the results came out as they did (misses by slice and KPI, misses by URLLC back-off, the
+  fixed back-off against the rules, URLLC packets within 1 ms per run, decision time). It is not part
+  of the tests and supports no claim.

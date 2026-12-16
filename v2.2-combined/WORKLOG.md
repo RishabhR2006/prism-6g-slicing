@@ -1,6 +1,25 @@
 # PRISM v2.2 (combined) work log
 
-## Status (14 Dec 2026)
+## Status (16 Dec 2026, 19:15)
+
+- **AI evaluation FINISHED** 16 Dec 19:00: `ai_eval` 48/48 runs rc=0 (campaign 32.3 h). `collect.sh`
+  wrote `AI_RESULTS.md`, `COMBINED_RESULTS.md/.json` and copied 64 runs to `runs/` (201 MB).
+  **A0 met (0.737), A1 partly, A2 partly, A3 NOT met, A4 met, A5 NOT met -> no claim that the AI
+  improves on the rules.** S1 now "not met" (decision p99 11.17 ms in an AI run; 3GPP checks 0
+  problems). C6 not met (57.6-59.9 %). Exploratory (not pre-registered): `AI_EXPLORATORY.md` from
+  `orchestrator/ai_explain.py`.
+- All unit tests pass in WSL without load (test_ai 18/18, autonomy 11, combined 12, slice_priorities
+  16, ts28531 12, ns3_bridge / multicell_bridge / mutation_check PASS). MANIFEST-OK.
+- PDF rebuilt with final results: Desktop `PRISM_v1.1_vs_v2.1_vs_v2.2.pdf/.docx` (5 pages; generator
+  scratchpad `make_comparison3_final.js`).
+- **Gap chain running** (`~/prism_v22/after_eval.sh`, pid 6653): gap 1 started 19:01; gap 2 follows.
+  At the owner's request (video calls on the laptop) the chain and all its children are pinned to
+  CPUs 0-1 (taskset; children inherit). Results do not depend on wall-clock speed (lockstep).
+- Committed locally, NOT pushed (owner: push only when asked).
+- Open decisions for the owner: skip gaps 3/4/6/7 + C1-C5 as future work? pre-register an AI vs
+  reactive test (milestone 8)? push v2.2 to GitHub?
+
+## Earlier status (14 Dec 2026)
 
 - **Prepared, pre-registered, NOT run.** No v2.2 result exists.
 - Folder: `C:\Users\risha\Downloads\PRISM_v2.2_combined` = GitHub `main` (v1.1 + Ishaan's
@@ -135,3 +154,113 @@ Design:
 - 10:41: **ai_eval STARTED** (user approved in advance: "yes start it straight away"): 48 runs, 8 at
   a time, seeds 21-28, ai_nr2 / orch_nr2 / fixedbo_nr2 (back-off 10). Campaign pid 646; hidden
   keepalive wsl.exe Windows pid 10096. Expected end about Wed 16 Dec night / early Thu 17 Dec.
+- 18:27 (15 Dec): ai_eval check: 8/48 done, all rc=0 (5.5-5.6 h each, round 1 ended 16:19); round 2
+  (seeds 23-24) at 54-62 of 120 s. Projected end about 8-10 pm Wed 16 Dec.
+  User decision: do NOT push commit 1c51e71 (16 training runs + trained AI) yet; push only after the
+  final ai_eval results are in (and then still only when the user says so).
+- 21:25 (15 Dec): interim look at the user's request ("any failures? better than before?"). Read
+  only (ai_report.py printed to screen, no file written); NOTHING changed (model, code, seeds, rules).
+  10/48 runs done, all rc=0, no errors in logs; AI faults 0, rule violations 0.
+  Interim A1 (violation rate %, AI vs rules): in_contract 1.211 vs 1.093 (3 seeds, AI better 1/3);
+  stress 1.014 vs 1.309 (2 seeds, better 2/2). A2 URLLC in-contract miss %: 3.87 vs 3.81; 1.94 vs
+  3.02. A4 eMBB +0.05 % / +0.14 %. All far too few seeds to decide.
+  **A5 problem:** whole-decision p99 of the AI runs = 10.29, 10.01, 11.17 ms (in_contract 21-23) and
+  9.14, 8.90 (stress 21-22); rule is "every ai_nr2 run p99 <= 10 ms", so A5 is already NOT met and
+  cannot be recovered. AI part alone: mean ~3.5 ms, p99 7.1-8.4 ms (plain-Python networks with 8
+  sims on 8 cores, load 8.0); rules p99 2.1-3.0 ms. Earlier checks missed this: ai_collect timed the
+  explore mode (dice only, 0.06 ms) and the smoke test had only 2 sims running. Consequence under the
+  pre-registered claims: "the AI improves on the rules" cannot be claimed in this campaign even if
+  A1 passes. Campaign continues unchanged; the report will state this. A speed fix would need a new,
+  separately pre-registered run (user's decision, after the results).
+- 09:07 (16 Dec): 32/48 done, all rc=0 (all ai_nr2 + orch_nr2 runs complete; 16 fixedbo_nr2 left,
+  round 5 running). Second interim look at the user's request, read only, nothing changed.
+  A1 (8 seeds): in_contract 1.070 vs 1.061, diff +0.009 [-0.274, 0.292], 3/5 -> no significant
+  difference; stress 1.489 vs 1.728, diff -0.239 [-0.365, -0.113], 7/1 -> improves (-14 % relative).
+  A1 = partly met. A2: in_contract 3.432 vs 3.475 [-0.641, 0.556] n.s.; stress 3.373 vs 4.192,
+  -0.819 [-1.270, -0.368], 7/1 -> improves (-20 % relative). A2 = partly met. A4 met (+0.07 %
+  [-0.16, 0.29]; +0.02 % [-0.11, 0.14]). A5 NOT met: 0 rule violations and 0 faults in all 16 AI
+  runs, but whole-decision p99 > 10 ms in 5/16 (in_contract 21-24: 10.29, 10.01, 11.17, 10.18;
+  stress 24: 10.21). All 5 are in rounds 1-2 (daytime, laptop in use, rounds took 5.6 h); rounds 3-4
+  (overnight, 5.25 h) all 7.2-8.7 ms. A3 pending (fixedbo runs end ~19:00).
+- 09:40 (16 Dec): user: "dont make any compromises". Checks while round 5 runs (read only, nice 19):
+  integrity of all 32 ai_nr2/orch_nr2 runs: rc 0, 1200 periods, 1190 windows each; AI back-off
+  reached ns-3 exactly as decided in 1189/1189 periods in all 16 AI runs (AI used 2/6/8/10, never 4);
+  every rules run used the default back-off 4 only; offered traffic identical between AI and rules
+  for every seed (pairing valid). ns-3 waits for every control line (Exchange() blocks on getline),
+  so CPU load cannot change any SLA number, only the measured decision time (A5).
+  ai_report.py fixed (A5 table of every run; adaptation claim only if A1+A4+A5+A3, as the prereg
+  says); 2 tests added (test_ai 18/18 on Windows); MANIFEST updated (sha256sum -c OK in WSL);
+  disclosed in AI_PREREG "Changes after the start" with both interim looks. In WSL, test_ai gave
+  17/18: the in-test speed check (p99 < 10 ms) failed at 282 ms because I ran it at nice 19 with all
+  8 cores busy; rerun without load after the campaign.
+- 10:02 (16 Dec): user approved: start gap 1 + gap 2 straight after ai_eval. gap1_memory.sh hardened
+  (reads the last line of GNU time's file, so an out-of-memory stop of the 4 MB run no longer aborts
+  the 384 kB run; records exit/signal). Chain ~/prism_v22/after_eval.sh started hidden (Windows pid
+  5064, WSL bash pid 6653; it is also the keep-alive): waits for campaign pid 646, then gap 1 (two 10 s
+  3-cell runs, one at a time), then gap 2 (kpi_campaign.py --out ~/prism_v22/diag --profiles 5g-fr1,
+  tests latency latency-1cell diag-noho diag-staticchan diag-lowoutage diag-all, seeds 1 2 = 12 runs;
+  workers = 70 % of free memory / gap-1 peak, 1-6), then diag_report.py -> ~/prism_v22/diag/DIAG_RESULTS.md.
+  Log ~/prism_v22/after_eval.log.
+  Comparison PDF for the user: OneDrive Desktop PRISM_v1.1_vs_v2.1_vs_v2.2.pdf/.docx (3 tables,
+  5 pages; generator scratchpad make_comparison3_docx.js, Word export). Interim: A3 pending, to be
+  rebuilt with the final results tonight. Note: the rules baseline orch_nr2 = orchestrator WITH
+  forecasting (not the reactive one); milestone 8 worded accordingly.
+- 10:18 (16 Dec): health check: 32/48 OK, 8 fixedbo runs at 47-59 s, no errors, no zombie/stopped
+  processes, chain + keepalive + watcher alive, WSL 6.4 GB available, on mains 100 %.
+  EXPLORATORY (not pre-registered; read only; scratchpad explain.py / explain2.py, to be added to the
+  repo with the report): violating slice-windows summed over seeds 21-28, AI / rules:
+  stress 505 / 586: URLLC 493/559 (lat 473/549, tput 29/20), MIoT 4/20; URLLC over-contract misses
+  160/160 (untouched, as the shield intends); in-contract URLLC 333/399. Gain spread over 0-30 s,
+  40-50 s and 100-120 s; worse in 10-20 s and 80-90 s.
+  in_contract 363 / 360: URLLC 354/328 (tput 58/1, lat 324/328), MIoT 0/18, eMBB-1 6/11.
+  The AI's URLLC throughput misses sit at back-off 2: in_contract 51 of 58 (4.61 % of back-off-2
+  windows vs 0.00-0.11 % at 6/8/10; rules 1 in 9440); stress 25 of 29 (2.12 %). tput_ok = no stale
+  bits left at window end or served >= 95 % GBR (slice-registry.cc), so at the least cautious MCS
+  URLLC data is left waiting (likely more HARQ retransmissions). Candidate fix for a later,
+  separately pre-registered version: model/penalise this miss type or bar back-off 2 for URLLC.
+- 14:39 (16 Dec): progress check: 40/48 done, all rc=0, no failure lines. Last round running:
+  fixedbo_nr2 seeds 25-28 (both scenarios) at 19-48 s of 120 s, 0 error lines, no zombie/stopped
+  processes; chain (6653) + keepalive (675) alive; WSL 6.5 GB available. Expected end ~19:00-19:45.
+- 15:52 (16 Dec): progress check: 40/48 done, all rc=0; last 8 fixedbo runs at 50-65 s of 120 s,
+  0 error lines, no zombie/stopped processes; WSL 6.2 GB available. Expected end ~18:30-19:30.
+- 16:05 (16 Dec): user asked about the other gaps. Status given: gap 1 + 2 run automatically tonight
+  (approved); gap 3 partly (per-period URLLC back-off used by the AI, 1 cell only; delay split and
+  mini-slot reservation need C++); gap 4 not run (UM RLC / numerology 3 switches exist); gap 5 tested
+  (final tonight); gap 6 first check from the 16 ai_collect runs (COMBINED_RESULTS.md, 15 Dec):
+  C6 not met, 57.6 % / 58.7 % within 5 ms (p99 frame delay now ~105-119 ms instead of ~1 s), to be
+  re-judged on all runs tonight; fix = oldest-frame-first scheduling (C++); gap 7 not started.
+  v2.2 combined tests C1-C5 + E1 (64 runs, ~2 days at 8 workers) never run. No C++/ns-3 source edits in
+  WSL until the gap chain ends (a source change could trigger a rebuild mid-chain).
+- 16:15 (16 Dec): user asked which leftover gaps are valid / skippable. Advice: all 7 are real
+  measurements, but no unticked milestone depends on gaps 3, 4, 6, 7 or C1-C5 (milestones: 10 done,
+  8 partly, 11 tonight). Keep 1 + 2 (queued tonight, cheap; 2 may hide a setup bug). Gap 4 optional
+  (no code). Skip 3, 6, 7, the full 3-cell campaign and C1-C5 as stated limitations / future work.
+  Jitter is not in the SLA metric (throughput, latency, reliability only). Suggested instead: a
+  pre-registered AI vs reactive (orch_reactive) test on seeds 21-28 (16 runs, ~11 h) for milestone 8.
+  Awaiting the user's decision.
+- 17:09 (16 Dec): health check: 40/48 done, no failure lines; last 8 fixedbo runs at 67-88 s of 120 s,
+  0 error lines, no zombie/stopped processes; chain + keepalive alive; WSL 6.1 GB available; battery
+  100 % on AC. Middle of the storyline is the slow part; expected end revised to ~19:00-20:00.
+- 19:00 (16 Dec): **ai_eval finished**, 48/48 rc=0 (watcher besg2r30b exit 0). Last round 4.97-5.37 h
+  per run. `collect.sh` (WSL): AI_RESULTS.md, COMBINED_RESULTS.md/.json, 64 runs copied (201 MB).
+  FINAL: A1 partly (in_contract 1.070 vs 1.061 [-0.274, 0.292]; stress 1.489 vs 1.728
+  [-0.365, -0.113], 7/1); A2 partly (stress 3.373 vs 4.192 [-1.270, -0.368]); **A3 not met**
+  (AI vs fixedbo: in_contract 1.070 vs 0.958 [-0.310, 0.534] 2/6; stress 1.489 vs 1.536
+  [-0.239, 0.145] 5/2); A4 met (+0.07 %, +0.02 %); A5 not met (5/16 runs p99 > 10 ms, max 11.17;
+  0 rule violations, 0 AI faults). Conclusion: no claim. S1 not met (decision p99 11.17 ms > 10;
+  704 TS 28.531 ops, 1280 notifications, 0 problems). C6 not met. Rule audit 64 runs, 76,800
+  periods, 0 violations. AI_RESULTS.md recomputed from the repo copies: identical.
+- 19:05: `orchestrator/ai_explain.py` (new, exploratory) -> `AI_EXPLORATORY.md` (identical from the
+  repo copies). E1 fixedbo vs rules: violation rate in_contract -0.103 [-0.353, +0.147] 6/2, stress
+  -0.192 [-0.431, +0.048] 6/2; in-contract URLLC miss rate stress -1.164 [-1.672, -0.656] 8/0.
+  E2: fixedbo stress URLLC 495 (tput 91, lat 441, rel 30); E3: fixedbo tput misses 0.38 % / 0.96 %
+  at back-off 10; E4: fixedbo stress seed26 only 92.725 % URLLC packets within 1 ms (AI same seed
+  99.748 %); E5: AI part p99 5.83-8.37 ms, whole period 7.17-11.17 ms; rules 1.27-3.24 ms.
+  MANIFEST updated (ai_explain.py) -> MANIFEST-OK. AI_PREREG "Changes after the start" + README
+  status updated; docs/GAPS_AND_FIXES.md: "Update, 16 December 2026" table appended.
+- 19:05: unit tests in WSL without load: all pass (see status).
+- 19:06: owner asked to keep the laptop usable for Google Meet + YouTube: chain pid 6653 and its
+  children (gap1 bash 9890, time 9902, ns-3 9903) pinned to CPUs 0-1 with `taskset -a -p -c 0,1`
+  (mask 3); later children inherit.
+- 19:08: final PDF/DOCX on the Desktop (replaced the 10:02 interim copies, both mine), 5 pages,
+  producer Microsoft Word, no interim/pending wording left.

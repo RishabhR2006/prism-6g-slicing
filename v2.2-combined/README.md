@@ -1,6 +1,15 @@
 # PRISM v2.2: the v2.1 features, tested the v1.1 way, and an AI decision-maker
 
-**Status (14 Dec 2026): prepared and pre-registered, not run.** No v2.2 result exists yet.
+**Status (16 Dec 2026): the AI evaluation is finished** (`ai_collect` 16 runs + `ai_eval` 48 runs,
+all completed). Results by the pre-registered rules: `AI_RESULTS.md`. In short: under stress the AI
+had fewer SLA violations than the rules (1.49 % vs 1.73 %, 7 of 8 seeds), in the in-contract
+scenario no significant difference (A1 and A2 partly met); eMBB not harmed (A4 met); 0 rule
+violations and 0 AI faults, but the decision time p99 was above 10 ms in 5 of 16 AI runs (A5 not
+met); not significantly better than the rules with the best fixed URLLC back-off (A3 not met). So,
+by the rules fixed in advance, **no claim that the AI improves on the rules**. Why the results came
+out this way (exploratory, not pre-registered): `AI_EXPLORATORY.md`. The `core` and `extended`
+plans (C1–C5, E1) have not been run; C6 and S1/S2 are judged on the 64 runs that exist
+(`COMBINED_RESULTS.md`).
 
 **New: an AI decides.** A learned policy now chooses every slice's provisioning margin and
 URLLC's link protection every 100 ms. The rules R1–R7 stay as a safety shield and are audited in

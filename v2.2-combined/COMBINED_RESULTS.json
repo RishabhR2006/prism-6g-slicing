@@ -1,0 +1,498 @@
+{
+ "C1": {
+  "status": "not run"
+ },
+ "C2": {
+  "status": "not run"
+ },
+ "C3": {
+  "status": "not run"
+ },
+ "C4": {
+  "status": "not run"
+ },
+ "C5": {
+  "status": "not run"
+ },
+ "C6": {
+  "status": "done",
+  "by_run_set": {
+   "in_contract/ai_nr2": {
+    "runs": 8,
+    "windows": 9440,
+    "frame_jitter_ok": 5473,
+    "frame_p99_ms": [
+     106.299,
+     119.596,
+     111.156,
+     115.088,
+     113.491,
+     105.758,
+     110.577,
+     107.15
+    ],
+    "share_ok": 0.5797669491525423
+   },
+   "in_contract/explore_nr2": {
+    "runs": 8,
+    "windows": 9440,
+    "frame_jitter_ok": 5437,
+    "frame_p99_ms": [
+     106.807,
+     108.632,
+     118.605,
+     105.774,
+     116.892,
+     108.937,
+     116.567,
+     111.458
+    ],
+    "share_ok": 0.5759533898305085
+   },
+   "in_contract/fixedbo_nr2": {
+    "runs": 8,
+    "windows": 9440,
+    "frame_jitter_ok": 5527,
+    "frame_p99_ms": [
+     106.68,
+     119.632,
+     108.873,
+     115.939,
+     116.128,
+     106.839,
+     112.466,
+     104.229
+    ],
+    "share_ok": 0.5854872881355933
+   },
+   "in_contract/orch_nr2": {
+    "runs": 8,
+    "windows": 9440,
+    "frame_jitter_ok": 5521,
+    "frame_p99_ms": [
+     105.644,
+     120.54,
+     107.655,
+     114.227,
+     115.684,
+     108.092,
+     111.491,
+     105.723
+    ],
+    "share_ok": 0.5848516949152542
+   },
+   "stress/ai_nr2": {
+    "runs": 8,
+    "windows": 9440,
+    "frame_jitter_ok": 5657,
+    "frame_p99_ms": [
+     104.222,
+     117.896,
+     111.187,
+     120.306,
+     114.465,
+     105.647,
+     112.569,
+     110.712
+    ],
+    "share_ok": 0.5992584745762712
+   },
+   "stress/explore_nr2": {
+    "runs": 8,
+    "windows": 9440,
+    "frame_jitter_ok": 5539,
+    "frame_p99_ms": [
+     106.455,
+     114.581,
+     118.827,
+     106.1,
+     117.749,
+     107.307,
+     114.396,
+     109.251
+    ],
+    "share_ok": 0.5867584745762712
+   },
+   "stress/fixedbo_nr2": {
+    "runs": 8,
+    "windows": 9440,
+    "frame_jitter_ok": 5635,
+    "frame_p99_ms": [
+     105.394,
+     118.755,
+     112.66,
+     115.382,
+     115.423,
+     105.221,
+     112.22,
+     104.612
+    ],
+    "share_ok": 0.596927966101695
+   },
+   "stress/orch_nr2": {
+    "runs": 8,
+    "windows": 9440,
+    "frame_jitter_ok": 5658,
+    "frame_p99_ms": [
+     106.281,
+     118.142,
+     111.599,
+     117.96,
+     112.534,
+     105.447,
+     112.996,
+     107.328
+    ],
+    "share_ok": 0.599364406779661
+   }
+  },
+  "met": false
+ },
+ "E1": {
+  "status": "not run"
+ },
+ "S1": {
+  "status": "done",
+  "runs": 64,
+  "operations": 704,
+  "notifications": 1280,
+  "problems": 0,
+  "examples": [],
+  "decision_ms_p99_max": 11.168271004862618,
+  "control_loop_in_near_rt_range": true,
+  "conformance_met": true,
+  "timing_met": false,
+  "met": false
+ },
+ "S2": {
+  "status": "done",
+  "judged_set": "in_contract/orch_flash",
+  "by_run_set": {
+   "in_contract/ai_nr2": {
+    "runs": 8,
+    "acc": {
+     "5g_urllc": {
+      "ok": 19903655.000012897,
+      "sent": 19919861,
+      "worst_run": 0.9963092117,
+      "share": 0.9991864401068309
+     },
+     "6g_urllc": {
+      "ok": 0.0,
+      "sent": 19919861,
+      "worst_run": 0,
+      "share": 0.0
+     },
+     "5g_embb": {
+      "ok": 5128550.0,
+      "sent": 10160312,
+      "worst_run": 0.43681181644603556,
+      "share": 0.5047630427097121
+     },
+     "4g_urllc": {
+      "ok": 19919823.0,
+      "sent": 19919861,
+      "worst_run": 0.9999915662074801,
+      "share": 0.9999980923561665
+     },
+     "4g_embb": {
+      "ok": 6816668.999875614,
+      "sent": 10160312,
+      "worst_run": 0.635321522,
+      "share": 0.6709113853861588
+     }
+    }
+   },
+   "in_contract/explore_nr2": {
+    "runs": 8,
+    "acc": {
+     "5g_urllc": {
+      "ok": 19906333.000206254,
+      "sent": 19919895,
+      "worst_run": 0.9987803174,
+      "share": 0.9993191731284856
+     },
+     "6g_urllc": {
+      "ok": 0.0,
+      "sent": 19919895,
+      "worst_run": 0,
+      "share": 0.0
+     },
+     "5g_embb": {
+      "ok": 5131908.0,
+      "sent": 10156420,
+      "worst_run": 0.46791781446346203,
+      "share": 0.5052870991944012
+     },
+     "4g_urllc": {
+      "ok": 19919001.0,
+      "sent": 19919895,
+      "worst_run": 0.9996441751349102,
+      "share": 0.9999551202453627
+     },
+     "4g_embb": {
+      "ok": 6790070.000106031,
+      "sent": 10156420,
+      "worst_run": 0.6343243621,
+      "share": 0.668549547981083
+     }
+    }
+   },
+   "in_contract/fixedbo_nr2": {
+    "runs": 8,
+    "acc": {
+     "5g_urllc": {
+      "ok": 19908799.000375632,
+      "sent": 19919861,
+      "worst_run": 0.9982309152,
+      "share": 0.9994446748587067
+     },
+     "6g_urllc": {
+      "ok": 0.0,
+      "sent": 19919861,
+      "worst_run": 0,
+      "share": 0.0
+     },
+     "5g_embb": {
+      "ok": 5122259.0,
+      "sent": 10160296,
+      "worst_run": 0.43226733259207367,
+      "share": 0.5041446627145508
+     },
+     "4g_urllc": {
+      "ok": 19918883.0,
+      "sent": 19919861,
+      "worst_run": 0.9996072270227808,
+      "share": 0.9999509032718652
+     },
+     "4g_embb": {
+      "ok": 6784509.999877867,
+      "sent": 10160296,
+      "worst_run": 0.6210592343,
+      "share": 0.6677472782168814
+     }
+    }
+   },
+   "in_contract/orch_nr2": {
+    "runs": 8,
+    "acc": {
+     "5g_urllc": {
+      "ok": 19917353.999701153,
+      "sent": 19919861,
+      "worst_run": 0.9996236925,
+      "share": 0.9998741456931428
+     },
+     "6g_urllc": {
+      "ok": 0.0,
+      "sent": 19919861,
+      "worst_run": 0,
+      "share": 0.0
+     },
+     "5g_embb": {
+      "ok": 5128888.0,
+      "sent": 10160339,
+      "worst_run": 0.4297259834627123,
+      "share": 0.5047949679631752
+     },
+     "4g_urllc": {
+      "ok": 19919861.0,
+      "sent": 19919861,
+      "worst_run": 1.0,
+      "share": 1.0
+     },
+     "4g_embb": {
+      "ok": 6797178.000004354,
+      "sent": 10160339,
+      "worst_run": 0.6189442014,
+      "share": 0.668991261020361
+     }
+    }
+   },
+   "stress/ai_nr2": {
+    "runs": 8,
+    "acc": {
+     "5g_urllc": {
+      "ok": 21491644.999983862,
+      "sent": 21519861,
+      "worst_run": 0.9974836319,
+      "share": 0.9986888391139637
+     },
+     "6g_urllc": {
+      "ok": 0.0,
+      "sent": 21519861,
+      "worst_run": 0,
+      "share": 0.0
+     },
+     "5g_embb": {
+      "ok": 5078293.0,
+      "sent": 10165956,
+      "worst_run": 0.43032891542715185,
+      "share": 0.4995391481135665
+     },
+     "4g_urllc": {
+      "ok": 21519017.0,
+      "sent": 21519861,
+      "worst_run": 0.9996877309489857,
+      "share": 0.9999607804158215
+     },
+     "4g_embb": {
+      "ok": 6862815.999979004,
+      "sent": 10165956,
+      "worst_run": 0.6500324427,
+      "share": 0.6750782710429796
+     }
+    }
+   },
+   "stress/explore_nr2": {
+    "runs": 8,
+    "acc": {
+     "5g_urllc": {
+      "ok": 21473094.00010301,
+      "sent": 21519895,
+      "worst_run": 0.9961512897,
+      "share": 0.9978252217356549
+     },
+     "6g_urllc": {
+      "ok": 0.0,
+      "sent": 21519895,
+      "worst_run": 0,
+      "share": 0.0
+     },
+     "5g_embb": {
+      "ok": 5086100.0,
+      "sent": 10166336,
+      "worst_run": 0.4660642548110668,
+      "share": 0.5002884028228065
+     },
+     "4g_urllc": {
+      "ok": 21516572.0,
+      "sent": 21519895,
+      "worst_run": 0.998765420625022,
+      "share": 0.9998455847484385
+     },
+     "4g_embb": {
+      "ok": 6811172.000141421,
+      "sent": 10166336,
+      "worst_run": 0.650721522,
+      "share": 0.6699731348778382
+     }
+    }
+   },
+   "stress/fixedbo_nr2": {
+    "runs": 8,
+    "acc": {
+     "5g_urllc": {
+      "ok": 21238322.999786127,
+      "sent": 21519861,
+      "worst_run": 0.9272528353,
+      "share": 0.9869172946696136
+     },
+     "6g_urllc": {
+      "ok": 0.0,
+      "sent": 21519861,
+      "worst_run": 0,
+      "share": 0.0
+     },
+     "5g_embb": {
+      "ok": 5045421.0,
+      "sent": 10165943,
+      "worst_run": 0.4278504857047152,
+      "share": 0.4963062452740489
+     },
+     "4g_urllc": {
+      "ok": 21327071.0,
+      "sent": 21519861,
+      "worst_run": 0.931313819987301,
+      "share": 0.9910412990121079
+     },
+     "4g_embb": {
+      "ok": 6845340.000001646,
+      "sent": 10165943,
+      "worst_run": 0.6416099445,
+      "share": 0.6733600611376284
+     }
+    }
+   },
+   "stress/orch_nr2": {
+    "runs": 8,
+    "acc": {
+     "5g_urllc": {
+      "ok": 21482668.99999203,
+      "sent": 21519861,
+      "worst_run": 0.9972743292,
+      "share": 0.9982717360484824
+     },
+     "6g_urllc": {
+      "ok": 0.0,
+      "sent": 21519861,
+      "worst_run": 0,
+      "share": 0.0
+     },
+     "5g_embb": {
+      "ok": 5074331.0,
+      "sent": 10165959,
+      "worst_run": 0.42908170624152236,
+      "share": 0.4991492686523721
+     },
+     "4g_urllc": {
+      "ok": 21519856.0,
+      "sent": 21519861,
+      "worst_run": 0.9999981412556487,
+      "share": 0.9999997676564918
+     },
+     "4g_embb": {
+      "ok": 6862295.9999009725,
+      "sent": 10165959,
+      "worst_run": 0.6473850568,
+      "share": 0.675026920716577
+     }
+    }
+   }
+  },
+  "targets": [
+   {
+    "key": "5g_urllc",
+    "label": "5G URLLC \u2264 1 ms (need 99.999 %)",
+    "slice": "URLLC-1",
+    "limit_ms": 1.0,
+    "need": 0.99999
+   },
+   {
+    "key": "6g_urllc",
+    "label": "6G URLLC \u2264 0.5 ms (need 99.99999 %)",
+    "slice": "URLLC-1",
+    "limit_ms": 0.5,
+    "need": 0.9999999
+   },
+   {
+    "key": "5g_embb",
+    "label": "5G eMBB-1 \u2264 4 ms",
+    "slice": "eMBB-1",
+    "limit_ms": 4.0,
+    "need": null
+   },
+   {
+    "key": "4g_urllc",
+    "label": "4G URLLC-1 \u2264 10 ms",
+    "slice": "URLLC-1",
+    "limit_ms": 10.0,
+    "need": null
+   },
+   {
+    "key": "4g_embb",
+    "label": "4G eMBB-1 \u2264 10 ms",
+    "slice": "eMBB-1",
+    "limit_ms": 10.0,
+    "need": null
+   }
+  ],
+  "met_5g": null,
+  "met_6g": null
+ },
+ "audit": {
+  "runs": 64,
+  "control_periods_checked": 76800,
+  "rule_violations": 0,
+  "decision_ms_p99_max": 11.168271004862618
+ }
+}

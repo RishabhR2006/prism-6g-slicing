@@ -1,0 +1,1 @@
+{"rc": 0, "wall_s": 19274.327850580215, "scenario": "stress", "config": "ai_nr2", "seed": 21, "sim_time": 120.0, "event_scale": 1.0, "buffer": "--bufferKb=384", "policy": "orch", "lifecycle": "scenario", "lag_ms": 0.0, "autonomy": false, "numerology": 2, "ai": "ai", "policy_sha256": "71bded810098fa54"}

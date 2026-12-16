@@ -145,3 +145,15 @@ From `v2-multi-cell/PRISM_v2/IMT_COMPLIANCE.md` and `STANDARDS_5G_6G.md`:
 | 5. AI shows no benefit | the AI now makes the decisions and aims at the cause: every 100 ms a learned policy picks each slice's margin and URLLC's link protection, trained against a model that predicts next-period SLA misses (held-out URLLC AUC 0.80 on the v1/v1.1 runs, 0.71 for "same as now"); rules R1–R7 stay as an audited shield; tests A0–A5 pre-registered on new seeds (`v2.2-combined/AI_PREREG.md`) | `ai_collect` (16 runs), training, `ai_eval` (48 runs) |
 | 6. eMBB-1 frame jitter | unchanged: waits for C6 | |
 | 7. O-RAN E2 | the AI controller is a self-contained plain-Python module (`prism_ai/controller.py`, one call per control period) that an xApp could host | the xApp |
+
+## Update, 16 December 2026: the AI evaluation is finished
+
+| Gap | Status on 16 December 2026 |
+|---|---|
+| 1. 3-cell run out of memory | `gap1_memory.sh` started automatically when `ai_eval` ended (19:01); results follow in `v2.2-combined/` |
+| 2. URLLC about 10× slower on 3 cells | the six diagnosis tests (12 runs) start automatically after gap 1; `diag_report.py` writes `DIAG_RESULTS.md` |
+| 3. URLLC under full eMBB load | partly: the AI sets URLLC's MCS back-off every 100 ms (single cell only); the delay split and mini-slot reservation are not done |
+| 4. 99.999 % within 1 ms, stalls | not run |
+| 5. AI shows no benefit | tested on new seeds 21–28 by the pre-registered rules (`v2.2-combined/AI_RESULTS.md`): fewer SLA violations than the rules under stress (1.49 % vs 1.73 %, 7 of 8 seeds), no significant difference in contract (A1, A2 partly met); eMBB not harmed (A4 met); 0 rule violations and 0 AI faults, but decision p99 above 10 ms in 5 of 16 AI runs (A5 not met); not significantly better than the rules with the best fixed URLLC back-off (A3 not met). So no claim that the AI improves on the rules. Exploratory reasons (not pre-registered): `v2.2-combined/AI_EXPLORATORY.md` |
+| 6. eMBB-1 frame jitter | C6 judged on all 64 v2.2 runs with the 384 kB buffer: not met, 57.6–59.9 % of windows within 5 ms per run set (95 % needed). Frame delay p99 is now about 104–121 ms per run instead of about 1 s, so the buffer explains the long delays but not the jitter. Deadline-aware video scheduling is not done |
+| 7. O-RAN E2 | not started |

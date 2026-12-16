@@ -301,5 +301,40 @@ class CampaignPlans(unittest.TestCase):
             self.assertTrue(any("not trained on ai_collect" in p for p in info["problems"]))
 
 
+class Report(unittest.TestCase):
+    """ai_report.to_md states only the claims AI_PREREG.md allows and lists every AI run under A5."""
+
+    @staticmethod
+    def results(a1, a3, a4, a5):
+        sc = {"seeds": [21, 22], "ai_nr2": [1.0, 1.0], "orch_nr2": [2.0, 2.0], "mean_diff": -1.0,
+              "ci95": [-1.5, -0.5], "better": 2, "worse": 0, "verdict": "improves"}
+        test = lambda met: {"per_scenario": {"in_contract": sc, "stress": sc}, "met": met, "partly": True}  # noqa: E731
+        runs = [{"run": f"stress/seed{s}", "rule_violations": 0, "ai_faults": 0,
+                 "decision_p99_ms": 12.0 if (s == 28 and not a5) else 5.0, "ok": not (s == 28 and not a5)}
+                for s in range(21, 29)]
+        return {"A0": {"met": True, "urllc_auc": 0.74}, "A1": test(a1), "A2": test(a1), "A3": test(a3),
+                "A4": {"per_scenario": {"in_contract": sc, "stress": sc}, "met": a4, "rule": "r"},
+                "A5": {"runs": runs, "met": a5}}
+
+    def test_claims_follow_the_preregistered_rules(self):
+        import ai_report
+        md = ai_report.to_md(self.results(True, True, True, True))
+        self.assertIn("improves on the rule-based orchestrator; and its gain comes from adapting", md)
+        for a1, a3, a4, a5 in ((True, True, True, False), (True, True, False, True), (False, True, True, True)):
+            md = ai_report.to_md(self.results(a1, a3, a4, a5))
+            self.assertIn("No claim that the AI improves", md)
+            self.assertNotIn("comes from adapting", md)
+        md = ai_report.to_md(self.results(True, False, True, True))
+        self.assertIn("improves on the rule-based orchestrator.", md)
+        self.assertNotIn("comes from adapting", md)
+
+    def test_a5_lists_every_run(self):
+        import ai_report
+        md = ai_report.to_md(self.results(True, True, True, False))
+        self.assertEqual(sum(f"| stress/seed{s} |" in md for s in range(21, 29)), 8)
+        self.assertIn("8 AI runs, 1 failing", md)
+        self.assertIn("| stress/seed28 | 0 | 0 | 12.00 | NO |", md)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

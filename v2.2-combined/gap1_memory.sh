@@ -13,9 +13,13 @@ for kb in 4096 384; do
   d="$OUT/buffer$kb"
   rm -rf "$d" && mkdir -p "$d"
   echo "[$(date '+%T')] 3 cells, 10 s, RLC buffer $kb kB"
+  rc=0
   /usr/bin/time -f "%M %e" -o "$d/time.txt" "$BIN" --policy=shared --scenario=stress --simTime=10 \
-    --nCells=3 --bufferKb=$kb --outDir="$d" > "$d/stdout.txt" 2> "$d/stderr.txt" || true
-  read -r peak secs < "$d/time.txt"
-  echo "  peak memory $((peak / 1024)) MB, $(printf '%.0f' "$secs") s wall, output files $(du -sh "$d" | cut -f1)"
+    --nCells=3 --bufferKb=$kb --outDir="$d" > "$d/stdout.txt" 2> "$d/stderr.txt" || rc=$?
+  # GNU time puts "Command exited with non-zero status N" / "Command terminated by signal N" (e.g. 9
+  # when the kernel stops it for lack of memory) before the numbers: read the last line only
+  read -r peak secs < <(tail -n 1 "$d/time.txt")
+  note=$(grep -m1 "^Command" "$d/time.txt" || true)
+  echo "  exit $rc${note:+ ($note)}; peak memory $((peak / 1024)) MB, $(printf '%.0f' "$secs") s wall, output files $(du -sh "$d" | cut -f1)"
   ls -S "$d" | head -5 | sed 's/^/    largest: /'
 done

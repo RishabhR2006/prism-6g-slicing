@@ -156,14 +156,18 @@ def to_md(R):
     L += ["", f"**A4: {'incomplete' if t['met'] is None else ('met' if t['met'] else 'not met')}** ({t['rule']})", ""]
     t = R["A5"]
     bad = [r for r in t["runs"] if not r["ok"]]
-    L += ["## A5 safety", "", f"{len(t['runs'])} AI runs; " + ("all with 0 rule violations, 0 AI faults, decision p99 <= 10 ms"
-                                                                if not bad else f"{len(bad)} failed: {bad[:3]}"),
-          "", f"**A5: {'incomplete' if t['met'] is None else ('met' if t['met'] else 'not met')}**", ""]
-    claim = ("The AI decision-maker improves on the rule-based orchestrator"
-             if R["A1"]["met"] and R["A4"]["met"] and R["A5"]["met"] else
+    L += ["## A5 safety", "", f"{len(t['runs'])} AI runs, {len(bad)} failing the rule (every run: 0 rule violations, "
+          "0 AI faults, decision time p99 <= 10 ms)", "",
+          "| run | rule violations | AI faults | decision p99 (ms) | ok |", "|---|---|---|---|---|"]
+    L += [f"| {r['run']} | {r['rule_violations']} | {r['ai_faults']} | {fmt(r['decision_p99_ms'], 2)} | "
+          f"{'yes' if r['ok'] else 'NO'} |" for r in t["runs"]]
+    L += ["", f"**A5: {'incomplete' if t['met'] is None else ('met' if t['met'] else 'not met')}**", ""]
+    improves = bool(R["A1"]["met"] and R["A4"]["met"] and R["A5"]["met"])
+    claim = ("The AI decision-maker improves on the rule-based orchestrator" if improves else
              "No claim that the AI improves on the rules (A1, A4 and A5 are all needed)")
+    # AI_PREREG.md: "its gain comes from adapting URLLC protection" only if A3 is met as well
     L += ["## Conclusion", "", claim + ("; and its gain comes from adapting the URLLC protection (A3)."
-                                         if R["A3"]["met"] and R["A1"]["met"] else "."), ""]
+                                         if improves and R["A3"]["met"] else "."), ""]
     return "\n".join(L)
 
 
