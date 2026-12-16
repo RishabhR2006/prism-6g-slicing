@@ -264,14 +264,21 @@ Design:
   (mask 3); later children inherit.
 - 19:08: final PDF/DOCX on the Desktop (replaced the 10:02 interim copies, both mine), 5 pages,
   producer Microsoft Word, no interim/pending wording left.
-- 19:20 (16 Dec): owner asked to push everything and tag Ishaan: privacy scan of the 2 local commits
+- 19:12 (16 Dec): owner asked to push everything and tag Ishaan: privacy scan of the 2 local commits
   (no emails, phone numbers or private files; largest file 2.3 MB), `git push origin v2.2`
   (e3abd88..c6060a8), verified on GitHub; results comment on PR #1 tagging @ishaanduddi
   (issuecomment-7772740702).
-- 19:35: comparison PDF colour-coded at the owner's request (v1.1 blue 2F5597, v2.1 purple 7030A0,
+- 19:16: comparison PDF colour-coded at the owner's request (v1.1 blue 2F5597, v2.1 purple 7030A0,
   v2.2 teal 00695C; version names coloured throughout; final verdict box in v2.2 teal: "v2.2 is the
   best of the three versions", with its limits). Upload rows updated (v2.2 raw results now on GitHub).
   Pages rendered with the Windows PDF API and checked by eye. Desktop copy says "v1.1 (yours)";
   repository copy `docs/report/PRISM_v1.1_vs_v2.1_vs_v2.2.pdf` uses neutral wording ("v1.1
   (submitted)", "at the owner's request"). Generator: scratchpad make_comparison3_colour.js
   (built from make_comparison3_final.js by colourize.py).
+- 19:17: PR #1 comment edited to link the comparison PDF; PDF opened for the owner in Chrome.
+  (Times of the two entries above corrected to 19:12 / 19:16.)
+- 19:25: owner: no green/red cells; mark only the last column where the latest version is best. Done
+  (scratchpad bestcol.py -> make_comparison3_best.js): no cell fills except the last column, light
+  teal where v2.2 is best or joint best (results: 8 rows; flaws: 6 rows); last columns renamed
+  "Best" / "Best on this point" and the flaws table now names the best version per point. Desktop
+  and docs/report copies replaced (5 pages each, checked by eye).
