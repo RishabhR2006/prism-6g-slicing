@@ -10,6 +10,8 @@ by the rules fixed in advance, **no claim that the AI improves on the rules**. W
 out this way (exploratory, not pre-registered): `AI_EXPLORATORY.md`. The `core` and `extended`
 plans (C1–C5, E1) have not been run; C6 and S1/S2 are judged on the 64 runs that exist
 (`COMBINED_RESULTS.md`).
+Side-by-side comparison of v1.1, v2.1 and v2.2 (milestones, results, flaws, final verdict):
+`docs/report/PRISM_v1.1_vs_v2.1_vs_v2.2.pdf`.
 
 **New: an AI decides.** A learned policy now chooses every slice's provisioning margin and
 URLLC's link protection every 100 ms. The rules R1–R7 stay as a safety shield and are audited in
