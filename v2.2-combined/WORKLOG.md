@@ -282,3 +282,6 @@ Design:
   teal where v2.2 is best or joint best (results: 8 rows; flaws: 6 rows); last columns renamed
   "Best" / "Best on this point" and the flaws table now names the best version per point. Desktop
   and docs/report copies replaced (5 pages each, checked by eye).
+- 19:30: PR #1 title and description updated (owner: "do whatever you can until 10 pm"): status,
+  AI results table, links to AI_RESULTS / AI_EXPLORATORY / COMBINED_RESULTS / comparison PDF; the
+  combined C1-C5 / E1 part marked as prepared, not run. Owner then asked to push: pushed.
