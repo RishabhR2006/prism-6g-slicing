@@ -44,6 +44,13 @@ COL_W = 3.5  # IEEE column width, inches
 
 # v1 reference runs (3 seeds per policy and scenario), read RAW from the frozen v1 copy
 V1_RUNS = os.path.join(REPO, "v1-single-cell", "reports", "ns3_reference", "runs")
+SEED_STATS = os.path.join(REPO, "v1.1-milestones", "reports", "V1.1_SEED_STATS.json")
+# Submission folder layout: this file is in 2_Code/paper_scripts and the raw runs are in 3_Data.
+_DATA = os.path.abspath(os.path.join(HERE, "..", "..", "3_Data"))
+if not os.path.isdir(V1_RUNS) and os.path.isdir(_DATA):
+    RUNS = os.path.join(_DATA, "ns3_simulation_runs_v1.1_seeds1-8")
+    V1_RUNS = os.path.join(_DATA, "ns3_simulation_runs_v1_seeds1-3", "runs")
+    SEED_STATS = os.path.join(_DATA, "seed_statistics_8_seeds.json")
 SLICES = ["URLLC-1", "eMBB-1", "MIoT-1", "eMBB-2"]
 
 
@@ -296,7 +303,7 @@ def fig_violations():
 
 # -- Fig. 4: paired per-seed differences (8 seeds, v1.1) ----------------------
 def fig_seeds():
-    stats = json.load(open(os.path.join(REPO, "v1.1-milestones", "reports", "V1.1_SEED_STATS.json")))
+    stats = json.load(open(SEED_STATS))
     fig, ax = plt.subplots(figsize=(COL_W, 2.1))
     order = [("in_contract", "In contract"), ("stress", "Stress")]
     for i, (key, label) in enumerate(order):
