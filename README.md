@@ -151,14 +151,16 @@ v1-single-cell/    orchestrator/ the PRISM controller: lifecycle, rules R1-R7, f
 v1.1-milestones/   v1 + LSTM/Transformer forecasters, admission-control survey, 8-seed statistics
                    (32 runs) and the final worklet milestone table
 paper/             the IEEE-format paper, its figures and the scripts that rebuild and check them
-v2.2-combined/     v2.1 features and a learned AI tested the v1.1 way: pre-registrations, run scripts,
-                   results (run 15-17 Dec 2026), raw runs (runs/) and the gap diagnostics
-v2-multi-cell/     HOW_TO_RUN.txt + PRISM_v2/ (code, friend-facing scripts, models)
+v2-multi-cell/     HOW_TO_RUN.txt + PRISM_v2/ (code, friend-facing scripts, models; v2.1 results)
+v2.2-combined/     the learned AI tested the v1.1 way: pre-registrations, run scripts, results
+                   (80 runs, 14-17 Dec 2026), raw runs (runs/) and the gap diagnostics
 docs/report/       final report (Dec 2026: v1, v1.1 and v2.1), final presentation (17 slides, Dec 2026),
                    v1.1 / v2.1 / v2.2 comparison (PDF), study guide (.docx/.html) and the same text
                    as a field guide (.md); guide_source/ regenerates the guide
 docs/dev_notes/    development notes for v1 and v2: faults found, decisions and their measurements
 docs/GAPS_AND_FIXES.md  what works, the open gaps, and what v2.2 measured about them
+final_submission/  the final submission zip (18 Dec 2026): paper, code, data, slides, figures,
+                   worklet and reports in one file; see its README.md
 ```
 
 Team: Rishabh R, Nakul DM, Ishaan Balakrishna Duddi, Yashwanth G.
