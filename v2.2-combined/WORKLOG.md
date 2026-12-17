@@ -495,3 +495,7 @@ Design:
   LSTM chart PNG with a broken name (not a duplicate); v1-single-cell/.gitignore is empty. Asking the owner
   about: push, PR #1 text, merge into main, deleting v2.2 + docs/dec-2026-final-report, About text, the two
   stray files, a PR comment tagging Ishaan.
+- 01:23: owner's answers: YES push + fix PR #1 text, YES merge PR #1 into main, YES rename .cat / delete the
+  empty .gitignore; NO branch deletion, NO About-text change, NO comment tagging Ishaan. Done locally:
+  cccbe01 (.cat -> v1-single-cell/ml_study/models/lstm_results_earlier_run.png, empty .gitignore removed; no
+  file referred to either). Next: push v2.2, update PR #1 title/description, merge (merge commit, branches kept).
