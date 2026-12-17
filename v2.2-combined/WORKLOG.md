@@ -9,7 +9,10 @@
   PR #1 title/description corrected, deck-fix comment tagging @ishaanduddi (#issuecomment-7818845685, owner
   asked for it at ~01:23), PR #1 MERGED into main (merge commit a12bbe8, main = v2.2 files). Branches v2.2
   and docs/dec-2026-final-report kept and the About text left as is (owner said no).
-- **Only this WORKLOG entry is local** (written after the merge; push it with the next approved push).
+- **01:32: owner asked for a repo folder with the final zip.** Owner chose: upload the zip with the worklet
+  (contacts removed; worklet and Sep slides become public for the first time) and rebuild the zip first with
+  the last README fixes. Done: Desktop folder + zip rebuilt (71.3 MB, sha256 c41b7f3d...; old 01:14 build in
+  the Recycle Bin), `final_submission/` (zip + README.md) committed on main. Local repo now on branch main.
 
 - **Nothing is running.** Gap 4 and the full-length gap 1 were started 17 Dec 20:58 and both STOPPED on
   18 Dec at the owner's request (gap 4 00:44: "dont do the gap 4"; gap 1 00:51: owner chose "Stop gap 1
@@ -506,3 +509,14 @@ Design:
   Ishaan: posted the draft the owner saw + file/commit pointer (#issuecomment-7818845685). PR MERGEABLE/CLEAN,
   main not protected, main fully inside v2.2 -> merged with a merge commit at 01:24 (a12bbe8); main and v2.2
   have identical files; README links on main all resolve. 01:24: worklogs and notes updated.
+- 18 Dec, after 01:24: owner: "Add a new folder in the repo which contains the final version zip file". Asked
+  (repo is public): worklet inside the zip OK -> yes, as is; rebuild the zip with the final README fixes first
+  -> yes. Local repo moved to main (old local main was a stale pointer, fast-forwarded to origin/main a12bbe8;
+  c624208 cherry-picked as 0ee93fb). README layout: final_submission/ added, the v2.2 line corrected (it said
+  "v2.1 features ... run 15-17 Dec"); .gitignore allows final_submission/*.zip; .gitattributes marks zip, pdf,
+  pptx, docx binary (55238c0, no file showed as changed). Build script now writes the 2_Code README note
+  itself. Rebuilt folder vs the 01:14 build: only 2_Code/README.md, both v2.2 READMEs, the PDF (re-export, text
+  identical), the empty .gitignore gone and the LSTM png added; 1,260 files identical. Scan: 0 AI, 0 phone,
+  same e-mails (team in the paper, ns-3 authors), no Worklet_original; 86/86 inside the folder; MANIFEST-OK;
+  4 test files OK. Zip 71,346,782 bytes, 1,265 files, testzip OK, all files identical. 01:32: old build to
+  Recycle Bin; zip copied to final_submission/ (same sha256) with a README.md.
