@@ -69,4 +69,7 @@ met; otherwise "no improvement". Gap 4 counts as fixed only by a "reaches the 5G
 
 ## Changes after the start
 
-None yet.
+- 17-18 December 2026: `bash run.sh gap4` was started on 17 December at 20:58 and stopped on
+  18 December at 00:44 at the owner's request (only runs that would end by the next morning). No run had finished, so no
+  gap 4 result was produced or looked at. The rules above are unchanged; if gap 4 is run later, all
+  32 runs start again from the beginning.

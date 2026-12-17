@@ -1,6 +1,63 @@
 # PRISM v2.2 (combined) work log
 
-## Status (16 Dec 2026, 19:15)
+## Status (18 Dec 2026, 00:55): read this first after any loss of context
+
+- **Nothing is running.** Gap 4 and the full-length gap 1 were started 17 Dec 20:58 and both STOPPED on
+  18 Dec at the owner's request (gap 4 00:44: "dont do the gap 4"; gap 1 00:51: owner chose "Stop gap 1
+  too" because it could not end by Friday morning). Neither produced a result.
+  - Gap 4: no run finished. 8 partial orch_nr3 folders in `~/prism_v22/runs/*/orch_nr3/seed21-24` (kept;
+    `run.sh gap4` restarts them from the beginning). Recorded in GAP4_PREREG.md "Changes after the start".
+  - Gap 1 full: reached 5.5 of 120 s, ~310 MB (same as the 10 s runs). Partial output kept in
+    `~/prism_v22/gap1_full/`. Alone it needs ~20-30 h; next to 8 gap 4 runs it ran ~4.5x slower (laptop:
+    i5-1145G7, 4 cores x 2 threads, so 10 simulations on 8 threads hurt far more than 25 %).
+  - Never use `stop.sh` while gap 1 runs: its last line kills every prism-slice simulator.
+- Done before: ai_smoke, ai_collect 16, ai_eval 48, ai_reactive 16, gap 2 diagnosis 12, gap 1 two 10 s
+  runs, all clean.
+- **GitHub:** branch `v2.2` at b8c4810 (pushed 17 Dec 12:17), PR #1 open, results comment tagging
+  @ishaanduddi (#issuecomment-7797746352). Local and not pushed: this WORKLOG, `gap1_memory.sh` (new
+  `full` mode) and GAP4_PREREG.md (the stop note). The 17 Dec 21:10 push approval was for the gap 1 + gap 4
+  results; none exist, so nothing was pushed. The next push needs the owner's go.
+- **Results so far:**
+  - AI vs rules (`ai_eval`): no claim that the AI beats the rules (A3, A5 not met).
+  - Milestone 8, AI vs reactive (`ai_reactive`): NOT met. Stress 1.49 % vs 1.70 %, 7 of 8 seeds, CI
+    [-0.448, +0.036]; in contract no difference; URLLC misses under stress 3.37 % vs 4.00 % (significant);
+    no eMBB cost.
+  - Gap 2: cause of the 3-cell delay not found. LTE fallback, handovers and channel redraw are each not
+    the main cause; interference untested (the simulator has no idle-neighbour option).
+  - Gap 1: partly answered. 3 cells, 10 s: peak ~326 MB with either RLC buffer, but the runs end before
+    the flash crowd (40 s), so the buffers never filled.
+  - Comparison PDF (Desktop + docs/report): verdict v2.2 best of the three; AI not a proven win.
+- **Gap 4 and gap 1 (both stopped 18 Dec, see above; can be run later only with the owner's go):**
+  - Gap 4: `bash run.sh gap4` (32 runs: orch_um_nr2 and orch_nr3, seeds 21-28, both scenarios), then
+    `bash collect.sh` -> GAP4_RESULTS.md. Rules already on GitHub (GAP4_PREREG.md, gap4_report.py).
+  - Gap 1: `bash gap1_memory.sh full` (120 s, both buffers at once; tested on a fake simulator first),
+    or a squeezed form (`--eventScale=0.25 --simTime=31`, not scripted). Run it ALONE: ~20-30 h full.
+    Local change, not pushed; check MANIFEST before the next push.
+- **Time estimates (given to the owner 17 Dec 20:51; the "together" line proved wrong, see 18 Dec 00:44)**,
+  from measured wall times with 8 simulations at once
+  (orch_nr2 4.9-5.7 h per run, reactive_nr2 5.1-6.5 h) and the gap 1 quiet-phase speed (3 cells, 10 s in
+  5,572-5,916 s on one core):
+  - Gap 4 alone: about 1-1.5 days. UM runs ~5.3-5.9 h each; the 0.125 ms runs were never timed at full
+    length (twice as many slots), assumed 1-2x slower: (16 x 5.6 h + 16 x 6-12 h) / 8 = ~23-35 h.
+  - Gap 1 alone: squeezed ~6-8 h (both buffers at once); full 120 s ~20-24 h (at least 18-20 h each).
+  - Both together (10 simulations on 8 CPUs, ~25 % slower each): about 1.5-2 days; gap 1 ends inside that
+    window. If run together: mark the gap 1 processes to be stopped first if memory runs out
+    (oom_score_adj, no sudo needed), so gap 4 is not disturbed. WSL: 8 CPUs, 7 GB.
+- **How to run in WSL:** `MSYS_NO_PATHCONV=1 wsl.exe -d Ubuntu-22.04 -u oran -- bash /mnt/c/.../script.sh`
+  with the script in a file (inline `bash -c` quoting breaks). NS3_ROOT must be `~/prism_v22/ns-3-mmwave-oran`
+  (`~/ns-3-mmwave-oran` is the old September build). Progress/stop: `bash status.sh`, `bash stop.sh`.
+- **Owner's rules:** plain language; push only when asked; no AI attribution anywhere in PRISM (commits,
+  PRs, files); never put mentor phone numbers or emails anywhere (never upload Worklet_original.pptx or the
+  backup bundle); ask before deleting, moving or replacing; start nothing unasked; stop only own processes;
+  no sudo, no `-ExecutionPolicy Bypass`; keep this log and `Downloads\PRISM_v1.1\WORKLOG.md` updated,
+  times from `date`.
+- **Push approval of 17 Dec 21:10** (gap 1 + gap 4 results, tag @ishaanduddi) is void: both runs were stopped
+  with no results. Any push needs a new go.
+- **Open owner decisions:** skip gaps 3/6/7, the full 3-cell run and C1-C5 as
+  future work?; GitHub setting "Keep my email addresses private" (unanswered); Yaswanth and Nakul must
+  re-clone (history rewritten 14 Dec).
+
+## Earlier status (16 Dec 2026, 19:15)
 
 - **AI evaluation FINISHED** 16 Dec 19:00: `ai_eval` 48/48 runs rc=0 (campaign 32.3 h). `collect.sh`
   wrote `AI_RESULTS.md`, `COMBINED_RESULTS.md/.json` and copied 64 runs to `runs/` (201 MB).
@@ -357,4 +414,46 @@ Design:
 - 12:15: comparison PDF updated (milestone 8 "Not met", AI vs reactive row, gaps 1/2, 80 runs; verdict
   unchanged: v2.2 best of the three, AI not a proven win), 5 pages checked visually; GitHub copy in
   docs/report, owner's copy on the Desktop. READMEs and GAPS_AND_FIXES updated.
-
+- 12:17: PUSHED v2.2 at b8c4810 (owner's pre-approval of 00:52), verified on GitHub. Before the push: 25 + 12
+  unit tests OK (Windows and WSL), MANIFEST-OK, privacy scan clean (no emails, phone numbers or AI
+  mentions; commit without attribution). PR #1 description updated (milestone 8 section) and a
+  results comment tagging Ishaan posted (#issuecomment-7797746352). All simulations finished; the
+  keep-alive WSL process exited by itself. This entry is local (goes out with the next push, which
+  needs the owner's go). Open: gap 4 runs (32, ~1-1.5 days) need the owner's go; gap 2 interference
+  test needs a simulator option; gap 1 re-run with --eventScale.
+- 20:51: owner asked how long gaps 1 and 4 would take, and asked to keep this log current so it can be
+  used for context. Estimates in the Status block (top), from the measured run times. No full-length
+  0.125 ms timing exists anywhere: the only one is a 2 s, 3-cell test from September
+  (`~/prism_v2/tests/t2/orch_num3`, 3,147 s) whose normal-slot partner crashed (rc -6), so there is no
+  clean speed ratio. Status block rewritten as the single starting point. Nothing started.
+- ~20:53: owner: "Go ahead do gap1 and gap 4 together". Pre-checks: no campaign alive, 912 GB disk free,
+  6.8 GB memory free, on the charger, sleep and hibernate on AC = never; gap 4 dry run = 32 to run, 16
+  orch_nr2 baselines present; orch_um_nr2 passes --rlcAm=false. gap1_memory.sh: new `full` mode (120 s,
+  both buffers at once, rss.txt every 5 min, oom_score_adj 1000), first draft had a bug (pid taken inside
+  a sub-shell, so no exit code), fixed before any use; tested in WSL on a fake simulator (exit codes,
+  failed run, sampling, short mode) before starting.
+- 20:58: STARTED via hidden `wsl.exe ... bash ~/prism_v22/gap14_run.sh` (Windows pid 16760). Gap 4 campaign
+  pid 660; gap 1 started 20:58:51. 21:00 verified: 10 simulators on the v2.2 build (8 x orch_nr3 numerology 3,
+  2 x 3-cell gap 1 with oom 1000), selftest 25 OK, 0 error lines, 6.1 GB free.
+- 21:01: watcher started (ends on gap 1 end, ALL DONE, a failed run or the campaign vanishing). Status block updated.
+- 21:10: owner: "push to github when done and tag ishaan". Pre-approval for ONE push of the gap 1 + gap 4
+  results once both are finished and checked (collect.sh, independent recompute, tests, MANIFEST, privacy
+  scan, no attribution), plus a PR #1 comment tagging @ishaanduddi. If a run fails or a result looks
+  wrong: hold the push and tell the owner first. Later pushes need a new go.
+- 18 Dec ~00:42: owner: "do only the runs tht will finish by tomorrow morning, dont do the gap 4".
+  00:44: GAP 4 STOPPED (campaign pid 660 and its 16 worker/simulator processes, by pid; stop.sh NOT used
+  because its last line kills every prism-slice simulator, gap 1 included). No gap 4 run had finished
+  (8 orch_nr3 runs at ~3.8 h of ~10+ h); 8 partial folders left in ~/prism_v22/runs/*/orch_nr3/seed21-24
+  (not deleted; run.sh would restart them from the beginning). Gap 4 = not run; no result seen.
+  Gap 1 full kept running (sims 701, 706 alive). Lesson: sharing 8 logical CPUs (4 cores x 2 threads,
+  i5-1145G7) with 8 gap 4 runs made gap 1 ~4.5x slower (5.1 sim-s in 3.4 h). Alone now ~650-800 s per
+  sim-s (16 Dec: ~550): remaining 114 sim-s -> about 20-30 h, i.e. Fri ~21:00 to Sat ~07:00.
+- 00:50: asked the owner whether "tomorrow morning" allows that, or to switch to the squeezed version
+  (--eventScale=0.25, 31 s, ~6-8 h) or stop gap 1 too. Watcher stopped (it would have fired on the gap 4 stop).
+- 00:51: owner chose "Stop gap 1 too". Stopped by pid: launcher 629, gap 1 script 690, its time/sleep
+  processes 699 704 2683, simulators 701 706. Last memory samples: 309,496 kB (4096 kB buffer, 5.4 s) and
+  309,920 kB (384 kB buffer, 5.5 s). No PRISM process left; hidden wsl.exe 16760 exited; no wsl.exe running.
+  Partial output kept in ~/prism_v22/gap1_full. gap14_run.log has no end lines (killed).
+- 00:52: GAP4_PREREG.md "Changes after the start" now records the start and stop (no run finished, no
+  result seen). gap1_memory.sh header corrected (stopped after 4 h; ~20-30 h alone). Status block
+  rewritten. No push: the 21:10 approval was for results that do not exist.
