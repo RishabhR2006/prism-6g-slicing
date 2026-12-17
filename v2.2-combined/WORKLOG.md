@@ -487,3 +487,11 @@ Design:
   code headers; old Sep deck has Ishaan's e-mail mistyped u4sce, left as is), no Worklet_original;
   verify_paper_numbers 86/86 and make_figures byte-identical from inside the folder; MANIFEST-OK; test_ai,
   test_combined OK. Zip 71.2 MB, 1,265 files, testzip OK, every file byte-identical to the folder.
+- 01:19: repo organization, local only: README rewritten around one table for v1 / v1.1 / v2 + v2.1 / v2.2
+  (v2.1 and v2.2 sections, numbers from MILESTONES_V2.1, IMT_COMPLIANCE, AI_RESULTS, AI_REACTIVE_RESULTS;
+  layout, tests, limits), v2.2 README "64 runs" -> 80 (e27d30e). Tests without ns-3 OK (test_autonomy,
+  test_ts28531, test_ai, test_combined; test_multicell_bridge needs Linux mkfifo). Scan of everything
+  unpushed clean ("OpenAi" hit = OpenAirInterface in the study guide). Found: v1-single-cell/.cat is an early
+  LSTM chart PNG with a broken name (not a duplicate); v1-single-cell/.gitignore is empty. Asking the owner
+  about: push, PR #1 text, merge into main, deleting v2.2 + docs/dec-2026-final-report, About text, the two
+  stray files, a PR comment tagging Ishaan.
