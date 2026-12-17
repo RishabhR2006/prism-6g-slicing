@@ -1,6 +1,7 @@
 # PRISM: what works, the open gaps, and how to fix them
 
-Status on 14 December 2026, after v1, v1.1 and v2.1 (v2.2 is prepared but not run).
+Status on 14 December 2026, after v1, v1.1 and v2.1 (v2.2 was then prepared but not run). The v2.2
+results for these gaps are in the section "Update, 17 December 2026" at the end.
 Every statement below comes from a measured run or a unit test; open causes are marked as such.
 
 ## Short answer
