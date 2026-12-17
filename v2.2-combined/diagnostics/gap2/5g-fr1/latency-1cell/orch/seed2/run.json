@@ -1,0 +1,1 @@
+{"rc": 0, "wall_s": 452.02078104019165, "profile": "5g-fr1", "test": "latency-1cell", "policy": "orch", "seed": 2, "extra": ["--radioProfile=5g-fr1", "--traffic=kpi-latency"]}

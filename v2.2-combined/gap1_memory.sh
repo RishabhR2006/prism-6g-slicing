@@ -1,7 +1,7 @@
 #!/bin/bash
 # docs/GAPS_AND_FIXES.md gap 1: peak memory of the 3-cell scenario, measured on short runs
 # (10 s of simulated time) with v1's 4 MB and v2's 384 kB RLC transmit buffers, one at a time.
-# Not run yet. Inside WSL:  bash gap1_memory.sh      (about 1-2 hours; needs GNU time)
+# Run on 16 Dec 2026 (GAPS_1_2_RESULTS.md). Inside WSL:  bash gap1_memory.sh      (about 1-2 hours; needs GNU time)
 set -euo pipefail
 WORK="${WORK:-$HOME/prism_v22}"
 NS3="$WORK/ns-3-mmwave-oran"

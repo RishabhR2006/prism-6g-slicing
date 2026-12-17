@@ -81,6 +81,22 @@
     ],
     "share_ok": 0.5848516949152542
    },
+   "in_contract/reactive_nr2": {
+    "runs": 8,
+    "windows": 9440,
+    "frame_jitter_ok": 5552,
+    "frame_p99_ms": [
+     104.282,
+     120.54,
+     109.804,
+     117.007,
+     115.16,
+     105.532,
+     110.58,
+     104.544
+    ],
+    "share_ok": 0.588135593220339
+   },
    "stress/ai_nr2": {
     "runs": 8,
     "windows": 9440,
@@ -144,6 +160,22 @@
      107.328
     ],
     "share_ok": 0.599364406779661
+   },
+   "stress/reactive_nr2": {
+    "runs": 8,
+    "windows": 9440,
+    "frame_jitter_ok": 5679,
+    "frame_p99_ms": [
+     106.281,
+     118.652,
+     113.147,
+     117.127,
+     113.506,
+     105.396,
+     112.551,
+     107.302
+    ],
+    "share_ok": 0.6015889830508474
    }
   },
   "met": false
@@ -153,9 +185,9 @@
  },
  "S1": {
   "status": "done",
-  "runs": 64,
-  "operations": 704,
-  "notifications": 1280,
+  "runs": 80,
+  "operations": 880,
+  "notifications": 1600,
   "problems": 0,
   "examples": [],
   "decision_ms_p99_max": 11.168271004862618,
@@ -308,6 +340,41 @@
      }
     }
    },
+   "in_contract/reactive_nr2": {
+    "runs": 8,
+    "acc": {
+     "5g_urllc": {
+      "ok": 19913978.000063468,
+      "sent": 19919861,
+      "worst_run": 0.9990742916,
+      "share": 0.9997046666170747
+     },
+     "6g_urllc": {
+      "ok": 0.0,
+      "sent": 19919861,
+      "worst_run": 0,
+      "share": 0.0
+     },
+     "5g_embb": {
+      "ok": 5125890.0,
+      "sent": 10160333,
+      "worst_run": 0.4297259834627123,
+      "share": 0.504500196991575
+     },
+     "4g_urllc": {
+      "ok": 19919861.0,
+      "sent": 19919861,
+      "worst_run": 1.0,
+      "share": 1.0
+     },
+     "4g_embb": {
+      "ok": 6794349.999891928,
+      "sent": 10160333,
+      "worst_run": 0.6189442014,
+      "share": 0.6687133187359044
+     }
+    }
+   },
    "stress/ai_nr2": {
     "runs": 8,
     "acc": {
@@ -447,6 +514,41 @@
       "share": 0.675026920716577
      }
     }
+   },
+   "stress/reactive_nr2": {
+    "runs": 8,
+    "acc": {
+     "5g_urllc": {
+      "ok": 21480459.00047382,
+      "sent": 21519861,
+      "worst_run": 0.9973297249,
+      "share": 0.9981690402402609
+     },
+     "6g_urllc": {
+      "ok": 0.0,
+      "sent": 21519861,
+      "worst_run": 0,
+      "share": 0.0
+     },
+     "5g_embb": {
+      "ok": 5089667.0,
+      "sent": 10165958,
+      "worst_run": 0.4279806459291113,
+      "share": 0.5006578819231793
+     },
+     "4g_urllc": {
+      "ok": 21519854.0,
+      "sent": 21519861,
+      "worst_run": 0.9999981412556487,
+      "share": 0.9999996747190886
+     },
+     "4g_embb": {
+      "ok": 6886613.000010096,
+      "sent": 10165958,
+      "worst_run": 0.6497883351,
+      "share": 0.677418989927963
+     }
+    }
    }
   },
   "targets": [
@@ -490,8 +592,8 @@
   "met_6g": null
  },
  "audit": {
-  "runs": 64,
-  "control_periods_checked": 76800,
+  "runs": 80,
+  "control_periods_checked": 96000,
   "rule_violations": 0,
   "decision_ms_p99_max": 11.168271004862618
  }

@@ -157,3 +157,14 @@ From `v2-multi-cell/PRISM_v2/IMT_COMPLIANCE.md` and `STANDARDS_5G_6G.md`:
 | 5. AI shows no benefit | the AI against the reactive orchestrator (milestone 8) is pre-registered in `v2.2-combined/AI_REACTIVE_PREREG.md`, not run. Tested on new seeds 21–28 by the pre-registered rules (`v2.2-combined/AI_RESULTS.md`): fewer SLA violations than the rules under stress (1.49 % vs 1.73 %, 7 of 8 seeds), no significant difference in contract (A1, A2 partly met); eMBB not harmed (A4 met); 0 rule violations and 0 AI faults, but decision p99 above 10 ms in 5 of 16 AI runs (A5 not met); not significantly better than the rules with the best fixed URLLC back-off (A3 not met). So no claim that the AI improves on the rules. Exploratory reasons (not pre-registered): `v2.2-combined/AI_EXPLORATORY.md` |
 | 6. eMBB-1 frame jitter | C6 judged on all 64 v2.2 runs with the 384 kB buffer: not met, 57.6–59.9 % of windows within 5 ms per run set (95 % needed). Frame delay p99 is now about 104–121 ms per run instead of about 1 s, so the buffer explains the long delays but not the jitter. Deadline-aware video scheduling is not done |
 | 7. O-RAN E2 | not started |
+
+## Update, 17 December 2026: gaps 1 and 2 measured, milestone 8 tested
+
+Details: `v2.2-combined/GAPS_1_2_RESULTS.md` (small result files in `v2.2-combined/diagnostics/`) and
+`v2.2-combined/AI_REACTIVE_RESULTS.md`.
+
+| Gap | Status on 17 December 2026 |
+|---|---|
+| 1. 3-cell run out of memory | partly answered: 10 s of the 3-cell, 51-UE run peaks at about 325 MB with either RLC buffer. The flash crowd starts at 40 s, so this covers the quiet phase only; memory over a full 120 s run is still not measured |
+| 2. URLLC about 10× slower on 3 cells | diagnosis done (12 runs): fallback to LTE is ruled out (0 outages), handovers are not the cause (without them the mean rises from 7.6 to 18.8 ms), and freezing the channel barely changes the mean (7.4 ms). Most of the delay then sits in 5 of 18 users. **Cause still not proven**; inter-cell interference is the candidate left, and testing it needs a simulator option for idle neighbour cells |
+| 5. AI shows no benefit | the AI against the reactive orchestrator (milestone 8), by the pre-registered rules (`v2.2-combined/AI_REACTIVE_RESULTS.md`, 16 new runs): fewer SLA violations under stress in 7 of 8 seeds (1.49 % vs 1.70 %) but not significant, no difference in contract (R1 not met); fewer URLLC misses under stress (R2 partly met); eMBB not harmed (R3 met). **Milestone 8 not met.** Together with `ai_eval`: no claim that the AI improves on either rule-based orchestrator |

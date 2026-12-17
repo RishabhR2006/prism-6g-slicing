@@ -1,6 +1,6 @@
 # PRISM v2.2: the v2.1 features, tested the v1.1 way, and an AI decision-maker
 
-**Status (16 Dec 2026): the AI evaluation is finished** (`ai_collect` 16 runs + `ai_eval` 48 runs,
+**Status (16–17 Dec 2026): the AI evaluation is finished** (`ai_collect` 16 runs + `ai_eval` 48 runs,
 all completed). Results by the pre-registered rules: `AI_RESULTS.md`. In short: under stress the AI
 had fewer SLA violations than the rules (1.49 % vs 1.73 %, 7 of 8 seeds), in the in-contract
 scenario no significant difference (A1 and A2 partly met); eMBB not harmed (A4 met); 0 rule
@@ -13,10 +13,24 @@ plans (C1–C5, E1) have not been run; C6 and S1/S2 are judged on the 64 runs th
 Side-by-side comparison of v1.1, v2.1 and v2.2 (milestones, results, flaws, final verdict):
 `docs/report/PRISM_v1.1_vs_v2.1_vs_v2.2.pdf`.
 
-**Prepared, not run (16 Dec 2026):** the AI against the *reactive* orchestrator, the comparison
-milestone 8 names (`AI_REACTIVE_PREREG.md`; plan `ai_reactive`, 16 new runs, about 11 hours), and
-Ishaan's gap 4, URLLC 99.999 % within 1 ms with UM RLC or 0.125 ms slots (`GAP4_PREREG.md`; plan
-`gap4`, 32 new runs, roughly 1–1.5 days).
+**17 Dec 2026: the AI against the *reactive* orchestrator (milestone 8) is finished** (16 new
+runs, all completed; rules in `AI_REACTIVE_PREREG.md`, uploaded before the first run). Results:
+`AI_REACTIVE_RESULTS.md`. Under stress the AI had fewer SLA violations in 7 of 8 seeds (1.49 % vs
+1.70 %), but the 95 % interval [−0.45, +0.04] includes zero; in the in-contract scenario no
+difference (R1 not met). Fewer in-contract URLLC misses under stress (3.37 % vs 4.00 %, significant;
+R2 partly met); eMBB not harmed (R3 met). **Milestone 8: not met.** Extra comparison on the same
+seeds, not pre-registered: the rules with forecasting (`orch_nr2`) against the reactive ones again
+show no significant difference (1.06 % vs 1.13 % in contract, 1.73 % vs 1.70 % under stress). The
+first 8 reactive runs shared the processor with the gap 2 runs; the simulator waits for every
+decision, so this changes run times only, not results.
+
+**17 Dec 2026: Ishaan's gaps 1 and 2 measured** (`GAPS_1_2_RESULTS.md`, small result files in
+`diagnostics/`). Gap 2: falling back to LTE, handovers and the channel redraw are each not the main
+cause of the slow URLLC on 3 cells; the cause is still not proven. Gap 1: only partly answered (the
+10 s memory test ends before the flash crowd).
+
+**Prepared, not run:** Ishaan's gap 4, URLLC 99.999 % within 1 ms with UM RLC or 0.125 ms slots
+(`GAP4_PREREG.md`; plan `gap4`, 32 new runs, roughly 1–1.5 days).
 
 **New: an AI decides.** A learned policy now chooses every slice's provisioning margin and
 URLLC's link protection every 100 ms. The rules R1–R7 stay as a safety shield and are audited in

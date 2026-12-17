@@ -1,0 +1,1 @@
+{"rc": 0, "wall_s": 2866.6553938388824, "profile": "5g-fr1", "test": "diag-all", "policy": "orch", "seed": 2, "extra": ["--radioProfile=5g-fr1", "--traffic=kpi-latency", "--handoverMode=NoAuto", "--outageDb=-15", "--ns3::ThreeGppChannelModel::UpdatePeriod=0s", "--ns3::ThreeGppChannelConditionModel::UpdatePeriod=0s"]}
