@@ -5,10 +5,11 @@
 - **Owner's request 18 Dec ~00:53, in order:** (1) push what was done before gap 1 / gap 4 - DONE, 40f6b33
   pushed; (2) verify Ishaan's deck - DONE, 3 errors corrected locally (72ddef0); (3) zip with everything the
   guide asked for - DONE, Desktop `PRISM - AI-Driven Dynamic Network Slicing in 6G (final, 18 Dec 2026)`
-  folder + .zip (71.2 MB, 1,265 files, tested); (4) organize the repo completely - IN PROGRESS.
-- **Local commits not pushed yet:** d23a989 (merge of main: Ishaan's 17-slide deck), 72ddef0 (deck fix),
-  cb44c2a, 5abe591, 5d48230 (README / GAPS_AND_FIXES wording, paper scripts find 3_Data). Pushing them makes
-  PR #1 mergeable again (it shows a conflict because main moved to b210ec2).
+  folder + .zip (71.2 MB, 1,265 files, tested); (4) organize the repo - DONE 01:24: v2.2 pushed (5ac82f4),
+  PR #1 title/description corrected, deck-fix comment tagging @ishaanduddi (#issuecomment-7818845685, owner
+  asked for it at ~01:23), PR #1 MERGED into main (merge commit a12bbe8, main = v2.2 files). Branches v2.2
+  and docs/dec-2026-final-report kept and the About text left as is (owner said no).
+- **Only this WORKLOG entry is local** (written after the merge; push it with the next approved push).
 
 - **Nothing is running.** Gap 4 and the full-length gap 1 were started 17 Dec 20:58 and both STOPPED on
   18 Dec at the owner's request (gap 4 00:44: "dont do the gap 4"; gap 1 00:51: owner chose "Stop gap 1
@@ -499,3 +500,9 @@ Design:
   empty .gitignore; NO branch deletion, NO About-text change, NO comment tagging Ishaan. Done locally:
   cccbe01 (.cat -> v1-single-cell/ml_study/models/lstm_results_earlier_run.png, empty .gitignore removed; no
   file referred to either). Next: push v2.2, update PR #1 title/description, merge (merge commit, branches kept).
+- 01:24: pushed v2.2 (40f6b33..5ac82f4; local = origin = API). PR #1 title -> "v2.2: learned AI decision-maker
+  (80 runs), milestone 8 test, gaps 1-2, final deck and README"; description: status 18 Dec, new "18 Dec" section,
+  "What v2.2 is" no longer claims the v2.1 re-test ran. Owner then asked to comment the deck fixes and tag
+  Ishaan: posted the draft the owner saw + file/commit pointer (#issuecomment-7818845685). PR MERGEABLE/CLEAN,
+  main not protected, main fully inside v2.2 -> merged with a merge commit at 01:24 (a12bbe8); main and v2.2
+  have identical files; README links on main all resolve. 01:24: worklogs and notes updated.
