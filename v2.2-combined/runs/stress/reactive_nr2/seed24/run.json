@@ -1,0 +1,1 @@
+{"rc": 0, "wall_s": 23207.922407627106, "scenario": "stress", "config": "reactive_nr2", "seed": 24, "sim_time": 120.0, "event_scale": 1.0, "buffer": "--bufferKb=384", "policy": "orch_reactive", "lifecycle": "scenario", "lag_ms": 0.0, "autonomy": false, "numerology": 2}

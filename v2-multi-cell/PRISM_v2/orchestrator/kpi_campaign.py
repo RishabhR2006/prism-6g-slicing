@@ -41,6 +41,19 @@ OPTIONAL_TESTS = {
     "latency-mob30-ttt": (["--traffic=kpi-latency", "--ueSpeedKmh=30"] + TTT, 3, 6.1),
     "latency-mob120-ttt": (["--traffic=kpi-latency", "--ueSpeedKmh=120"] + TTT, 3, 6.1),
 }
+# opt-in (v2.2), docs/GAPS_AND_FIXES.md gap 2: why unloaded URLLC is ~10x slower on 3 cells than on
+# one. Each run switches one suspected cause off; compare with "latency" (same 3-cell layout) and
+# "latency-1cell" using diag_report.py. Note: NoAuto also stops a UE from returning to NR after an
+# outage, so diag-noho can be slower for that reason alone; diag-all lowers the outage threshold too.
+LAT = ["--traffic=kpi-latency"]
+STATIC_CHANNEL = ["--ns3::ThreeGppChannelModel::UpdatePeriod=0s",           # 0 = never redrawn
+                  "--ns3::ThreeGppChannelConditionModel::UpdatePeriod=0s"]
+OPTIONAL_TESTS.update({
+    "diag-noho": (LAT + ["--handoverMode=NoAuto"], 3, 6.1),
+    "diag-staticchan": (LAT + STATIC_CHANNEL, 3, 6.1),
+    "diag-lowoutage": (LAT + ["--outageDb=-15"], 3, 6.1),
+    "diag-all": (LAT + ["--handoverMode=NoAuto", "--outageDb=-15"] + STATIC_CHANNEL, 3, 6.1),
+})
 DEFAULT_TESTS = list(TESTS)
 TESTS.update(OPTIONAL_TESTS)
 PROFILES = ["5g-fr1", "5g-fr2", "6g-fr3"]

@@ -22,6 +22,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, ".."))
 V1 = os.path.join(REPO, "v1-single-cell", "reports", "ns3_reference", "runs")
 V11 = os.path.join(REPO, "v1.1-milestones", "runs")
+# Submission folder layout: this file is in 2_Code/paper_scripts and the raw runs are in 3_Data.
+_DATA = os.path.abspath(os.path.join(HERE, "..", "..", "3_Data"))
+if not os.path.isdir(V1) and os.path.isdir(_DATA):
+    V1 = os.path.join(_DATA, "ns3_simulation_runs_v1_seeds1-3", "runs")
+    V11 = os.path.join(_DATA, "ns3_simulation_runs_v1.1_seeds1-8")
 NAMES = ["URLLC-1", "eMBB-1", "MIoT-1", "eMBB-2"]
 POLICIES = ["shared", "static", "priority", "orch_reactive", "orch"]
 SCEN = ["in_contract", "stress"]

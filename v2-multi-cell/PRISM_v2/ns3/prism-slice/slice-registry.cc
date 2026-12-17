@@ -541,6 +541,7 @@ SliceRegistry::CloseWindow()
         win.staleBitsAtEnd = stale[s];
         win.quota = quotaSym[s];
         win.active = active[s];
+        win.mcsBackoff = c.type == "URLLC" ? UrllcMcsBackoff() : -1;
         double gbrBits = c.gbrMbps * 1e6 * kWindowS;
         bool tputOk = stale[s] <= 0.0 || win.servedBits >= 0.95 * gbrBits;
         uint64_t late = (win.deliveredPkts - win.withinPdbPkts) + lateInflight[s];
@@ -571,7 +572,18 @@ SliceRegistry::CloseWindow()
           << ",\"delay_ok_frac\":" << J(delayOk) << ",\"delay_ok_frac_design\":" << J(designOk)
           << ",\"design_latency_ms\":" << J(c.designLatencyMs)
           << ",\"tput_ok\":" << (tputOk ? "true" : "false")
-          << ",\"loss_rate\":" << J(loss) << "}";
+          << ",\"loss_rate\":" << J(loss)
+          // v2.2 AI inputs: the same window figures windows.jsonl records, available online
+          << ",\"served_bps\":" << J(win.servedBits / kWindowS)
+          << ",\"sym_share\":" << J(win.slots ? win.symAlloc / win.slots / dataSymPerSlot : 0.0)
+          << ",\"retx_sym_share\":" << J(win.slots ? win.retxSym / win.slots / dataSymPerSlot : 0.0)
+          << ",\"unserved_ue_slots_per_slot\":" << J(win.slots ? win.unservedUeSlots / win.slots : 0.0)
+          << ",\"in_contract\":" << (win.offeredBits <= gbrBits ? "true" : "false");
+        if (c.type == "URLLC")
+        {
+            o << ",\"mcs_backoff\":" << win.mcsBackoff;
+        }
+        o << "}";
     }
     o << "}";
     if (nCells > 1 && m_cellAcc.size() == nCells)
@@ -668,7 +680,12 @@ SliceRegistry::EvaluationJsonLines() const
               << ",\"retx_sym_share\":" << J(win.slots ? win.retxSym / win.slots / dataSymPerSlot : 0.0)
               << ",\"unserved_ue_slots_per_slot\":" << J(win.slots ? win.unservedUeSlots / win.slots : 0.0)
               << ",\"bits_per_sym\":"
-              << J(win.bitsPerSymCnt ? win.bitsPerSymSum / win.bitsPerSymCnt : 0.0) << "}";
+              << J(win.bitsPerSymCnt ? win.bitsPerSymSum / win.bitsPerSymCnt : 0.0);
+            if (c.type == "URLLC")
+            {
+                o << ",\"mcs_backoff\":" << win.mcsBackoff;
+            }
+            o << "}";
         }
         o << "}\n";
     }

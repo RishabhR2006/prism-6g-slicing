@@ -1,0 +1,1 @@
+{"rc": 0, "wall_s": 3988.311406135559, "profile": "5g-fr1", "test": "diag-noho", "policy": "orch", "seed": 1, "extra": ["--radioProfile=5g-fr1", "--traffic=kpi-latency", "--handoverMode=NoAuto"]}

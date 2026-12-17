@@ -1,0 +1,763 @@
+{
+ "plan": "ai_reactive",
+ "workers": 8,
+ "sim_time": 120.0,
+ "event_scale": 1.0,
+ "buffer": "--bufferKb=384",
+ "lag_ms": 300.0,
+ "configs": {
+  "orch_lag": {
+   "policy": "orch",
+   "lifecycle": "scenario",
+   "lag_ms": 300.0,
+   "autonomy": false,
+   "numerology": 2
+  },
+  "orch_lag_alarms": {
+   "policy": "orch",
+   "lifecycle": "scenario",
+   "lag_ms": 300.0,
+   "autonomy": "alarms",
+   "numerology": 2
+  },
+  "reactive_lag": {
+   "policy": "orch_reactive",
+   "lifecycle": "scenario",
+   "lag_ms": 300.0,
+   "autonomy": false,
+   "numerology": 2
+  },
+  "orch_flash": {
+   "policy": "orch",
+   "lifecycle": "flash_admission",
+   "lag_ms": 0.0,
+   "autonomy": false,
+   "numerology": 2
+  },
+  "reactive_flash": {
+   "policy": "orch_reactive",
+   "lifecycle": "flash_admission",
+   "lag_ms": 0.0,
+   "autonomy": false,
+   "numerology": 2
+  },
+  "orch_teardown": {
+   "policy": "orch",
+   "lifecycle": "autonomous",
+   "lag_ms": 0.0,
+   "autonomy": "teardown",
+   "numerology": 2
+  },
+  "orch_nr2": {
+   "policy": "orch",
+   "lifecycle": "scenario",
+   "lag_ms": 0.0,
+   "autonomy": false,
+   "numerology": 2
+  },
+  "orch_nr3": {
+   "policy": "orch",
+   "lifecycle": "scenario",
+   "lag_ms": 0.0,
+   "autonomy": false,
+   "numerology": 3
+  },
+  "explore_nr2": {
+   "policy": "orch",
+   "lifecycle": "scenario",
+   "lag_ms": 0.0,
+   "autonomy": false,
+   "numerology": 2,
+   "ai": "explore"
+  },
+  "ai_nr2": {
+   "policy": "orch",
+   "lifecycle": "scenario",
+   "lag_ms": 0.0,
+   "autonomy": false,
+   "numerology": 2,
+   "ai": "ai"
+  },
+  "fixedbo_nr2": {
+   "policy": "orch",
+   "lifecycle": "scenario",
+   "lag_ms": 0.0,
+   "autonomy": false,
+   "numerology": 2,
+   "fixed_backoff": true
+  },
+  "reactive_nr2": {
+   "policy": "orch_reactive",
+   "lifecycle": "scenario",
+   "lag_ms": 0.0,
+   "autonomy": false,
+   "numerology": 2
+  },
+  "orch_um_nr2": {
+   "policy": "orch",
+   "lifecycle": "scenario",
+   "lag_ms": 0.0,
+   "autonomy": false,
+   "numerology": 2,
+   "rlc_am": false
+  }
+ },
+ "tests": {
+  "C1_alarms_stress": [
+   "core",
+   [
+    [
+     "stress",
+     "orch_lag_alarms",
+     [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ]
+    ],
+    [
+     "stress",
+     "orch_lag",
+     [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ]
+    ]
+   ]
+  ],
+  "C2_flash_admission": [
+   "core",
+   [
+    [
+     "in_contract",
+     "orch_flash",
+     [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ]
+    ],
+    [
+     "in_contract",
+     "reactive_flash",
+     [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ]
+    ]
+   ]
+  ],
+  "C3_alarms_contract": [
+   "extended",
+   [
+    [
+     "in_contract",
+     "orch_lag_alarms",
+     [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ]
+    ],
+    [
+     "in_contract",
+     "orch_lag",
+     [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ]
+    ]
+   ]
+  ],
+  "C4_forecast_lag": [
+   "extended",
+   [
+    [
+     "stress",
+     "orch_lag",
+     [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ]
+    ],
+    [
+     "stress",
+     "reactive_lag",
+     [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ]
+    ]
+   ]
+  ],
+  "C5_teardown": [
+   "extended",
+   [
+    [
+     "stress",
+     "orch_teardown",
+     [
+      1,
+      2,
+      3,
+      4
+     ]
+    ]
+   ]
+  ],
+  "E1_6g_slots": [
+   "extended",
+   [
+    [
+     "stress",
+     "orch_nr3",
+     [
+      1
+     ]
+    ],
+    [
+     "stress",
+     "orch_nr2",
+     [
+      1
+     ]
+    ],
+    [
+     "in_contract",
+     "orch_nr3",
+     [
+      1
+     ]
+    ],
+    [
+     "in_contract",
+     "orch_nr2",
+     [
+      1
+     ]
+    ]
+   ]
+  ],
+  "AI_collect": [
+   "ai_collect",
+   [
+    [
+     "in_contract",
+     "explore_nr2",
+     [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108
+     ]
+    ],
+    [
+     "stress",
+     "explore_nr2",
+     [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108
+     ]
+    ]
+   ]
+  ],
+  "A1_ai_vs_rules": [
+   "ai_eval",
+   [
+    [
+     "in_contract",
+     "ai_nr2",
+     [
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28
+     ]
+    ],
+    [
+     "in_contract",
+     "orch_nr2",
+     [
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28
+     ]
+    ],
+    [
+     "stress",
+     "ai_nr2",
+     [
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28
+     ]
+    ],
+    [
+     "stress",
+     "orch_nr2",
+     [
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28
+     ]
+    ]
+   ]
+  ],
+  "A3_adaptivity": [
+   "ai_eval",
+   [
+    [
+     "in_contract",
+     "ai_nr2",
+     [
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28
+     ]
+    ],
+    [
+     "in_contract",
+     "fixedbo_nr2",
+     [
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28
+     ]
+    ],
+    [
+     "stress",
+     "ai_nr2",
+     [
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28
+     ]
+    ],
+    [
+     "stress",
+     "fixedbo_nr2",
+     [
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28
+     ]
+    ]
+   ]
+  ],
+  "R1_ai_vs_reactive": [
+   "ai_reactive",
+   [
+    [
+     "in_contract",
+     "ai_nr2",
+     [
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28
+     ]
+    ],
+    [
+     "in_contract",
+     "reactive_nr2",
+     [
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28
+     ]
+    ],
+    [
+     "stress",
+     "ai_nr2",
+     [
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28
+     ]
+    ],
+    [
+     "stress",
+     "reactive_nr2",
+     [
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28
+     ]
+    ]
+   ]
+  ],
+  "G4_urllc_1ms": [
+   "gap4",
+   [
+    [
+     "in_contract",
+     "orch_nr2",
+     [
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28
+     ]
+    ],
+    [
+     "in_contract",
+     "orch_um_nr2",
+     [
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28
+     ]
+    ],
+    [
+     "in_contract",
+     "orch_nr3",
+     [
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28
+     ]
+    ],
+    [
+     "stress",
+     "orch_nr2",
+     [
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28
+     ]
+    ],
+    [
+     "stress",
+     "orch_um_nr2",
+     [
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28
+     ]
+    ],
+    [
+     "stress",
+     "orch_nr3",
+     [
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28
+     ]
+    ]
+   ]
+  ]
+ },
+ "jobs": [
+  [
+   "in_contract",
+   "ai_nr2",
+   21
+  ],
+  [
+   "in_contract",
+   "reactive_nr2",
+   21
+  ],
+  [
+   "stress",
+   "ai_nr2",
+   21
+  ],
+  [
+   "stress",
+   "reactive_nr2",
+   21
+  ],
+  [
+   "in_contract",
+   "ai_nr2",
+   22
+  ],
+  [
+   "in_contract",
+   "reactive_nr2",
+   22
+  ],
+  [
+   "stress",
+   "ai_nr2",
+   22
+  ],
+  [
+   "stress",
+   "reactive_nr2",
+   22
+  ],
+  [
+   "in_contract",
+   "ai_nr2",
+   23
+  ],
+  [
+   "in_contract",
+   "reactive_nr2",
+   23
+  ],
+  [
+   "stress",
+   "ai_nr2",
+   23
+  ],
+  [
+   "stress",
+   "reactive_nr2",
+   23
+  ],
+  [
+   "in_contract",
+   "ai_nr2",
+   24
+  ],
+  [
+   "in_contract",
+   "reactive_nr2",
+   24
+  ],
+  [
+   "stress",
+   "ai_nr2",
+   24
+  ],
+  [
+   "stress",
+   "reactive_nr2",
+   24
+  ],
+  [
+   "in_contract",
+   "ai_nr2",
+   25
+  ],
+  [
+   "in_contract",
+   "reactive_nr2",
+   25
+  ],
+  [
+   "stress",
+   "ai_nr2",
+   25
+  ],
+  [
+   "stress",
+   "reactive_nr2",
+   25
+  ],
+  [
+   "in_contract",
+   "ai_nr2",
+   26
+  ],
+  [
+   "in_contract",
+   "reactive_nr2",
+   26
+  ],
+  [
+   "stress",
+   "ai_nr2",
+   26
+  ],
+  [
+   "stress",
+   "reactive_nr2",
+   26
+  ],
+  [
+   "in_contract",
+   "ai_nr2",
+   27
+  ],
+  [
+   "in_contract",
+   "reactive_nr2",
+   27
+  ],
+  [
+   "stress",
+   "ai_nr2",
+   27
+  ],
+  [
+   "stress",
+   "reactive_nr2",
+   27
+  ],
+  [
+   "in_contract",
+   "ai_nr2",
+   28
+  ],
+  [
+   "in_contract",
+   "reactive_nr2",
+   28
+  ],
+  [
+   "stress",
+   "ai_nr2",
+   28
+  ],
+  [
+   "stress",
+   "reactive_nr2",
+   28
+  ]
+ ],
+ "started": "2026-12-17 00:23:01",
+ "ns3_root": "/home/oran/prism_v22/ns-3-mmwave-oran",
+ "ai_policy": {
+  "sha256": "71bded810098fa54",
+  "best_fixed_backoff": 10,
+  "trained_on_v22_collect": true,
+  "problems": [],
+  "a0_urllc_auc": 0.7374006542932746
+ }
+}

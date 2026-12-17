@@ -70,6 +70,7 @@ struct SliceWindow
     uint64_t slots = 0;
     double quota = 0;
     bool active = false;
+    int mcsBackoff = -1; // URLLC slices: MCS back-off in effect during the window (v2.2 AI)
 };
 
 class SliceRegistry
@@ -94,6 +95,14 @@ class SliceRegistry
     uint32_t nCells = 1;
     bool perCellQuota = false;                   // set when the orchestrator sent per-cell quotas
     std::vector<std::vector<double>> quotaSymCell; // [cell][slice]
+    // URLLC link protection chosen at run time by the orchestrator ("PARAM urllcMcsBackoff=v" in
+    // the control line, v2.2 AI). -1 = no override: the scheduler's UrllcMcsBackoff attribute.
+    int urllcMcsBackoffOverride = -1;
+    int urllcMcsBackoffDefault = 4; // = the attribute (set from --urllcMcsBackoff)
+    int UrllcMcsBackoff() const
+    {
+        return urllcMcsBackoffOverride >= 0 ? urllcMcsBackoffOverride : urllcMcsBackoffDefault;
+    }
     double QuotaSym(uint32_t cell, int s) const
     {
         return perCellQuota && cell < quotaSymCell.size() ? quotaSymCell[cell][s] : quotaSym[s];

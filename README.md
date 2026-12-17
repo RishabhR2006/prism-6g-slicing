@@ -4,7 +4,7 @@
 
 - **What it is:** a network-slice orchestrator for 5G NR that re-divides the radio between URLLC, eMBB and mMTC slices every 100 ms, measured inside the ns-3 (ns-O-RAN) simulator.
 - **Key result (v1, one cell):** windows where a slice missed its contract drop from 25.8 % with no slicing to 0.93 % (1.47 % under stress); 99.9 % of URLLC packets arrive within 1 ms.
-- **Status (Dec 2026):** v1 validated (19/20 checklist items). v1.1 adds LSTM/Transformer forecasters, an admission-control survey and an 8-seed statistical test. Forecasting showed **no significant SLA gain** over the reactive orchestrator ([v1.1-milestones/](v1.1-milestones/)). The results are written up as an IEEE-format paper ([paper/](paper/)) with a 17-slide final presentation ([docs/report/](docs/report/)). v2 (3 cells, 51 users, handovers) is built and verified; its full-scale campaign ran out of memory and was stopped. The v2.1 campaigns (128 runs) did complete: predictive admission, autonomous slice lifecycle (TS 28.531) and anomaly actions, plus 5G/6G KPI and mobility tests ([v2-multi-cell/PRISM_v2/README_v2.md](v2-multi-cell/PRISM_v2/README_v2.md), sections H and I).
+- **Status (Dec 2026):** v1 validated (19/20 checklist items). v1.1: forecasting gave **no significant SLA gain** over the reactive orchestrator. v2.1: predictive admission and autonomous slice teardown work; alarms and forecasting under a delay gave no significant gain. v2.2: a learned AI decision-maker had fewer SLA violations than the rules under stress, but by the rules fixed in advance it cannot be called better, and its gain over the reactive orchestrator was not significant. The results are written up as an IEEE-format paper ([paper/](paper/)) with a 17-slide final presentation ([docs/report/](docs/report/)). See [Versions](#versions) below.
 - **Start here:** the paper in [paper/](paper/), then [Reproducing](#reproducing) below, or `v2-multi-cell/HOW_TO_RUN.txt` for v2.
 - **Built with:** ns-3 / C++, Python. Samsung Research × Amrita University Bangalore collaboration.
 
@@ -17,13 +17,14 @@ Everything in this repository is **measured inside ns-3** (`ns-3-mmwave-oran`, t
 simulator) with the orchestrator in the loop. No result here is calculated, extrapolated or
 predicted.
 
-## Two versions
+## Versions
 
-| | `v1-single-cell/` | `v2-multi-cell/` |
-|---|---|---|
-| Network | 1 NR cell (n78, 100 MHz) + LTE anchor, 14 representative UEs | 3 NR cells (200 m apart) + LTE anchor, 51 UEs |
-| State | **validated**: 30 runs of 120 s (5 policies × 2 scenarios × 3 seeds) + 2 lifecycle runs; v1.1 adds 32 runs (2 policies × 2 scenarios × 8 seeds) | **built and verified; first campaign attempt stopped (out of memory), not yet run in full** |
-| Results | in `v1-single-cell/reports/` | to come from the campaign |
+| Folder | Version | What it is | Runs | Main result |
+|---|---|---|---|---|
+| `v1-single-cell/` | v1 (Sep 2026) | 1 NR cell (n78, 100 MHz) + LTE anchor, 14 representative UEs; PRISM against four baselines | **validated**: 30 runs of 120 s (5 policies × 2 scenarios × 3 seeds) + 2 lifecycle runs | SLA-violating windows 25.76 % → 0.93 % (normal traffic) and 27.20 % → 1.47 % (stress) against no slicing |
+| `v1.1-milestones/` | v1.1 (Dec 2026) | v1 + LSTM/Transformer forecasters, admission-control survey, 8-seed paired test | 32 runs (2 policies × 2 scenarios × 8 seeds) | forecasting gave no significant SLA gain |
+| `v2-multi-cell/` | v2 (Sep 2026), v2.1 (Dec 2026) | 3 NR cells (200 m apart) + LTE anchor, 51 UEs; v2.1 adds the autonomous lifecycle, predictive admission that decides, alarms that act and 5G/6G KPI tests | v2: built and verified, full 3-cell campaign stopped (out of memory); v2.1: 56 milestone runs (one cell, storyline 4× faster) plus KPI and mobility runs, 128 in all | admission and teardown work; forecasting under a 300 ms lag, the alarms' benefit and the 5 ms jitter target: not met |
+| `v2.2-combined/` | v2.2 (Dec 2026) | a learned AI decision-maker, tested the v1.1 way (one cell, 120 s, 8 seeds, rules published first, raw runs kept) | 80 runs | under stress the AI beat the rules (1.49 % vs 1.73 %), but by the rules fixed in advance it cannot be called better; SLA gain over the reactive baseline: not met |
 
 ### v1 results (mean over 3 seeds, 120 s runs)
 
@@ -77,7 +78,10 @@ these scenarios: the forecasters and predictive admission. Table: `v1.1-mileston
   numbers in the paper from the raw runs in this repository, and `make_figures.py`.
 - [`docs/report/PRISM_Final_Presentation.pptx`](docs/report/): the 17-slide final presentation:
   the paper's results, two slides on v2.1 (milestone tests, 5G/6G requirements) and one on the
-  v2.2 learned AI (results on the `v2.2` branch, pull request #1).
+  v2.2 learned AI.
+- [`docs/report/PRISM_v1.1_vs_v2.1_vs_v2.2.pdf`](docs/report/): the three later versions side by
+  side (milestones, results, weak points); `PRISM_Final_Report_Dec2026.docx`: the December report
+  (v1, v1.1, v2.1).
 
 ### What v2 adds
 
@@ -99,6 +103,42 @@ these scenarios: the forecasters and predictive admission. Table: `v1.1-mileston
 v2 in single-cell mode reproduces v1 **byte for byte** (results, totals, metadata and every
 orchestrator decision), which is how "nothing already working was broken" is checked.
 
+### v2.1: the open milestones, rules fixed in advance (Dec 2026)
+
+Details: [`v2-multi-cell/PRISM_v2/README_v2.md`](v2-multi-cell/PRISM_v2/README_v2.md) section I;
+results in `MILESTONES_V2.1.md` (rules in `MILESTONES_V2.1_PREREG.md`), 5G/6G check in
+`IMT_COMPLIANCE.md`. 56 milestone runs on one cell, the storyline compressed 4× (31 s), seeds 1–8:
+
+- Predictive admission (R6b) rejected tenant C inside the flash crowd in 4 of 4 seeds, where the
+  reactive orchestrator accepted it; no measured protection benefit.
+- Autonomous teardown: in all 16 runs the orchestrator deactivated and deallocated the idle eMBB-2
+  slice by itself, with TS 28.532 notifications.
+- Anomaly alarms raised the margin and switched on admission guard R6c in 8 of 8 runs; the
+  benefit was not significant.
+- Forecasting under a 300 ms actuation lag: 1.67 % vs 1.69 % SLA violations, no significant
+  difference.
+- eMBB-1 frame jitter within 5 ms in 57–61 % of windows (target 95 %): not met.
+- 5G/6G targets: URLLC downlink latency meets 1 ms on one unloaded cell (0.77 ms at 3.5 GHz,
+  0.45 ms at 7 GHz); 99.999 % reliability, peak data rate and 500 km/h mobility are not met.
+
+### v2.2: a learned AI decision-maker (Dec 2026)
+
+Details and every pass rule: [`v2.2-combined/README.md`](v2.2-combined/README.md). 80 runs of 120 s
+on one cell, 8 seeds per configuration, rules published before the first run, raw runs in
+`v2.2-combined/runs/`.
+
+| SLA-violating windows | Normal traffic | Stress | Verdict |
+|---|---|---|---|
+| AI vs rule-based orchestrator | 1.07 % vs 1.06 % | 1.49 % vs 1.73 % (better in 7 of 8 seeds) | better under stress only |
+| AI vs the rules with the best fixed setting | 1.07 % vs 0.96 % | 1.49 % vs 1.54 % | no significant difference |
+| AI vs reactive orchestrator (milestone 8) | 1.07 % vs 1.13 % | 1.49 % vs 1.70 %, 95 % interval [−0.45, +0.04] | not met |
+
+Against the reactive orchestrator the AI cut URLLC misses under stress from 4.00 % to 3.37 %
+(significant), with no loss of eMBB throughput. 0 rule violations and 0 AI faults, but the decision
+time p99 was above 10 ms in 5 of 16 AI runs. By the rules fixed in advance there is no claim that
+the AI beats the rules. Open gaps and what was measured about them:
+[`docs/GAPS_AND_FIXES.md`](docs/GAPS_AND_FIXES.md).
+
 ## Layout
 
 ```
@@ -111,11 +151,14 @@ v1-single-cell/    orchestrator/ the PRISM controller: lifecycle, rules R1-R7, f
 v1.1-milestones/   v1 + LSTM/Transformer forecasters, admission-control survey, 8-seed statistics
                    (32 runs) and the final worklet milestone table
 paper/             the IEEE-format paper, its figures and the scripts that rebuild and check them
+v2.2-combined/     v2.1 features and a learned AI tested the v1.1 way: pre-registrations, run scripts,
+                   results (run 15-17 Dec 2026), raw runs (runs/) and the gap diagnostics
 v2-multi-cell/     HOW_TO_RUN.txt + PRISM_v2/ (code, friend-facing scripts, models)
 docs/report/       final report (Dec 2026: v1, v1.1 and v2.1), final presentation (17 slides, Dec 2026),
-                   study guide (.docx/.html) and the same text as a field guide (.md); guide_source/
-                   regenerates the guide
+                   v1.1 / v2.1 / v2.2 comparison (PDF), study guide (.docx/.html) and the same text
+                   as a field guide (.md); guide_source/ regenerates the guide
 docs/dev_notes/    development notes for v1 and v2: faults found, decisions and their measurements
+docs/GAPS_AND_FIXES.md  what works, the open gaps, and what v2.2 measured about them
 ```
 
 Team: Rishabh R, Nakul DM, Ishaan Balakrishna Duddi, Yashwanth G.
@@ -129,10 +172,12 @@ Team: Rishabh R, Nakul DM, Ishaan Balakrishna Duddi, Yashwanth G.
    (`PRISM_final.zip`, `ns3_oran_sources.zip`) are kept outside Git.
 3. Build the scenario: `bash v1-single-cell/ns3/install.sh <ns-3 root>`.
 4. One run: `python3 orchestrator/ns3_bridge.py --policy orch --scenario stress --seed 1 --out <dir>`.
-5. For the v2 campaign follow `v2-multi-cell/HOW_TO_RUN.txt`.
+5. For the v2 campaign follow `v2-multi-cell/HOW_TO_RUN.txt`; for v2.2, "How to run" in
+   `v2.2-combined/README.md`.
 
 Tests (no ns-3 needed): `python3 -m unittest test_slice_priorities`, `python3 test_mutation_check.py`,
-`python3 test_ns3_bridge.py`, and for v2 `python3 test_multicell_bridge.py`.
+`python3 test_ns3_bridge.py`, and for v2 `python3 test_multicell_bridge.py`, `test_autonomy.py`,
+`test_ts28531.py`, `test_ai.py`, `test_combined.py` (in `v2-multi-cell/PRISM_v2/orchestrator/`).
 
 ## Limits worth stating
 
@@ -142,6 +187,9 @@ Tests (no ns-3 needed): `python3 -m unittest test_slice_priorities`, `python3 te
   representative UEs and does not claim that target.
 - Packets later than 1 s are counted as lost.
 - The two scenarios use independent random draws, so they are compared as sets of runs, not pairwise.
+- The milestone tests of v1.1, v2.1 and v2.2 ran on one cell. On 3 cells the unloaded URLLC delay
+  is about 10 times longer; LTE fallback, handovers and the channel redraw were each ruled out as
+  the main cause, and the cause is not yet found (`v2.2-combined/GAPS_1_2_RESULTS.md`).
 
 ## Credits
 

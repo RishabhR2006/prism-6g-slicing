@@ -170,9 +170,12 @@ LIFECYCLES = {"scenario": lifecycle_events, "full": full_lifecycle_events,
 
 
 def control_loop(kpi_path, ctrl_path, orch, specs, log, lifecycle="scenario", monitor=None,
-                 event_scale=1.0, agent=None, lag_periods=0):
+                 event_scale=1.0, agent=None, lag_periods=0, ai_ctrl=None, kpi_log=None):
     """lag_periods > 0: each quota set reaches the RAN `lag_periods` control periods after it was
-    computed (E2/O1 reconfiguration delay); the ACTIVE list is applied at once."""
+    computed (E2/O1 reconfiguration delay); the ACTIVE list is applied at once.
+    ai_ctrl (v2.2): the AI controller inside `orch`; its URLLC MCS back-off travels with the quotas
+    of the same decision ("PARAM urllcMcsBackoff=v"), so it sees the same actuation lag.
+    kpi_log (v2.2): open file; every online KPI message is logged with the decision (AI training data)."""
     events = sorted(scale_events(LIFECYCLES[lifecycle](specs), event_scale), key=lambda e: e[0])
     li = 0
     pending = collections.deque()
@@ -199,7 +202,16 @@ def control_loop(kpi_path, ctrl_path, orch, specs, log, lifecycle="scenario", mo
                 quotas = orch.control_step(t, kpis) if kpis else {}
                 active = sorted(orch.active().keys())
                 quota_part = " ".join(f"{n}={q:.6f}" for n, q in quotas.items())
-                log.append({"t": t, "quotas": quotas, "active": active})
+                ai_last = ai_ctrl.last if ai_ctrl is not None and kpis else None
+                if ai_last is not None:
+                    quota_part += ai_ctrl.control_suffix()
+                entry = {"t": t, "quotas": quotas, "active": active}
+                if ai_last is not None:
+                    entry["ai"] = {"margins": ai_last["margins"], "urllc_mcs_backoff": ai_last["urllc_mcs_backoff"]}
+                log.append(entry)
+                if kpi_log is not None and kpis:
+                    kpi_log.write(json.dumps({"t": t, "active": active, "kpis": kpis, "quotas": quotas,
+                                              "ai": ai_last}) + "\n")
             pending.append(quota_part)
             while len(pending) > lag_periods + 1:
                 pending.popleft()
@@ -215,10 +227,30 @@ def control_loop(kpi_path, ctrl_path, orch, specs, log, lifecycle="scenario", mo
                 agent.observe(t, kpis, cells)
 
 
+# autonomy modes (v2.2): which of the two closed loops of autonomy.py are on.
+#   full      both (the v2.1 behaviour of --autonomy)
+#   alarms    anomaly alarms act on margin and admission; no autonomous teardown
+#   teardown  idle slices are torn down; alarms do not act
+AUTONOMY_MODES = {"full": {}, "alarms": {"teardown": False}, "teardown": {"anomaly_actions": False}}
+
+
+def autonomy_mode(autonomy):
+    """False/None -> None (no agent); True -> 'full' (v2.1); or one of AUTONOMY_MODES."""
+    if not autonomy:
+        return None
+    mode = "full" if autonomy is True else autonomy
+    if mode not in AUTONOMY_MODES:
+        raise ValueError(f"unknown autonomy mode {autonomy!r} (choose from {sorted(AUTONOMY_MODES)})")
+    return mode
+
+
 def run(policy, scenario, seed, out_dir, sim_time=120.0, predictive=True, extra=None, lifecycle="scenario",
-        score_against=None, cells=1, numerology=2, event_scale=1.0, autonomy=False, lag_ms=0.0):
+        score_against=None, cells=1, numerology=2, event_scale=1.0, autonomy=False, lag_ms=0.0,
+        ai=None, ai_policy=None, ai_explore_prob=0.5):
     """policy: shared | static | priority | orch | orch_reactive (orchestrator without forecast) |
-    orch_v1 (v1 controller: v1 forecasters, v1 RLC buffer). cells > 1 = v2 multi-cell network."""
+    orch_v1 (v1 controller: v1 forecasters, v1 RLC buffer). cells > 1 = v2 multi-cell network.
+    ai (v2.2, single cell): "ai" = the trained policy decides margins and URLLC link protection;
+    "explore" = randomised decisions for training data (seeded by the run seed)."""
     os.makedirs(out_dir, exist_ok=True)
     binary = find_binary()
     forecaster_file = None
@@ -256,19 +288,27 @@ def run(policy, scenario, seed, out_dir, sim_time=120.0, predictive=True, extra=
     specs = slice_profiles.catalogue()
     score_against = score_against or os.environ.get("PRISM_SCORE_AGAINST", "design")
     kw = dict(predictive=predictive, score_against=score_against, forecaster_file=forecaster_file)
+    ai_ctrl = None
+    if ai:
+        if cells > 1:
+            raise ValueError("the AI decision-maker is single-cell only (cells=1)")
+        from prism_ai.controller import AIController
+        ai_ctrl = AIController(specs, mode=ai, policy_file=ai_policy, seed=10007 + int(seed),
+                               forecaster_file=forecaster_file, explore_prob=ai_explore_prob)
     if cells > 1:
         from multicell import MultiCellOrchestrator
         orch = MultiCellOrchestrator(cells, **kw)
     else:
-        orch = SliceOrchestrator(**kw)
+        orch = SliceOrchestrator(ai=ai_ctrl, **kw)
     from ts28531 import ProvisioningMnS
     orch = ProvisioningMnS(orch)   # TS 28.531 provisioning + TS 28.541 managed objects around the engine
     from anomaly_monitor import AnomalyMonitor
     monitor = AnomalyMonitor()
     agent = None
-    if autonomy:
+    mode = autonomy_mode(autonomy)
+    if mode:
         from autonomy import AutonomyAgent
-        agent = AutonomyAgent(orch)
+        agent = AutonomyAgent(orch, **AUTONOMY_MODES[mode])
     lag_periods = int(round(lag_ms / 100.0))
     tmp = tempfile.mkdtemp(prefix="prism_fifo_")
     kpi_path, ctrl_path = os.path.join(tmp, "kpi"), os.path.join(tmp, "ctrl")
@@ -276,13 +316,17 @@ def run(policy, scenario, seed, out_dir, sim_time=120.0, predictive=True, extra=
     os.mkfifo(ctrl_path)
     args += [f"--kpiFifo={kpi_path}", f"--ctrlFifo={ctrl_path}"]
     ctrl_log = []
+    kpi_log = open(os.path.join(out_dir, "kpi_log.jsonl"), "w") if cells == 1 else None
     with open(stderr_path, "w") as err:
         proc = subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=err, cwd=out_dir)
         try:
             control_loop(kpi_path, ctrl_path, orch, specs, ctrl_log, lifecycle, monitor=monitor,
-                         event_scale=event_scale, agent=agent, lag_periods=lag_periods)
+                         event_scale=event_scale, agent=agent, lag_periods=lag_periods,
+                         ai_ctrl=ai_ctrl, kpi_log=kpi_log)
         finally:
             rc = proc.wait()
+            if kpi_log is not None:
+                kpi_log.close()
     os.remove(kpi_path)
     os.remove(ctrl_path)
     os.rmdir(tmp)
@@ -316,6 +360,7 @@ def run(policy, scenario, seed, out_dir, sim_time=120.0, predictive=True, extra=
             "anomalies": monitor.report(),
             "actuation_lag_ms": lag_periods * 100.0,
             "autonomy": agent.report() if agent else None,
+            "ai": ai_ctrl.describe() if ai_ctrl else None,
             "ts28531": orch.report(),
             "control": ctrl_log,
         }, f)
@@ -341,14 +386,20 @@ def main():
                          "slice type (use --simTime 48)")
     ap.add_argument("--autonomy", action="store_true",
                     help="v2.1 closed loop: anomaly alarms act on margins/admission, idle slices torn down")
+    ap.add_argument("--autonomyMode", choices=sorted(AUTONOMY_MODES), default=None,
+                    help="v2.2: switch on only one closed loop (alarms or teardown); full = --autonomy")
     ap.add_argument("--actuationLagMs", type=float, default=0.0,
                     help="delay before a quota set reaches the RAN (multiple of the 100 ms period)")
+    ap.add_argument("--ai", choices=["ai", "explore"], default=None,
+                    help="v2.2 AI decision-maker (single cell): ai = trained policy, explore = data collection")
+    ap.add_argument("--aiPolicy", default=None, help="policy.json (default models/ai/policy.json)")
     ap.add_argument("--out", required=True)
     ap.add_argument("extra", nargs="*", help="extra ns-3 arguments, e.g. --cellRadius=150")
     a = ap.parse_args()
     r = run(a.policy, a.scenario, a.seed, a.out, a.simTime, predictive=not a.reactive, extra=a.extra,
             lifecycle=a.lifecycle, score_against=a.scoreAgainst, cells=a.cells, numerology=a.numerology,
-            event_scale=a.eventScale, autonomy=a.autonomy, lag_ms=a.actuationLagMs)
+            event_scale=a.eventScale, autonomy=a.autonomyMode or a.autonomy, lag_ms=a.actuationLagMs,
+            ai=a.ai, ai_policy=a.aiPolicy)
     print(json.dumps(r))
     sys.exit(r["rc"])
 

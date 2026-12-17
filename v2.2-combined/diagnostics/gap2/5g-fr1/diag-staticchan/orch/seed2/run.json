@@ -1,0 +1,1 @@
+{"rc": 0, "wall_s": 3336.1649634838104, "profile": "5g-fr1", "test": "diag-staticchan", "policy": "orch", "seed": 2, "extra": ["--radioProfile=5g-fr1", "--traffic=kpi-latency", "--ns3::ThreeGppChannelModel::UpdatePeriod=0s", "--ns3::ThreeGppChannelConditionModel::UpdatePeriod=0s"]}
