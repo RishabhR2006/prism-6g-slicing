@@ -8,8 +8,8 @@ violations and 0 AI faults, but the decision time p99 was above 10 ms in 5 of 16
 met); not significantly better than the rules with the best fixed URLLC back-off (A3 not met). So,
 by the rules fixed in advance, **no claim that the AI improves on the rules**. Why the results came
 out this way (exploratory, not pre-registered): `AI_EXPLORATORY.md`. The `core` and `extended`
-plans (C1–C5, E1) have not been run; C6 and S1/S2 are judged on the 64 runs that exist
-(`COMBINED_RESULTS.md`).
+plans (C1–C5, E1) have not been run; C6 and S1/S2 are judged on all runs that exist (80 since
+17 Dec, `COMBINED_RESULTS.md`).
 Side-by-side comparison of v1.1, v2.1 and v2.2 (milestones, results, flaws, final verdict):
 `docs/report/PRISM_v1.1_vs_v2.1_vs_v2.2.pdf`.
 
