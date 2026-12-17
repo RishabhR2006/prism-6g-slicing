@@ -1,6 +1,14 @@
 # PRISM v2.2 (combined) work log
 
-## Status (18 Dec 2026, 00:55): read this first after any loss of context
+## Status (18 Dec 2026, 01:16): read this first after any loss of context
+
+- **Owner's request 18 Dec ~00:53, in order:** (1) push what was done before gap 1 / gap 4 - DONE, 40f6b33
+  pushed; (2) verify Ishaan's deck - DONE, 3 errors corrected locally (72ddef0); (3) zip with everything the
+  guide asked for - DONE, Desktop `PRISM - AI-Driven Dynamic Network Slicing in 6G (final, 18 Dec 2026)`
+  folder + .zip (71.2 MB, 1,265 files, tested); (4) organize the repo completely - IN PROGRESS.
+- **Local commits not pushed yet:** d23a989 (merge of main: Ishaan's 17-slide deck), 72ddef0 (deck fix),
+  cb44c2a, 5abe591, 5d48230 (README / GAPS_AND_FIXES wording, paper scripts find 3_Data). Pushing them makes
+  PR #1 mergeable again (it shows a conflict because main moved to b210ec2).
 
 - **Nothing is running.** Gap 4 and the full-length gap 1 were started 17 Dec 20:58 and both STOPPED on
   18 Dec at the owner's request (gap 4 00:44: "dont do the gap 4"; gap 1 00:51: owner chose "Stop gap 1
@@ -13,10 +21,9 @@
   - Never use `stop.sh` while gap 1 runs: its last line kills every prism-slice simulator.
 - Done before: ai_smoke, ai_collect 16, ai_eval 48, ai_reactive 16, gap 2 diagnosis 12, gap 1 two 10 s
   runs, all clean.
-- **GitHub:** branch `v2.2` at b8c4810 (pushed 17 Dec 12:17), PR #1 open, results comment tagging
-  @ishaanduddi (#issuecomment-7797746352). Local and not pushed: this WORKLOG, `gap1_memory.sh` (new
-  `full` mode) and GAP4_PREREG.md (the stop note). The 17 Dec 21:10 push approval was for the gap 1 + gap 4
-  results; none exist, so nothing was pushed. The next push needs the owner's go.
+- **GitHub:** branch `v2.2` at 40f6b33 (pushed 18 Dec 00:56 on the owner's request: this WORKLOG,
+  `gap1_memory.sh` full mode, GAP4_PREREG stop note). PR #1 open; results comment tagging @ishaanduddi
+  (#issuecomment-7797746352). main at b210ec2 (Ishaan, 17 Dec: 17-slide deck).
 - **Results so far:**
   - AI vs rules (`ai_eval`): no claim that the AI beats the rules (A3, A5 not met).
   - Milestone 8, AI vs reactive (`ai_reactive`): NOT met. Stress 1.49 % vs 1.70 %, 7 of 8 seeds, CI
@@ -457,3 +464,26 @@ Design:
 - 00:52: GAP4_PREREG.md "Changes after the start" now records the start and stop (no run finished, no
   result seen). gap1_memory.sh header corrected (stopped after 4 h; ~20-30 h alone). Status block
   rewritten. No push: the 21:10 approval was for results that do not exist.
+- ~00:53: owner: push what was done before gap 1 / gap 4, verify Ishaan's deck, make the zip with everything
+  the guide asked for, then organize the repo completely.
+- 00:56: pushed 40f6b33 (WORKLOG, gap1_memory.sh, GAP4_PREREG.md); privacy/AI scan clean, MANIFEST-OK,
+  test_ai and test_combined OK. Local = origin = API.
+- Deck check (Ishaan's 17-slide deck on main b210ec2; slides 12-17 changed, 1-11 as checked 14 Dec): slides
+  12, 13, 14, 16, 17 match MILESTONES_V2.1 / AI_RESULTS / IMT_COMPLIANCE. Three errors corrected: slide 13
+  "rules: about 1 ms" -> "1.3-3.2 ms" (orchestrator.json p99 of orch_nr2/fixedbo_nr2); slide 13 notes and
+  slide 15 said milestone 8 "partly" -> "not met" with the AI_REACTIVE numbers. Rendered slides 12-17 in
+  PowerPoint, no overflow. 01:00: merged main into v2.2 locally (d23a989, README conflict: kept v2.2 status with
+  "17-slide"), deck fix 72ddef0.
+- Repo wording: README layout line (v2.2 "not run yet") and GAPS_AND_FIXES header fixed (cb44c2a); README
+  status said v2.2 "tests the v2.1 features ... run on 16-17 Dec": the 80 runs were the AI evaluation on
+  14-17 Dec and C1-C5 were never run - corrected (5d48230). Paper scripts also find runs in a submission
+  folder's 3_Data (5abe591); repo check still 86 of 86.
+- 01:14: submission folder + zip on the Desktop (new name; the 12 Dec folder and zips untouched): 1 paper
+  (unchanged), 2 code (266 files, no run data), 3 data (v1, v1.1, v2.2 80 runs, gap diagnostics; v2.1 raw
+  runs never in the repo), 4 deck .pptx + PDF (PowerPoint export, 17 pages), 5 figures, 6 sanitized worklet
+  + Milestone_Status.md (v2.1/v2.2 evidence; milestone 8 tested three times, not met), 7 reports (v1, v1.1,
+  v2.1, v2.2, Dec report, comparison PDF, GAPS_AND_FIXES). Checks: scan inside every file/zip/pptx/docx: 0 AI
+  mentions, 0 phone numbers, no mentor e-mail (only team college e-mails in the paper and ns-3 authors in
+  code headers; old Sep deck has Ishaan's e-mail mistyped u4sce, left as is), no Worklet_original;
+  verify_paper_numbers 86/86 and make_figures byte-identical from inside the folder; MANIFEST-OK; test_ai,
+  test_combined OK. Zip 71.2 MB, 1,265 files, testzip OK, every file byte-identical to the folder.
