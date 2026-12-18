@@ -49,7 +49,7 @@ bl.sc.u4cse24116@bl.students.amrita.edu}
 \maketitle
 
 \begin{abstract}
-Network slicing lets one radio network serve factory control (URLLC), video (eMBB) and massive sensor traffic (mMTC) as separate logical networks, each with its own service-level agreement (SLA). Today slices are configured statically and managed by hand, so they cannot follow the rapid changes in demand expected in 6G, cannot act on the sub-second time scale at which SLAs are judged, and let a tenant that exceeds its contract harm the others. This matters because a late control packet cannot be recovered, and operators can only sell slices whose guarantees they can keep. This paper presents PRISM, an AI-driven slice orchestrator that implements the 3GPP TS 28.531 slice lifecycle, forecasts per-slice demand with a model selected per slice type from persistence, smoothing, GRU, LSTM and Transformer candidates, applies predictive admission control, and re-divides the radio carrier every 100~ms under auditable allocation rules. The work is a simulation study: PRISM runs in closed loop with the packet-level ns-O-RAN (ns-3 mmWave) simulator on a 100~MHz n78 cell carrying URLLC, eMBB and mMTC slices through a 120~s storyline with a tenant joining and leaving, a video flash crowd, a sensor storm and an alarm burst. Compared with an unsliced cell, PRISM reduces SLA-violating slice windows from 25.76\% to 0.93\% when tenants respect their contracts and from 27.20\% to 1.47\% when two tenants exceed them, while delivering the same throughput (about 143~Mbps), deciding in 1.65~ms on average and recording zero rule violations in 38,400 control periods. It also outperforms a static split (6.78\% and 13.36\%) and strict 5QI priority (9.91\% and 11.53\%). A pre-registered eight-seed paired test shows that forecasting does not significantly reduce violations relative to the same orchestrator driven by measured demand, so the gain comes from the closed-loop rules. The results can benefit mobile network operators and O-RAN developers who need automatic, auditable slice control, and tenants such as factories, video services and utilities whose contracts must be protected from one another.
+Network slicing lets one radio network serve URLLC, eMBB and mMTC tenants as separate logical networks, each with its own service-level agreement (SLA). Static, manually managed slices cannot follow rapid changes in demand, cannot act on the sub-second scale at which SLAs are judged, and let a tenant that exceeds its contract harm the others. This paper presents PRISM, an AI-driven slice orchestrator that implements the 3GPP TS 28.531 slice lifecycle, forecasts per-slice demand with a model selected per slice type, applies predictive admission control and re-divides the carrier every 100~ms under auditable rules. PRISM runs in closed loop with the packet-level ns-O-RAN (ns-3 mmWave) simulator on a 100~MHz n78 cell, through a 120~s storyline with a tenant joining and leaving, a video flash crowd, a sensor storm and an alarm burst. Compared with an unsliced cell, PRISM reduces SLA-violating slice windows from 25.76\% to 0.93\% when tenants respect their contracts and from 27.20\% to 1.47\% when two tenants exceed them, at the same throughput (about 143~Mbps), deciding in 1.65~ms on average with zero rule violations in 38,400 control periods. It also outperforms a static split and strict 5QI priority. Pre-registered paired tests over eight seeds show that neither demand forecasting nor a learned decision policy significantly reduces violations relative to the same rules driven by measured demand: the gain comes from the closed-loop rules, because the remaining violations are almost all URLLC latency misses. This benefits operators and O-RAN developers that need automatic, auditable slice control.
 \end{abstract}
 
 \section{Introduction}
@@ -67,7 +67,7 @@ The main contributions of this paper are:
 \item Predictive admission control that sizes running slices by the larger of their contract and their forecast demand
 \item An auditable, rule-ordered RAN allocation with KPI-weighted SLA scoring and adaptive headroom, checked against its own rules in every control period
 \item Closed-loop integration with ns-O-RAN through a slice-aware MAC scheduler, including fixes for five simulator defects found during measurement
-\item A comparison of five slicing policies under in-contract and contract-breaching traffic, and a pre-registered eight-seed paired comparison of forecast-driven and reactive control
+\item A comparison of five slicing policies under in-contract and contract-breaching traffic, and pre-registered eight-seed paired comparisons of forecast-driven, learned and reactive control
 \end{itemize}
 
 The rest of this paper is organised as follows. Section~II describes the system architecture and the network, slice and tenant model. Section~III presents the design and development of PRISM, with its resource model, forecasting models, allocation and admission equations and the orchestration algorithm. Section~IV reports and discusses all simulation results, including the comparison with the baselines. Section~V concludes with the final outcomes, the challenges encountered and the work that was not done.
@@ -477,6 +477,12 @@ The orchestrator logs explain the result:
 \item R6b never disagreed with R6: in all 32 runs the only refusal was URLLC-2, refused by the static rule
 \end{itemize}
 
+\subsection{Learned Decision Policy}
+
+Forecasting cannot remove URLLC misses, so a second test replaced the hand-written decisions with a learned policy that can act on their cause. Every 100~ms a small neural network chooses each slice's provisioning margin, replacing the adaptive headroom, and the MCS back-off of URLLC transmissions, which trades radio capacity for fewer decoding errors. Rules R1--R7 still turn its choices into quotas and are audited in every period. The policy was trained offline on 16 runs with randomised decisions (seeds 101--108) against an ensemble model of next-period violations, and evaluated on the unseen seeds 21--28 with a rule fixed before the runs. These runs use a 384~kB RLC buffer, so their absolute rates differ slightly from Table~\ref{tab:policycomparison}.
+
+Against reactive PRISM the learned policy averaged 1.07\% against 1.13\% violating windows in contract and 1.49\% against 1.70\% under stress, where it was better in 7 of 8 seeds but the 95\% interval of the paired difference, $[-0.45,+0.04]$ percentage points, includes zero. Neither difference is significant. eMBB throughput was not reduced, and the audit found no rule violation in 19,200 periods under the learned policy. A fixed, more cautious URLLC back-off did not differ significantly from the learned policy in either condition, and the policy's 99th-percentile decision time exceeded 10~ms in 5 of its 16 runs.
+
 \subsection{Comparative Analysis}
 
 \begin{table}[h]
@@ -528,15 +534,15 @@ The results demonstrate that closed-loop, rule-ordered slicing protects every sl
 \item Performs every lifecycle operation, admission decision and quota change with a logged reason
 \end{itemize}
 
-The gain comes from the closed-loop rules, not from forecasting. In these scenarios the remaining violations are almost all URLLC windows, which forecasting does not alter, while the reactive 100~ms loop already keeps up with eMBB demand. Forecasting can only help where violations come from allocation lag, for example when demand ramps faster than one control period or when a tenant requests a slice during a surge so that R6b decides. For operators this means that the dependable benefit comes from automatic, auditable rules acting every 100~ms; a forecaster should be added where measurements show that allocation lag, rather than the radio, causes the misses.
+The gain comes from the closed-loop rules, not from forecasting or from the learned policy. In these scenarios the remaining violations are almost all URLLC windows, which forecasting does not alter, while the reactive 100~ms loop already keeps up with eMBB demand. Forecasting can only help where violations come from allocation lag, for example when demand ramps faster than one control period or when a tenant requests a slice during a surge so that R6b decides. For operators this means that the dependable benefit comes from automatic, auditable rules acting every 100~ms; a forecaster should be added where measurements show that allocation lag, rather than the radio, causes the misses.
 
 \section{Conclusion}
 
-This paper presented PRISM, an AI-driven dynamic network slicing framework that implements the 3GPP slice lifecycle, forecasts per-slice demand with models selected per slice type, applies predictive admission control and re-divides the radio carrier every 100~ms under auditable rules. Evaluated in closed loop with ns-O-RAN, PRISM reduced SLA-violating slice windows from 25.76\% to 0.93\% with in-contract traffic and from 27.20\% to 1.47\% when tenants breached their contracts, kept in-contract tenants isolated from the breach, delivered the same throughput as an unsliced cell and recorded zero rule violations. A pre-registered eight-seed comparison showed that demand forecasting did not significantly reduce violations relative to the same orchestrator driven by measured demand; reporting this result is part of the contribution, because forecast accuracy alone does not establish an SLA benefit.
+This paper presented PRISM, an AI-driven dynamic network slicing framework that implements the 3GPP slice lifecycle, forecasts per-slice demand with models selected per slice type, applies predictive admission control and re-divides the radio carrier every 100~ms under auditable rules. Evaluated in closed loop with ns-O-RAN, PRISM reduced SLA-violating slice windows from 25.76\% to 0.93\% with in-contract traffic and from 27.20\% to 1.47\% when tenants breached their contracts, kept in-contract tenants isolated from the breach, delivered the same throughput as an unsliced cell and recorded zero rule violations. Pre-registered eight-seed comparisons showed that neither demand forecasting nor a learned policy that also set the URLLC link protection significantly reduced violations relative to the same orchestrator driven by measured demand; reporting this result is part of the contribution, because forecast accuracy alone does not establish an SLA benefit.
 
 Several challenges were encountered. ns-3 offers no 6G physical layer, so the study uses the 5G NR stack at 3.5~GHz and records the IMT-2030 targets without reaching them. Measuring at packet level exposed five simulator defects, each of which had to be traced and fixed before the results could be trusted. Simulation is slow: one 120~s run took 3.3 to 5.3 hours of computing, so the 26 new runs of the eight-seed campaign were run ten at a time over about 14 hours. A first attempt at a three-cell, 51-UE campaign lost runs to memory exhaustion and finished none of its 22 runs in two days, so it was stopped. Finally, the three-seed comparison first suggested that forecasting helps with in-contract traffic; only the eight-seed paired test showed that this difference was noise.
 
-Some work was not done. No 6G radio was simulated: in every run no URLLC packet was delivered in under 0.5~ms, so no policy can meet the 0.5~ms URLLC target, and the scenario places 5,000 meters in a 120~m cell (about $1.1\times10^{5}$ devices per km$^2$) against the $10^{6}$ target. A rare failure mode remains, in which about half of the URLLC packets in a window miss 1~ms during short episodes of 0.1--0.5~s, with a worst measured URLLC delay of 288~ms. The study covers a single cell; the three-cell, 51-UE extension has been built but has produced no results. The orchestrator is connected to the simulator through FIFOs rather than through the O-RAN E2 interface of a near-real-time RIC, the forecasters were trained on synthetic traffic rather than operator traces, no learning-based allocation policy was compared, and no scenario was tested in which allocation lag, rather than the radio, causes the violations. Future work will address these points, starting with the three-cell campaign and scenarios in which forecasting and predictive admission can matter.
+Some work was not done. No 6G radio was simulated: in every run no URLLC packet was delivered in under 0.5~ms, so no policy can meet the 0.5~ms URLLC target, and the scenario places 5,000 meters in a 120~m cell (about $1.1\times10^{5}$ devices per km$^2$) against the $10^{6}$ target. A rare failure mode remains, in which about half of the URLLC packets in a window miss 1~ms during short episodes of 0.1--0.5~s, with a worst measured URLLC delay of 288~ms. The results cover a single cell: in a three-cell extension the unloaded URLLC downlink delay rose from 0.77~ms to 7.6~ms, for a reason not yet identified, and the full three-cell, 51-UE campaign has not been run. The orchestrator is connected to the simulator through FIFOs rather than through the O-RAN E2 interface of a near-real-time RIC, the forecasters were trained on synthetic traffic rather than operator traces, the learned policy was trained offline on simulated data rather than by online reinforcement learning, and no scenario was tested in which allocation lag, rather than the radio, causes the violations. Future work will address these points, starting with the three-cell campaign and scenarios in which forecasting and predictive admission can matter.
 
 \section*{Acknowledgment}
 
@@ -556,7 +562,7 @@ Recommendation ITU-R M.2160-0, Nov. 2023.
 \bibitem{ts28531}
 3GPP,
 ``Management and orchestration; Provisioning,''
-TS 28.531.
+TS 28.531, Release 18.
 
 \bibitem{rfc9543}
 A.~Farrel, Ed., J.~Drake, Ed., R.~Rokui, S.~Homma, K.~Makhijani, L.~Contreras, and J.~Tantsura,
@@ -572,18 +578,18 @@ vol.~25, no.~2, pp.~1376--1411, 2023.
 \bibitem{bega2019deepcog}
 D.~Bega, M.~Gramaglia, M.~Fiore, A.~Banchs, and X.~Costa-P\'erez,
 ``DeepCog: Cognitive network management in sliced 5G networks with deep learning,''
-in \emph{Proc. IEEE INFOCOM}, 2019.
+in \emph{Proc. IEEE INFOCOM}, 2019, pp.~280--288.
 
 \bibitem{salvat2018}
 J.~X. Salvat, L.~Zanzi, A.~Garcia-Saavedra, V.~Sciancalepore, and X.~Costa-P\'erez,
 ``Overbooking network slices through yield-driven end-to-end orchestration,''
-in \emph{Proc. ACM CoNEXT}, 2018.
+in \emph{Proc. ACM CoNEXT}, 2018, pp.~353--365.
 
 \bibitem{bega2020ml}
-D.~Bega \textit{et al.},
+D.~Bega, M.~Gramaglia, A.~Banchs, V.~Sciancalepore, and X.~Costa-P\'erez,
 ``A machine learning approach to 5G infrastructure market optimization,''
 \emph{IEEE Trans. Mobile Comput.},
-vol.~19, no.~3, 2020.
+vol.~19, no.~3, pp.~498--512, 2020.
 
 \bibitem{ojijo2020}
 M.~O. Ojijo and O.~E. Falowo,
@@ -615,7 +621,7 @@ vol.~20, no.~3, pp.~2237--2263, 2018.
 \bibitem{ts28541}
 3GPP,
 ``Management and orchestration; 5G Network Resource Model (NRM); Stage 2 and stage 3,''
-TS 28.541.
+TS 28.541, Release 18.
 
 \end{thebibliography}
 

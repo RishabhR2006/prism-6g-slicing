@@ -315,6 +315,89 @@ first_bins = {run_stats(os.path.dirname(p))["first_bin"] for p in v1_runs + v11_
 print(f"URLLC-1 fastest delay bin over all runs: {sorted(first_bins)} (bin 2 = 0.50-0.75 ms; "
       "so no packet is delivered in under 0.5 ms)")
 
+# ── 7. v2.2 extension: learned decision policy and the three-cell latency ───
+# Raw runs: v2.2-combined/runs (repository) or 3_Data/ns3_simulation_runs_v2.2 (submission);
+# three-cell diagnosis: v2.2-combined/diagnostics/gap2 or 3_Data/v2.2_gap_diagnostics/gap2.
+V22 = os.path.join(REPO, "v2.2-combined", "runs")
+DIAG = os.path.join(REPO, "v2.2-combined", "diagnostics", "gap2")
+if not os.path.isdir(V22) and os.path.isdir(_DATA):
+    V22 = os.path.join(_DATA, "ns3_simulation_runs_v2.2")
+    DIAG = os.path.join(_DATA, "v2.2_gap_diagnostics", "gap2")
+SEEDS22 = range(21, 29)
+
+
+def v22(sc, cfg, s):
+    d = os.path.join(V22, sc, cfg, f"seed{s}")
+    r = run_stats(d)
+    assert r["scenario"] == sc and r["rngRun"] == s and r["simTime"] == 120, (sc, cfg, s)
+    return r, json.load(open(os.path.join(d, "orchestrator.json")))
+
+
+for sc, p_ai, p_re, p_lo, p_hi, p_better in (("in_contract", 1.07, 1.13, None, None, None),
+                                              ("stress", 1.49, 1.70, -0.45, 0.04, 7)):
+    ai, re_ = [], []
+    for s in SEEDS22:
+        ra, oa = v22(sc, "ai_nr2", s)
+        rr, orr = v22(sc, "reactive_nr2", s)
+        assert oa["ai"] and not orr["predictive"] and not orr.get("ai"), (sc, s)
+        ai.append(ra["V"])
+        re_.append(rr["V"])
+    d = [a - b for a, b in zip(ai, re_)]
+    m, sd = st.mean(d), st.stdev(d)
+    half = stats.t.ppf(0.975, len(d) - 1) * sd / math.sqrt(len(d))
+    check(f"v2.2 AI violations {sc} (8 seeds)", p_ai, st.mean(ai), 0.005)
+    check(f"v2.2 reactive violations {sc} (8 seeds)", p_re, st.mean(re_), 0.005)
+    print(f"v2.2 {sc}: AI - reactive {m:+.3f} pp, 95% interval [{m - half:+.3f}, {m + half:+.3f}], "
+          f"AI better in {sum(x < 0 for x in d)} of 8")
+    if p_lo is not None:
+        check(f"v2.2 AI - reactive 95% CI low {sc} (pp)", p_lo, m - half, 0.005)
+        check(f"v2.2 AI - reactive 95% CI high {sc} (pp)", p_hi, m + half, 0.005)
+        check(f"v2.2 seeds where the AI is better, {sc}", p_better, sum(x < 0 for x in d), 0)
+    assert m + half > 0, "the interval must include zero: not significant"
+
+sig_fixed, embb_rel = 0, []
+for sc in SCEN:
+    d = [v22(sc, "ai_nr2", s)[0]["V"] - v22(sc, "fixedbo_nr2", s)[0]["V"] for s in SEEDS22]
+    half = stats.t.ppf(0.975, 7) * st.stdev(d) / math.sqrt(8)
+    sig_fixed += not (st.mean(d) - half <= 0 <= st.mean(d) + half)
+
+    def embb(cfg, s):
+        w = [x for x in windows(os.path.join(V22, sc, cfg, f"seed{s}")) if x["t_s"] > 1.0]
+        return st.mean(x["eMBB-1"]["served_mbps"] + x["eMBB-2"]["served_mbps"] for x in w)
+    embb_rel.append(100 * st.mean(embb("ai_nr2", s) / embb("reactive_nr2", s) - 1 for s in SEEDS22))
+print(f"v2.2 eMBB served, AI vs reactive (%): {[round(x, 3) for x in embb_rel]}")
+check("v2.2 scenarios where the AI differs significantly from the best fixed back-off", 0, sig_fixed, 0)
+check("v2.2 eMBB served throughput change, AI vs reactive, largest |%| (paper: unchanged, < 0.5 %)", 0,
+      max(abs(x) for x in embb_rel), 0.5)
+
+ai_periods = ai_viol = slow = 0
+for sc in SCEN:
+    for s in SEEDS22:
+        _, o = v22(sc, "ai_nr2", s)
+        ai_periods += o["audit"]["control_periods_checked"]
+        ai_viol += o["audit"]["rule_violations"]
+        slow += o["decision_time_ms"]["p99"] > 10.0
+check("v2.2 audited AI control periods (16 runs)", 19200, ai_periods, 0)
+check("v2.2 rule violations in AI runs", 0, ai_viol, 0)
+check("v2.2 AI runs with decision p99 above 10 ms", 5, slow, 0)
+
+
+def diag_mean_ms(test):
+    h, bin_ms = {}, None
+    for p in sorted(glob.glob(os.path.join(DIAG, "5g-fr1", test, "*", "seed*", "kpi.json"))):
+        k = json.load(open(p))
+        bin_ms = k["binMs"]
+        for u in k["ues"]:
+            if u["slice"] == "URLLC-1" and u["dir"] == "dl":
+                for b, c in u["hist"].items():
+                    h[int(b)] = h.get(int(b), 0) + c
+    n = sum(h.values())
+    return sum((b + 0.5) * bin_ms * c for b, c in h.items()) / n
+
+
+check("unloaded URLLC downlink mean, one cell (ms)", 0.77, diag_mean_ms("latency-1cell"), 0.005)
+check("unloaded URLLC downlink mean, three cells (ms)", 7.6, diag_mean_ms("latency"), 0.05)
+
 # ── report ──────────────────────────────────────────────────────────────────
 print()
 width = max(len(c[0]) for c in checks)

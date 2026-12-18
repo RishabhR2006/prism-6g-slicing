@@ -74,7 +74,7 @@ these scenarios: the forecasters and predictive admission. Table: `v1.1-mileston
 ### Paper and presentation (Dec 2026)
 
 - [`paper/`](paper/): the IEEE-format paper *AI-Driven Dynamic Network Slicing in 6G* (LaTeX, five
-  figures, an Overleaf zip), plus `verify_paper_numbers.py`, which recomputes all 86 simulation
+  figures, an Overleaf zip), plus `verify_paper_numbers.py`, which recomputes all 100 simulation
   numbers in the paper from the raw runs in this repository, and `make_figures.py`.
 - [`docs/report/PRISM_Final_Presentation.pptx`](docs/report/): the 17-slide final presentation:
   the paper's results, two slides on v2.1 (milestone tests, 5G/6G requirements) and one on the
