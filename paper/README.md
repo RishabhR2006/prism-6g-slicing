@@ -5,8 +5,9 @@ extension (December 2026), in IEEE conference format, laid out the way the mento
 I Introduction, II System Architecture and Model, III Design and Development, IV Results and
 Discussion, V Conclusion, and 13 references.
 
-Authors: Rishabh R., Nakul D. M., Ishaan Balakrishna Duddi, Yashwanth G.
-(Department of CSE, Amrita School of Computing, Bengaluru).
+Authors: Rishabh R., Nakul D. M., Ishaan Balakrishna Duddi, Yashwanth G. (Department of CSE, Amrita
+School of Computing, Bengaluru), Navin Kumar (Department of Electronics and Communication, School of
+Engineering, Bengaluru) and Satya Kumar V. (Network Call & OAM Team, Samsung R&D Institute India, Bangalore).
 
 | File | What |
 |---|---|
